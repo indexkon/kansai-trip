@@ -1,10 +1,10 @@
 {
-  "name": "2026 关西亲子行程",
+  "name": "关西亲子行 12/18-24｜7天6晚手账",
   "short_name": "关西行程",
-  "start_url": "./",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#F6F5F0",
-  "theme_color": "#ffffff",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
   "icons": [
     {
       "src": "icon.png",
