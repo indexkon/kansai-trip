@@ -2,12 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
 
   <!-- 桌面图标与独立 App 模式配置 -->
-  <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
-  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
   <link rel="manifest" href="manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -37,9 +38,10 @@
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 8px;
-      --header-h: 42px;
-      --daybar-h: 38px;
-      --nav-h: 48px;
+      --header-h: 44px;
+      --daybar-h: 40px;
+      --nav-h: 50px;
+      --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
       --font-jp: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
@@ -76,6 +78,11 @@
       text-decoration: none;
     }
 
+    input, textarea {
+      font-family: inherit;
+      color: var(--text-main);
+    }
+
     /* ================= 响应式 App 容器（100dvh Flex） ================= */
     .app-shell {
       width: 100%;
@@ -104,19 +111,19 @@
       }
     }
 
-    /* ================= 超薄顶部栏（42px） ================= */
+    /* ================= 超薄顶部栏（含安全区适配） ================= */
     .top-bar {
-      height: var(--header-h);
+      min-height: calc(var(--header-h) + var(--safe-top));
+      padding: var(--safe-top) 12px 0;
       flex-shrink: 0;
       background: rgba(250, 247, 242, 0.96);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       z-index: 25;
     }
 
@@ -128,6 +135,18 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      min-width: 0;
+    }
+    .top-date-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    @media (max-width: 374px) {
+      .top-date-sub { display: none; }
     }
 
     .top-actions {
@@ -136,6 +155,18 @@
       gap: 6px;
       flex-shrink: 0;
     }
+    .top-actions.hidden { display: none; }
+
+    .offline-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .offline-pill.hidden { display: none; }
 
     /* 紧凑原计划 / 雨天预案开关 */
     .plan-switch {
@@ -147,10 +178,10 @@
     .plan-btn {
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 4px 8px;
       border-radius: 999px;
       color: var(--text-sub);
-      line-height: 1.3;
+      line-height: 1.25;
       transition: all 0.18s ease;
     }
     .plan-btn.active {
@@ -189,7 +220,7 @@
       to { transform: rotate(360deg); }
     }
 
-    /* ================= 紧凑日期页签栏（38px，仅行程页签显示） ================= */
+    /* ================= 紧凑日期页签栏（仅行程页签显示） ================= */
     .day-tabs-bar {
       height: var(--daybar-h);
       flex-shrink: 0;
@@ -197,8 +228,8 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 0 10px;
+      gap: 5px;
+      padding: 0 8px;
       overflow-x: auto;
       scrollbar-width: none;
       z-index: 20;
@@ -209,24 +240,42 @@
     .day-pill {
       position: relative;
       flex-shrink: 0;
-      height: 26px;
-      padding: 0 11px;
+      height: 27px;
+      padding: 0 9px;
       border-radius: 999px;
       background: #FFFFFF;
       border: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-sub);
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 3px;
       transition: all 0.18s ease;
+    }
+    .day-pill.today {
+      border-color: var(--primary);
+      color: var(--primary);
     }
     .day-pill.active {
       background: var(--primary);
       border-color: var(--primary);
       color: #FFFFFF;
       box-shadow: 0 2px 6px rgba(200, 85, 61, 0.28);
+    }
+    .today-chip {
+      font-size: 9.5px;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 0 4px;
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+    .day-pill.active .today-chip {
+      background: rgba(255,255,255,0.24);
+      color: #FFFFFF;
     }
     .swap-dot {
       position: absolute;
@@ -243,13 +292,13 @@
       border-color: var(--primary);
     }
 
-    /* ================= 中间主滚动视口（最大化显示区） ================= */
+    /* ================= 中间主滚动视口 ================= */
     .main-viewport {
       flex: 1;
       min-height: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
-      padding: 10px 12px 16px;
+      padding: 10px 12px 18px;
     }
     .main-viewport::-webkit-scrollbar { width: 0; height: 0; }
 
@@ -281,7 +330,7 @@
       line-height: 1;
     }
     .weather-city-desc {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--text-main);
     }
@@ -289,22 +338,23 @@
       font-size: 12px;
       font-weight: 700;
       color: var(--indigo);
-      margin-top: 1px;
+      margin-top: 2px;
     }
     .weather-right {
       text-align: right;
+      flex-shrink: 0;
     }
     .weather-now {
       font-size: 11.5px;
       font-weight: 700;
       color: var(--text-main);
       background: var(--indigo-soft);
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 999px;
       display: inline-block;
     }
     .weather-status {
-      font-size: 10px;
+      font-size: 10.5px;
       color: var(--text-muted);
       margin-top: 3px;
       display: flex;
@@ -334,6 +384,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      line-height: 1.4;
     }
     .rain-suggest-btn {
       flex-shrink: 0;
@@ -341,7 +392,7 @@
       color: #FFFFFF;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
     }
 
@@ -351,12 +402,27 @@
       border: 1px solid rgba(200, 85, 61, 0.25);
       color: var(--primary);
       border-radius: var(--radius-sm);
-      padding: 7px 10px;
-      font-size: 11.5px;
+      padding: 8px 10px;
+      font-size: 12px;
       font-weight: 700;
       margin-bottom: 10px;
-      line-height: 1.4;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
+    .share-plan-btn {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      color: var(--primary);
+      border: 1px solid rgba(200, 85, 61, 0.35);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+    }
+    .share-plan-btn:active { background: #F9DFD9; }
 
     .day-head-card {
       background: var(--bg-card);
@@ -370,15 +436,30 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .day-head-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
     }
     .day-badge {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--primary);
       background: var(--primary-soft);
       padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .swap-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 2px 7px;
       border-radius: 999px;
     }
     .hotel-mini {
@@ -397,11 +478,11 @@
       margin-bottom: 6px;
     }
     .strategy-line {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-sub);
-      line-height: 1.45;
+      line-height: 1.5;
       background: var(--bg-paper);
-      padding: 7px 9px;
+      padding: 7px 10px;
       border-radius: var(--radius-sm);
     }
     .strategy-line strong { color: var(--text-main); }
@@ -449,12 +530,12 @@
       margin-bottom: 4px;
     }
     .tl-time {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text-main);
     }
     .tl-tag {
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
@@ -466,7 +547,7 @@
     .tag-food { background: #F4EFFA; color: #6B46C1; }
 
     .tl-desc {
-      font-size: 13px;
+      font-size: 13.5px;
       line-height: 1.55;
       color: #3B3733;
     }
@@ -488,7 +569,7 @@
       border: 1px solid rgba(200, 85, 61, 0.28);
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
     }
     .inline-taxi-btn:active {
@@ -504,7 +585,7 @@
       border: 1px solid rgba(43, 91, 132, 0.24);
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
     }
     .inline-map-btn:active {
@@ -512,14 +593,26 @@
       background: #DCE9F5;
     }
 
-    /* 带娃要点提示 */
+    /* 兜底餐与带娃要点 */
+    .meal-box {
+      background: #F7F3FC;
+      border: 1px solid #E5DAFA;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #463268;
+    }
+    .meal-box strong { color: #6B46C1; }
+
     .tips-box {
       background: var(--amber-soft);
       border: 1px solid #F3DFB0;
       border-radius: var(--radius-md);
       padding: 10px 12px;
       margin-bottom: 12px;
-      font-size: 12px;
+      font-size: 12.5px;
       line-height: 1.55;
       color: #5C4315;
     }
@@ -535,8 +628,8 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 9px 10px;
-      font-size: 12px;
+      padding: 10px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-main);
       text-align: center;
@@ -545,7 +638,7 @@
     .pager-btn:disabled { opacity: 0.35; }
     .swipe-hint {
       text-align: center;
-      font-size: 10.5px;
+      font-size: 11px;
       color: var(--text-muted);
       margin-top: 8px;
     }
@@ -556,19 +649,55 @@
       border: 1px solid #F3DFB0;
       border-radius: var(--radius-md);
       padding: 10px 12px;
-      margin-bottom: 10px;
-      font-size: 12px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
       line-height: 1.5;
       color: #5C4315;
     }
-    .jp-pill {
-      font-family: var(--font-jp);
-      font-weight: 800;
-      color: var(--text-main);
-      background: rgba(255,255,255,0.8);
-      padding: 1px 6px;
-      border-radius: 5px;
+    .phrase-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 9px;
+      padding-bottom: 2px;
     }
+    .phrase-strip::-webkit-scrollbar { display: none; }
+    .phrase-chip {
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+    }
+    .phrase-chip:active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+    .taxi-filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 10px;
+    }
+    .taxi-filter-bar::-webkit-scrollbar { display: none; }
+    .tf-pill {
+      flex-shrink: 0;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: #EDE7DD;
+    }
+    .tf-pill.active {
+      background: var(--text-main);
+      color: #FFFFFF;
+    }
+
     .taxi-list { display: flex; flex-direction: column; gap: 8px; }
     .taxi-card {
       width: 100%;
@@ -585,8 +714,8 @@
     }
     .taxi-card:active { border-color: var(--primary); }
     .taxi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .taxi-cn { font-size: 12.5px; font-weight: 800; color: var(--primary); }
-    .taxi-hint { font-size: 10.5px; font-weight: 700; color: var(--text-sub); background: var(--bg-paper); padding: 2px 7px; border-radius: 999px; flex-shrink: 0; }
+    .taxi-cn { font-size: 13px; font-weight: 800; color: var(--primary); }
+    .taxi-hint { font-size: 11px; font-weight: 700; color: var(--text-sub); background: var(--bg-paper); padding: 2px 8px; border-radius: 999px; flex-shrink: 0; }
     .taxi-jp-row {
       display: flex;
       align-items: flex-start;
@@ -610,7 +739,7 @@
       background: var(--bg-paper);
       border: 1px solid var(--border);
       color: var(--text-main);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 8px;
@@ -622,7 +751,13 @@
       border-color: #B7DFC5;
       color: var(--green);
     }
-    .taxi-addr { font-family: var(--font-jp); font-size: 11.5px; color: var(--text-sub); }
+    .taxi-addr { font-family: var(--font-jp); font-size: 12px; color: var(--text-sub); }
+    .taxi-tel-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--indigo);
+      font-variant-numeric: tabular-nums;
+    }
     .taxi-footer {
       display: flex;
       align-items: center;
@@ -632,7 +767,7 @@
       margin-top: 2px;
       border-top: 1px dashed var(--border);
     }
-    .taxi-ref { font-size: 11px; color: var(--green); font-weight: 600; }
+    .taxi-ref { font-size: 11.5px; color: var(--green); font-weight: 600; }
     .map-chip {
       flex-shrink: 0;
       display: inline-flex;
@@ -641,7 +776,7 @@
       background: var(--indigo-soft);
       color: var(--indigo);
       border: 1px solid rgba(43, 91, 132, 0.24);
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       padding: 4px 9px;
       border-radius: 999px;
@@ -651,12 +786,12 @@
       background: #DCE9F5;
     }
 
-    /* ================= 机酒页签 ================= */
+    /* ================= 机酒与实用页签 ================= */
     .sec-title {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--text-sub);
-      margin: 4px 0 8px 2px;
+      margin: 6px 0 8px 2px;
     }
     .boarding-card {
       background: var(--bg-card);
@@ -670,7 +805,7 @@
       background: var(--text-main);
       color: #FFFFFF;
       padding: 7px 12px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       display: flex;
       justify-content: space-between;
@@ -685,12 +820,12 @@
       border-bottom: 1px dashed var(--border);
     }
     .f-time { font-size: 21px; font-weight: 800; }
-    .f-code { font-size: 11.5px; color: var(--text-sub); font-weight: 600; }
+    .f-code { font-size: 12px; color: var(--text-sub); font-weight: 600; }
     .f-mid { flex: 1; text-align: center; padding: 0 8px; }
-    .f-dur { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+    .f-dur { font-size: 11px; color: var(--text-muted); font-weight: 600; }
     .f-line { height: 2px; background: var(--border); margin: 5px 0; position: relative; }
     .f-line::after { content: "✈"; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: #FFF; padding: 0 4px; font-size: 11px; color: var(--primary); }
-    .flight-foot { padding-top: 8px; font-size: 11.5px; color: var(--text-sub); display: flex; justify-content: space-between; }
+    .flight-foot { padding-top: 8px; font-size: 11.5px; color: var(--text-sub); display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 
     .hotel-card {
       background: var(--bg-card);
@@ -700,11 +835,23 @@
       margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
-    .hotel-tag-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .hotel-tag-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
     .h-badge { font-size: 11px; font-weight: 800; color: var(--green); background: var(--green-soft); padding: 2px 8px; border-radius: 999px; }
+    .h-time-badge { font-size: 11px; font-weight: 700; color: var(--text-sub); background: var(--bg-paper); padding: 2px 8px; border-radius: 999px; }
     .h-name { font-size: 15px; font-weight: 800; color: var(--text-main); }
-    .h-sub { font-size: 11.5px; color: var(--text-sub); margin: 2px 0 6px; }
-    .h-desc { font-size: 12.5px; line-height: 1.55; color: #3B3733; }
+    .h-sub { font-size: 12px; color: var(--text-sub); margin: 2px 0 6px; }
+    .h-meta {
+      font-family: var(--font-jp);
+      font-size: 12px;
+      color: var(--text-sub);
+      background: var(--bg-paper);
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 7px;
+      line-height: 1.5;
+    }
+    .h-meta a { color: var(--indigo); font-weight: 700; text-decoration: underline; }
+    .h-desc { font-size: 13px; line-height: 1.55; color: #3B3733; }
 
     .warn-card {
       background: #FFF2F0;
@@ -712,10 +859,224 @@
       border-radius: var(--radius-md);
       padding: 10px 12px;
       margin-bottom: 10px;
-      font-size: 12px;
+      font-size: 12.5px;
       line-height: 1.5;
       color: #A8071A;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
+    .warn-card.done {
+      background: var(--green-soft);
+      border-color: #B7DFC5;
+      color: var(--green);
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    .warn-ack-btn {
+      flex-shrink: 0;
+      background: #FFFFFF;
+      border: 1px solid #FFA39E;
+      color: #A8071A;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .warn-card.done .warn-ack-btn {
+      border-color: #B7DFC5;
+      color: var(--green);
+    }
+
+    /* 汇率换算小工具 */
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+    .fx-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+    .fx-title { font-size: 13.5px; font-weight: 800; }
+    .fx-rate-info {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fx-refresh-link {
+      color: var(--indigo);
+      font-weight: 700;
+      font-size: 11px;
+      background: var(--indigo-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .fx-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .fx-yen-sym { font-size: 17px; font-weight: 800; color: var(--primary); }
+    .fx-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 800;
+      outline: none;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+    .fx-clear-btn {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+    }
+    .fx-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .fx-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .fx-chip:active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .fx-result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .fx-res-box {
+      background: var(--bg-paper);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .fx-res-lbl { font-size: 11px; color: var(--text-sub); font-weight: 700; }
+    .fx-res-val { font-size: 17px; font-weight: 800; color: var(--text-main); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* 折叠卡片（紧急速查 & 本机备忘录） */
+    details.acc-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    details.acc-card summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    details.acc-card summary::-webkit-details-marker { display: none; }
+    details.acc-card summary::after {
+      content: "▾";
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+    }
+    details.acc-card[open] summary::after { transform: rotate(180deg); }
+    .acc-body {
+      padding: 0 12px 12px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+
+    .sos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sos-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      background: #FFF2F0;
+      border: 1px solid #FFCCC7;
+      color: #A8071A;
+    }
+    .sos-btn.info {
+      background: var(--indigo-soft);
+      border-color: rgba(43,91,132,0.22);
+      color: var(--indigo);
+    }
+    .sos-num { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .sos-lbl { font-size: 10.5px; font-weight: 700; margin-top: 2px; }
+
+    .jp-help-list { display: flex; flex-direction: column; gap: 6px; }
+    .jp-help-item {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .jp-help-item:active { border-color: var(--primary); background: var(--primary-soft); }
+    .jp-help-cn { font-size: 12px; font-weight: 800; color: var(--primary); }
+    .jp-help-txt { font-family: var(--font-jp); font-size: 13px; font-weight: 700; color: var(--text-main); margin-top: 2px; }
+    .jp-help-zoom { font-size: 11px; font-weight: 700; color: var(--text-sub); flex-shrink: 0; }
+
+    .private-note-hint {
+      font-size: 11.5px;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+    .private-textarea {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: var(--bg-paper);
+      resize: vertical;
+      outline: none;
+    }
+    .private-textarea:focus { border-color: var(--primary); background: #FFFFFF; }
+    .note-saved-tip { font-size: 11px; color: var(--text-muted); margin-top: 4px; text-align: right; }
 
     /* ================= 清单页签 ================= */
     .progress-card {
@@ -726,12 +1087,46 @@
       margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
-    .prog-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
-    .prog-text { font-size: 12.5px; font-weight: 800; }
-    .reset-btn { font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 3px 9px; border-radius: 999px; }
+    .prog-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; flex-wrap: wrap; }
+    .prog-text { font-size: 13px; font-weight: 800; }
+    .prog-actions { display: flex; align-items: center; gap: 6px; }
+    .copy-todo-btn {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .reset-btn { font-size: 11px; font-weight: 700; color: var(--primary); background: var(--primary-soft); padding: 4px 9px; border-radius: 999px; }
     .reset-btn.confirming { background: var(--primary); color: #FFFFFF; }
     .prog-bg { height: 7px; background: #ECE6DC; border-radius: 999px; overflow: hidden; }
     .prog-fill { height: 100%; width: 0%; background: var(--green); transition: width 0.25s ease; }
+
+    .add-check-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .add-check-input {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 13px;
+      outline: none;
+    }
+    .add-check-input:focus { border-color: var(--primary); }
+    .add-check-btn {
+      flex-shrink: 0;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+    }
 
     .check-group {
       background: var(--bg-card);
@@ -741,7 +1136,7 @@
       margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
-    .cg-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .cg-title { font-size: 13.5px; font-weight: 800; margin-bottom: 6px; }
     .check-item {
       display: flex;
       align-items: flex-start;
@@ -753,8 +1148,8 @@
     }
     .check-item:active { background: var(--bg-paper); }
     .c-box {
-      width: 18px;
-      height: 18px;
+      width: 19px;
+      height: 19px;
       border-radius: 5px;
       border: 2px solid #C8BFB3;
       flex-shrink: 0;
@@ -766,10 +1161,18 @@
       color: #FFFFFF;
     }
     .check-item.checked .c-box { background: var(--green); border-color: var(--green); }
-    .c-label { font-size: 13px; line-height: 1.4; color: var(--text-main); }
+    .c-label { font-size: 13.5px; line-height: 1.45; color: var(--text-main); flex: 1; min-width: 0; word-break: break-word; }
     .check-item.checked .c-label { color: var(--text-muted); text-decoration: line-through; }
+    .c-del-btn {
+      flex-shrink: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .c-del-btn:active { background: #FFF2F0; color: #A8071A; }
 
-    /* ================= 超薄底部导航栏（48px + safe-area） ================= */
+    /* ================= 超薄底部导航栏（含 safe-area） ================= */
     .bottom-nav {
       height: calc(var(--nav-h) + var(--safe-bottom));
       padding-bottom: var(--safe-bottom);
@@ -790,20 +1193,45 @@
       gap: 2px;
       color: var(--text-muted);
     }
-    .nav-icon { font-size: 17px; line-height: 1; }
-    .nav-label { font-size: 10px; font-weight: 700; line-height: 1.1; }
+    .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-label { font-size: 10.5px; font-weight: 700; line-height: 1.1; }
     .nav-item.active { color: var(--primary); }
 
-    /* ================= 全屏“出示给司机”高对比弹窗 ================= */
+    /* ================= 轻提示 Toast ================= */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px);
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(42, 40, 38, 0.92);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      max-width: 90%;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= 全屏“出示给司机/店员”高对比弹窗 ================= */
     .driver-modal {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.86);
+      background: rgba(0, 0, 0, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: calc(12px + var(--safe-top)) 12px calc(12px + var(--safe-bottom));
     }
     .driver-modal.open { display: flex; }
     .modal-sheet {
@@ -838,49 +1266,115 @@
       justify-content: center;
     }
     .modal-body {
-      padding: 20px 18px;
+      padding: 22px 18px 18px;
       overflow-y: auto;
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 12px;
     }
     .m-cn {
       display: inline-block;
       margin: 0 auto;
       background: #F3F0EB;
       color: #555;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       padding: 4px 12px;
       border-radius: 999px;
     }
     .m-jp {
       font-family: var(--font-jp);
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 900;
       color: #000000;
       line-height: 1.25;
       word-break: break-word;
     }
+    .m-addr {
+      font-family: var(--font-jp);
+      font-size: 17px;
+      font-weight: 700;
+      color: #222222;
+      line-height: 1.4;
+    }
+    .m-tel-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto;
+      background: #EEF4F9;
+      border: 2px solid #2B5B84;
+      color: #102A43;
+      padding: 6px 16px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .m-tel-box.hidden, .m-addr.hidden, .m-ref.hidden, .m-polite.hidden { display: none; }
+    .m-ref { font-size: 12.5px; color: #666; font-weight: 600; }
+
+    .m-polite {
+      background: #FFF8E7;
+      border: 2px solid #F2D28B;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+    }
+    .m-polite-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .m-polite-tab {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.8);
+      color: #8C5A00;
+      border: 1px solid #EBD08A;
+    }
+    .m-polite-tab.active {
+      background: #B7791F;
+      color: #FFFFFF;
+      border-color: #B7791F;
+    }
+    .m-polite-jp { font-family: var(--font-jp); font-size: 19px; font-weight: 900; color: #000; line-height: 1.35; }
+    .m-polite-sub { font-size: 12px; color: #555; margin-top: 3px; }
+
+    .modal-foot {
+      padding: 10px 14px 12px;
+      border-top: 1px solid #EEE;
+      background: #FAFAFA;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .m-quick-actions {
       display: flex;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
+    .m-quick-actions.hidden { display: none; }
     .m-action-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 12px;
+      gap: 4px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       border: 1px solid var(--border);
-      background: var(--bg-paper);
+      background: #FFFFFF;
       color: var(--text-main);
     }
+    .m-action-btn.hidden { display: none; }
     .m-action-btn.copied {
       background: var(--green-soft);
       border-color: #B7DFC5;
@@ -890,28 +1384,6 @@
       background: var(--indigo-soft);
       border-color: rgba(43, 91, 132, 0.28);
       color: var(--indigo);
-    }
-    .m-addr {
-      font-family: var(--font-jp);
-      font-size: 16px;
-      font-weight: 700;
-      color: #222222;
-    }
-    .m-ref { font-size: 12.5px; color: #666; font-weight: 600; }
-    .m-polite {
-      background: #FFF8E7;
-      border: 2px solid #F2D28B;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: left;
-    }
-    .m-polite-t { font-size: 11.5px; font-weight: 700; color: #8C5A00; margin-bottom: 3px; }
-    .m-polite-jp { font-family: var(--font-jp); font-size: 18px; font-weight: 900; color: #000; }
-    .m-polite-sub { font-size: 11.5px; color: #555; margin-top: 2px; }
-    .modal-foot {
-      padding: 10px 16px calc(10px + var(--safe-bottom));
-      border-top: 1px solid #EEE;
-      background: #FAFAFA;
     }
     .modal-done {
       width: 100%;
@@ -927,19 +1399,23 @@
 <body>
 
   <div class="app-shell">
-    <!-- ================= 超薄顶部栏（42px） ================= -->
+    <!-- ================= 顶部栏 ================= -->
     <header class="top-bar">
-      <div class="top-title">🎄 关西亲子行 12/18-24</div>
-      <div class="top-actions">
+      <div class="top-title">
+        <span>🎄 关西亲子行</span>
+        <span class="top-date-sub">12/18-24</span>
+      </div>
+      <div id="top-itinerary-actions" class="top-actions">
         <div class="plan-switch" role="tablist" aria-label="行程方案">
-          <button id="sw-orig" class="plan-btn active" onclick="setPlan('original')">原计划</button>
-          <button id="sw-rain" class="plan-btn" onclick="setPlan('rainy')">☔雨天预案</button>
+          <button id="sw-orig" class="plan-btn active" onclick="setPlan('original', true)">原计划</button>
+          <button id="sw-rain" class="plan-btn" onclick="setPlan('rainy', true)">☔雨天预案</button>
         </div>
         <button id="btn-refresh-weather" class="refresh-btn" onclick="fetchWeather(true)" title="刷新实时天气" aria-label="刷新实时天气">↻</button>
       </div>
+      <div id="top-status-badge" class="offline-pill hidden">7天6晚手账</div>
     </header>
 
-    <!-- ================= 紧凑日期页签栏（38px，仅行程页签显示） ================= -->
+    <!-- ================= 日期页签栏（仅行程页显示） ================= -->
     <div id="day-tabs-bar" class="day-tabs-bar"></div>
 
     <!-- ================= 中间独立滚动主内容区 ================= -->
@@ -954,15 +1430,22 @@
       <section id="pane-taxi" class="tab-pane">
         <div class="taxi-tip">
           <div><strong>🚐 选车：</strong>优先招手深蓝/黑色高顶侧滑门 <strong>JPN TAXI</strong>，地台低、放推车最省力。</div>
-          <div style="margin-top:4px;"><strong>💬 短途礼貌：</strong><span class="jp-pill">近いですが、お願いします</span>（距离很近，麻烦您了）</div>
+          <div style="margin-top:4px;"><strong>📞 导航秘诀：</strong>点开任意卡片含<strong>大字日文 + 电话号码</strong>，日本老司机可直接输电话定位。</div>
         </div>
+        <div class="phrase-strip" aria-label="常用打车大字卡片">
+          <button type="button" class="phrase-chip" onclick="openPhraseModal('短途礼貌用语', '近いですが、お願いします', 'Chikai desu ga, onegai shimasu（距离很近，麻烦您了）')">💬 短途礼貌</button>
+          <button type="button" class="phrase-chip" onclick="openPhraseModal('婴儿车放后备箱', 'ベビーカーをトランクに入れてもいいですか？', 'Bebīkā o toranku ni irete mo ii desu ka?（推车可以放后备箱吗？）')">🛒 放婴儿车</button>
+          <button type="button" class="phrase-chip" onclick="openPhraseModal('询问刷卡/拍卡', 'クレジットカードは使えますか？', 'Kurejitto kādo wa tsukaemasu ka?（可以使用信用卡吗？）')">💳 可以刷卡吗</button>
+        </div>
+        <div id="taxi-filter-bar" class="taxi-filter-bar"></div>
         <div id="taxi-list" class="taxi-list"></div>
       </section>
 
-      <!-- 页签3：机酒 -->
+      <!-- 页签3：机酒与实用 -->
       <section id="pane-flight" class="tab-pane">
-        <div class="warn-card">
-          <strong>⚠️ 行前提醒：</strong>请确认已取消此前预订的「阪急大阪格蘭龍仕柏酒店」，避免临期扣费。
+        <div id="cancel-warn-card" class="warn-card">
+          <div id="cancel-warn-text"><strong>⚠️ 行前提醒：</strong>请确认已取消此前预订的「阪急大阪格蘭龍仕柏酒店」，避免临期扣费。</div>
+          <button id="cancel-warn-btn" class="warn-ack-btn" type="button" onclick="toggleCancelWarn()">已取消</button>
         </div>
 
         <div class="sec-title">🛫 往返航班（香港航空 · 2大1小）</div>
@@ -992,31 +1475,123 @@
 
         <div class="sec-title" style="margin-top:12px;">🏨 住宿安排（共 6 晚）</div>
         <div class="hotel-card">
-          <div class="hotel-tag-row"><span class="h-badge">前 5 晚｜12/18–12/23</span></div>
+          <div class="hotel-tag-row">
+            <span class="h-badge">前 5 晚｜12/18–12/23</span>
+            <span class="h-time-badge">入住 15:00 · 退房 11:00</span>
+          </div>
           <div class="h-name">大阪难波馨乐庭酒店</div>
           <div class="h-sub">Citadines Namba Osaka（髙島屋東別館）</div>
+          <div class="h-meta">
+            〒556-0005 大阪市浪速区日本橋3-5-25<br/>
+            TEL：<a href="tel:0666957150">06-6695-7150</a>（填表/寄存行李用）
+          </div>
           <div class="h-desc">
             <strong>房型：</strong>尊贵双人房（30–31㎡）<br/>
             <strong>亮点：</strong>带电磁炉、微波炉、双门大冰箱与餐桌，楼内设<strong>免费儿童游戏室（Kids Playroom）</strong>。门口紧邻堺筋大道，招手即打车。
           </div>
           <div class="inline-actions">
-            <button class="inline-taxi-btn" onclick="openTaxiModal('hotel')">🚕 出示日文地址给司机</button>
+            <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('hotel')">🚕 出示地址/电话给司机</button>
             <a class="inline-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B7%E3%82%BF%E3%83%87%E3%82%A3%E3%83%BC%E3%83%B3%E3%81%AA%E3%82%93%E3%81%B0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E6%B5%AA%E9%80%9F%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B3-5-25" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
           </div>
         </div>
 
         <div class="hotel-card">
-          <div class="hotel-tag-row"><span class="h-badge">第 6 晚｜12/23–12/24</span></div>
+          <div class="hotel-tag-row">
+            <span class="h-badge">第 6 晚｜12/23–12/24</span>
+            <span class="h-time-badge">入住 14:00 · 退房 12:00</span>
+          </div>
           <div class="h-name">关西机场日航酒店</div>
           <div class="h-sub">Hotel Nikko Kansai Airport</div>
+          <div class="h-meta">
+            〒549-0001 大阪府泉佐野市泉州空港北1番地<br/>
+            TEL：<a href="tel:0724551111">072-455-1111</a>（机场直结 Aeroplaza 侧）
+          </div>
           <div class="h-desc">
             <strong>房型：</strong>商务舱大床房<br/>
             <strong>亮点：</strong>宽敞客房方便最后一晚彻底打包封箱；次日退房推婴儿车走全封闭恒温连廊，<strong>步行 3–5 分钟直达 T1 国际出发</strong>，告别早班机焦虑。
           </div>
           <div class="inline-actions">
+            <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('nikko')">🚕 日文地址/电话卡</button>
             <a class="inline-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%86%E3%83%AB%E6%97%A5%E8%88%AA%E9%96%A2%E8%A5%BF%E7%A9%BA%E6%B8%AF" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
           </div>
         </div>
+
+        <!-- 快捷汇率换算 -->
+        <div class="sec-title" style="margin-top:12px;">🧰 现场小工具</div>
+        <div class="tool-card">
+          <div class="fx-head">
+            <div class="fx-title">💴 快捷汇率换算</div>
+            <div class="fx-rate-info">
+              <span id="fx-rate-label">100円≈4.14元</span>
+              <button type="button" class="fx-refresh-link" onclick="fetchFxRates(true)">刷新</button>
+            </div>
+          </div>
+          <div class="fx-input-row">
+            <span class="fx-yen-sym">¥</span>
+            <input id="fx-jpy-input" class="fx-input" type="number" inputmode="decimal" placeholder="输入日元金额，如 3500" oninput="updateFxDisplay()" />
+            <button type="button" class="fx-clear-btn" onclick="setFxAmount('')">清空</button>
+          </div>
+          <div class="fx-chips">
+            <button type="button" class="fx-chip" onclick="setFxAmount(500)">¥500</button>
+            <button type="button" class="fx-chip" onclick="setFxAmount(1000)">¥1,000</button>
+            <button type="button" class="fx-chip" onclick="setFxAmount(3000)">¥3,000</button>
+            <button type="button" class="fx-chip" onclick="setFxAmount(5000)">¥5,000</button>
+            <button type="button" class="fx-chip" onclick="setFxAmount(10000)">¥10,000</button>
+          </div>
+          <div class="fx-result-grid">
+            <div class="fx-res-box">
+              <div class="fx-res-lbl">人民币 (CNY)</div>
+              <div id="fx-cny-val" class="fx-res-val">¥ 0.0</div>
+            </div>
+            <div class="fx-res-box">
+              <div class="fx-res-lbl">港币 (HKD)</div>
+              <div id="fx-hkd-val" class="fx-res-val">HK$ 0.0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 紧急联系与带娃求助日文 -->
+        <details class="acc-card">
+          <summary>🆘 紧急电话 &amp; 带娃常用日文（点开可放大）</summary>
+          <div class="acc-body">
+            <div class="sos-grid">
+              <a class="sos-btn" href="tel:119"><span class="sos-num">119</span><span class="sos-lbl">急救 / 火警</span></a>
+              <a class="sos-btn" href="tel:110"><span class="sos-num">110</span><span class="sos-lbl">报警</span></a>
+              <a class="sos-btn info" href="tel:05038162787"><span class="sos-num">观光热线</span><span class="sos-lbl">24h中文支持</span></a>
+            </div>
+            <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:8px;">
+              📞 日本政府观光局（JNTO）24小时中文/多语言热线：<strong>050-3816-2787</strong>（生病/灾害/遗失均可咨询）
+            </div>
+            <div class="jp-help-list">
+              <button type="button" class="jp-help-item" onclick="openPhraseModal('找母婴室 / 尿布台', '授乳室・おむつ交換台はどこですか？', 'Junyūshitsu / Omutsu kōkandai wa doko desu ka?')">
+                <div><div class="jp-help-cn">👶 找母婴室 / 换尿布台</div><div class="jp-help-txt">授乳室・おむつ交換台はどこですか？</div></div>
+                <span class="jp-help-zoom">放大 →</span>
+              </button>
+              <button type="button" class="jp-help-item" onclick="openPhraseModal('餐厅要儿童椅', '子ども用の椅子はありますか？', 'Kodomo-yō no isu wa arimasu ka?')">
+                <div><div class="jp-help-cn">🪑 请问有儿童餐椅吗</div><div class="jp-help-txt">子ども用の椅子はありますか？</div></div>
+                <span class="jp-help-zoom">放大 →</span>
+              </button>
+              <button type="button" class="jp-help-item" onclick="openPhraseModal('酒店寄存行李', 'チェックイン前／チェックアウト後に荷物を預けられますか？', '入住前/退房后可以寄存行李吗？')">
+                <div><div class="jp-help-cn">🧳 酒店寄存行李</div><div class="jp-help-txt">荷物を預けられますか？</div></div>
+                <span class="jp-help-zoom">放大 →</span>
+              </button>
+              <button type="button" class="jp-help-item" onclick="openPhraseModal('3岁宝宝发烧买药', '3歳の子どもが発熱しています。子ども用の解熱剤はありますか？', '3岁孩子发烧了，请问有儿童退烧药吗？')">
+                <div><div class="jp-help-cn">🌡️ 药妆店问儿童退烧药</div><div class="jp-help-txt">3歳の子どもが発熱しています…</div></div>
+                <span class="jp-help-zoom">放大 →</span>
+              </button>
+            </div>
+          </div>
+        </details>
+
+        <!-- 本机私密备忘录 -->
+        <details class="acc-card">
+          <summary>📝 本机私密备忘（订单号 / 确认码）</summary>
+          <div class="acc-body">
+            <div class="private-note-hint">🔒 仅保存在当前手机浏览器本地，绝不上传或公开，适合随手存机票 PNR、酒店确认号与保险单号。</div>
+            <textarea id="private-notes" class="private-textarea" placeholder="例：&#10;HX618/617 预订号：&#10;馨乐庭确认号：&#10;日航酒店确认号：&#10;旅游险报案电话：" oninput="savePrivateNotes()"></textarea>
+            <div id="note-saved-tip" class="note-saved-tip">自动保存在本机</div>
+          </div>
+        </details>
       </section>
 
       <!-- 页签4：清单 -->
@@ -1024,16 +1599,28 @@
         <div class="progress-card">
           <div class="prog-top">
             <span id="prog-label" class="prog-text">准备进度：0 / 15</span>
-            <button id="btn-reset" class="reset-btn" onclick="handleResetClick()">重置勾选</button>
+            <div class="prog-actions">
+              <button type="button" class="copy-todo-btn" onclick="copyRemainingChecklist(this)">📋 复制未完成</button>
+              <button id="btn-reset" class="reset-btn" type="button" onclick="handleResetClick()">重置勾选</button>
+            </div>
           </div>
           <div class="prog-bg"><div id="prog-fill" class="prog-fill"></div></div>
         </div>
+
+        <form class="add-check-bar" onsubmit="addCustomCheckItem(event)">
+          <input id="custom-check-input" class="add-check-input" type="text" maxlength="60" placeholder="＋ 临时补充要带的物品（如耳温枪、转换插头）" />
+          <button type="submit" class="add-check-btn">添加</button>
+        </form>
+
         <div id="checklist-box"></div>
       </section>
 
     </main>
 
-    <!-- ================= 超薄底部导航栏（48px + safe-area） ================= -->
+    <!-- ================= 轻提示 Toast ================= -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- ================= 底部导航栏 ================= -->
     <nav class="bottom-nav" aria-label="底部导航">
       <button class="nav-item active" data-tab="itinerary" onclick="switchTab('itinerary')">
         <span class="nav-icon">📅</span><span class="nav-label">行程</span>
@@ -1050,43 +1637,77 @@
     </nav>
   </div>
 
-  <!-- ================= 全屏“出示给司机”高对比弹窗 ================= -->
+  <!-- ================= 全屏“出示给司机 / 店员”高对比弹窗 ================= -->
   <div id="driver-modal" class="driver-modal" role="dialog" aria-modal="true">
     <div class="modal-sheet">
       <div class="modal-top">
-        <span>🚕 運転手様へ（请出示给司机）</span>
-        <button class="modal-x" onclick="closeTaxiModal()" aria-label="关闭">✕</button>
+        <span id="m-header-title">🚕 運転手様へ（请出示给司机）</span>
+        <button class="modal-x" type="button" onclick="closeTaxiModal()" aria-label="关闭">✕</button>
       </div>
       <div class="modal-body">
         <div id="m-cn" class="m-cn"></div>
         <div id="m-jp" class="m-jp"></div>
-        <div class="m-quick-actions">
-          <button id="m-copy" class="m-action-btn" type="button" onclick="copyCurrentModalJp(this)">📋 一键复制日语名</button>
-          <a id="m-map" class="m-action-btn map" href="#" target="_blank" rel="noopener noreferrer">📍 打开 Google 地图</a>
-        </div>
         <div id="m-addr" class="m-addr"></div>
+        <div id="m-tel" class="m-tel-box hidden"></div>
         <div id="m-ref" class="m-ref"></div>
-        <div class="m-polite">
-          <div class="m-polite-t">💬 上车短途礼貌用语：</div>
-          <div class="m-polite-jp">「近いですが、お願いします」</div>
-          <div class="m-polite-sub">Chikai desu ga, onegai shimasu（距离很近，麻烦您了）</div>
+        <div id="m-polite" class="m-polite">
+          <div class="m-polite-tabs">
+            <button type="button" class="m-polite-tab active" data-phrase="0" onclick="selectDriverPhrase(0)">短途礼貌</button>
+            <button type="button" class="m-polite-tab" data-phrase="1" onclick="selectDriverPhrase(1)">推车放后备箱</button>
+            <button type="button" class="m-polite-tab" data-phrase="2" onclick="selectDriverPhrase(2)">刷卡付款</button>
+          </div>
+          <div id="m-polite-jp" class="m-polite-jp">「近いですが、お願いします」</div>
+          <div id="m-polite-sub" class="m-polite-sub">Chikai desu ga, onegai shimasu（距离很近，麻烦您了）</div>
         </div>
       </div>
       <div class="modal-foot">
-        <button class="modal-done" onclick="closeTaxiModal()">关闭卡片</button>
+        <div id="m-quick-actions" class="m-quick-actions">
+          <button id="m-copy" class="m-action-btn" type="button" onclick="copyCurrentModalJp(this)">📋 复制日文名</button>
+          <button id="m-copy-tel" class="m-action-btn hidden" type="button" onclick="copyCurrentModalTel(this)">📞 复制电话</button>
+          <a id="m-map" class="m-action-btn map" href="#" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
+        </div>
+        <button class="modal-done" type="button" onclick="closeTaxiModal()">关闭卡片</button>
       </div>
     </div>
   </div>
 
   <script>
+    /* ================= 工具函数 ================= */
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg, duration = 2200) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+    }
+
+    function getTokyoDateStr() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Tokyo',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+      } catch (e) {
+        const d = new Date(Date.now() + 9 * 3600 * 1000);
+        return d.toISOString().slice(0, 10);
+      }
+    }
+
     /* ================= 1. Open-Meteo 实时天气配置与离线兜底 ================= */
     const WEATHER_API = 'https://api.open-meteo.com/v1/forecast?latitude=34.666,34.685,34.987,34.679,34.434&longitude=135.502,135.843,135.742,135.186,135.244&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&current=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=16';
     const CITY_KEYS = ['osaka', 'nara', 'kyoto', 'kobe', 'kix'];
     const CITY_NAMES = { osaka: '大阪', nara: '奈良', kyoto: '京都', kobe: '神户', kix: '关西机场' };
     const WEATHER_CACHE_KEY = 'kansai_2026_weather_cache_v1';
-    const CACHE_TTL_MS = 30 * 60 * 1000; // 30分钟缓存
+    const CACHE_TTL_MS = 30 * 60 * 1000;
 
-    // 静态兜底数据（12月中旬关西参考预报）
     const FALLBACK_WEATHER = {
       isLive: false,
       updatedText: '离线参考',
@@ -1186,8 +1807,10 @@
         weatherStore = nextData;
         saveWeatherCache(nextData);
         renderDayContent(false);
+        if (force) showToast('✓ 实时天气预报已更新');
       } catch (err) {
         renderDayContent(false);
+        if (force) showToast('⚠️ 当前离线/网络异常，显示缓存或参考天气');
       } finally {
         setTimeout(() => btn.classList.remove('spinning'), 350);
       }
@@ -1196,10 +1819,12 @@
     function getDayWeather(cityKey, dateStr) {
       const liveCity = weatherStore.cities && weatherStore.cities[cityKey];
       const fbCity = FALLBACK_WEATHER.cities[cityKey];
-      const d = (liveCity && liveCity.daily && liveCity.daily[dateStr]) || (fbCity && fbCity.daily && fbCity.daily[dateStr]) || { code: 1, max: 13, min: 6, pop: 20 };
+      const liveDay = liveCity && liveCity.daily && liveCity.daily[dateStr];
+      const d = liveDay || (fbCity && fbCity.daily && fbCity.daily[dateStr]) || { code: 1, max: 13, min: 6, pop: 20 };
       const curTemp = (liveCity && liveCity.currentTemp !== null && liveCity.currentTemp !== undefined)
         ? liveCity.currentTemp
         : (fbCity ? fbCity.currentTemp : 13);
+      const dayIsLive = Boolean(weatherStore.isLive && liveDay);
       return {
         cityName: CITY_NAMES[cityKey] || '大阪',
         wmo: decodeWMO(d.code),
@@ -1207,33 +1832,53 @@
         min: d.min,
         pop: d.pop,
         currentTemp: curTemp,
-        isLive: weatherStore.isLive,
-        updatedText: weatherStore.updatedText
+        isLive: dayIsLive,
+        updatedText: dayIsLive ? weatherStore.updatedText : '离线参考'
       };
     }
 
-    /* ================= 2. 11张完整日文打车卡 + Google 地图精准定位 ================= */
+    /* ================= 2. 16张完整日文打车卡（含车载导航电话 + 地图） ================= */
+    const TAXI_CATS = [
+      { key: 'all', label: '全部' },
+      { key: 'stay', label: '酒店/超市' },
+      { key: 'station', label: '大车站' },
+      { key: 'spot', label: '亲子景点' },
+      { key: 'shop', label: '购物扫货' }
+    ];
+
     const TAXI_CARDS = {
-      hotel:       { cn: '回酒店（馨乐庭难波）', jp: 'シタディーンなんば大阪（髙島屋東別館）', addr: '〒556-0005 大阪市浪速区日本橋3-5-25', ref: '回程专用（紧邻堺筋大道）', mapQuery: 'シタディーンなんば大阪 大阪市浪速区日本橋3-5-25' },
-      nankai:      { cn: '南海难波站（往返机场 Rapi:t）', jp: '南海なんば駅（タクシー降り場）', addr: '大阪市中央区難波5-1-60', ref: '约 3 分钟 / 起步价 ¥600–¥800', mapQuery: '南海なんば駅 大阪市中央区難波5-1-60' },
-      nipponbashi: { cn: '近铁日本桥站（去奈良）', jp: '近鉄日本橋駅', addr: '大阪市中央区日本橋1丁目', ref: '约 2–3 分钟 / 起步价 ¥600', mapQuery: '近鉄日本橋駅 大阪市中央区日本橋1丁目' },
-      tennoji:     { cn: 'JR 天王寺站（去京都 Haruka）', jp: 'JR天王寺駅（中央口 タクシー降り場）', addr: '大阪市天王寺区悲田院町10-45', ref: '约 8–10 分钟 / 约 ¥1,300–¥1,600', mapQuery: 'JR天王寺駅 大阪市天王寺区悲田院町10-45' },
-      osaka:       { cn: 'JR 大阪站（去神户新快速）', jp: 'JR大阪駅（中央口 タクシー降り場）', addr: '大阪市北区梅田3-1-1', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: 'JR大阪駅 大阪市北区梅田3-1-1' },
-      usj:         { cn: '日本环球影城 USJ', jp: 'ユニバーサル・スタジオ・ジャパン（タクシー降り場）', addr: '大阪市此花区桜島2-1-33', ref: '约 20 分钟 / 约 ¥5,500–¥6,500', mapQuery: 'ユニバーサル・スタジオ・ジャパン 大阪市此花区桜島2-1-33' },
-      kidsplaza:   { cn: '大阪儿童乐园 Kids Plaza', jp: 'キッズプラザ大阪', addr: '大阪市北区扇町2-1-7', ref: '约 15 分钟 / 约 ¥2,300–¥2,800', mapQuery: 'キッズプラザ大阪 大阪市北区扇町2-1-7' },
-      hankyu:      { cn: '阪急梅田本店（购物）', jp: '阪急うめだ本店', addr: '大阪市北区角田町8-7', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: '阪急うめだ本店 大阪市北区角田町8-7' },
-      nara:        { cn: '奈良公园（春日野・浮见堂）', jp: '奈良公園（春日野園地・浮見堂 付近）', addr: '奈良市春日野町', ref: '近铁奈良站出发约 5 分钟 / ¥800', mapQuery: '奈良公園 春日野園地 浮見堂' },
-      kyoto_rail:  { cn: '京都铁道博物馆', jp: '京都鉄道博物館', addr: '京都市下京区観喜寺町', ref: '京都站出发约 5 分钟 / ¥1,000', mapQuery: '京都鉄道博物館 京都市下京区観喜寺町' },
-      anpanman:    { cn: '神户面包超人馆', jp: '神戸アンパンマンこどもミュージアム', addr: '神戸市中央区東川崎町1-6-2', ref: 'JR神户站出发约 3 分钟 / 起步价', mapQuery: '神戸アンパンマンこどもミュージアム 神戸市中央区東川崎町1-6-2' }
+      hotel:       { cat: 'stay',    cn: '回酒店（馨乐庭难波）', jp: 'シタディーンなんば大阪（髙島屋東別館）', addr: '〒556-0005 大阪市浪速区日本橋3-5-25', tel: '06-6695-7150', ref: '回程专用（紧邻堺筋大道）', mapQuery: 'シタディーンなんば大阪 大阪市浪速区日本橋3-5-25' },
+      nikko:       { cat: 'stay',    cn: '关西机场日航酒店', jp: 'ホテル日航関西空港', addr: '〒549-0001 大阪府泉佐野市泉州空港北1番地', tel: '072-455-1111', ref: '直连关西机场站与 T1 航站楼', mapQuery: 'ホテル日航関西空港' },
+      life:        { cat: 'stay',    cn: '附近大超市（LIFE 下寺店）', jp: 'ライフ 下寺店（スーパー）', addr: '〒556-0001 大阪市浪速区下寺2-8-12', tel: '06-6647-1400', ref: '酒店出发步行约7分钟 / 1F 营业至 24:00', mapQuery: 'ライフ下寺店 大阪市浪速区下寺2-8-12' },
+      nankai:      { cat: 'station', cn: '南海难波站（往返机场 Rapi:t）', jp: '南海なんば駅（タクシー降り場）', addr: '大阪市中央区難波5-1-60', tel: '', ref: '约 3 分钟 / 起步价 ¥600–¥800', mapQuery: '南海なんば駅 大阪市中央区難波5-1-60' },
+      nipponbashi: { cat: 'station', cn: '近铁日本桥站（去奈良）', jp: '近鉄日本橋駅', addr: '大阪市中央区日本橋1丁目', tel: '', ref: '约 2–3 分钟 / 起步价 ¥600', mapQuery: '近鉄日本橋駅 大阪市中央区日本橋1丁目' },
+      tennoji:     { cat: 'station', cn: 'JR 天王寺站（去京都 Haruka）', jp: 'JR天王寺駅（中央口 タクシー降り場）', addr: '大阪市天王寺区悲田院町10-45', tel: '', ref: '约 8–10 分钟 / 约 ¥1,300–¥1,600', mapQuery: 'JR天王寺駅 大阪市天王寺区悲田院町10-45' },
+      osaka:       { cat: 'station', cn: 'JR 大阪站（去神户新快速）', jp: 'JR大阪駅（中央口 タクシー降り場）', addr: '大阪市北区梅田3-1-1', tel: '', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: 'JR大阪駅 大阪市北区梅田3-1-1' },
+      usj:         { cat: 'spot',    cn: '日本环球影城 USJ', jp: 'ユニバーサル・スタジオ・ジャパン（タクシー降り場）', addr: '大阪市此花区桜島2-1-33', tel: '0570-20-0606', ref: '约 20 分钟 / 约 ¥5,500–¥6,500', mapQuery: 'ユニバーサル・スタジオ・ジャパン 大阪市此花区桜島2-1-33' },
+      kidsplaza:   { cat: 'spot',    cn: '大阪儿童乐园 Kids Plaza', jp: 'キッズプラザ大阪', addr: '大阪市北区扇町2-1-7', tel: '06-6311-6601', ref: '约 15 分钟 / 约 ¥2,300–¥2,800', mapQuery: 'キッズプラザ大阪 大阪市北区扇町2-1-7' },
+      nara:        { cat: 'spot',    cn: '奈良公园（春日野・浮见堂）', jp: '奈良公園（春日野園地・浮見堂 付近）', addr: '奈良市春日野町', tel: '', ref: '近铁奈良站出发约 5 分钟 / ¥800', mapQuery: '奈良公園 春日野園地 浮見堂' },
+      kyoto_rail:  { cat: 'spot',    cn: '京都铁道博物馆', jp: '京都鉄道博物館', addr: '京都市下京区観喜寺町', tel: '0570-080-462', ref: '京都站出发约 5 分钟 / ¥1,000（代表 075-323-7334）', mapQuery: '京都鉄道博物館 京都市下京区観喜寺町' },
+      anpanman:    { cat: 'spot',    cn: '神户面包超人馆', jp: '神戸アンパンマンこどもミュージアム', addr: '神戸市中央区東川崎町1-6-2', tel: '078-341-8855', ref: 'JR神户站出发约 3 分钟 / 起步价', mapQuery: '神戸アンパンマンこどもミュージアム 神戸市中央区東川崎町1-6-2' },
+      takashimaya: { cat: 'shop',    cn: '大阪高岛屋（难波主馆）', jp: '大阪髙島屋（なんば）', addr: '大阪市中央区難波5-1-5', tel: '06-6631-1101', ref: '约 3 分钟 / 起步价（10:00–20:00）', mapQuery: '大阪高島屋 大阪市中央区難波5-1-5' },
+      daimaru:     { cat: 'shop',    cn: '大丸心斋桥店', jp: '大丸心斎橋店', addr: '大阪市中央区心斎橋筋1-7-1', tel: '050-1781-0000', ref: '约 6–8 分钟 / 约 ¥1,000（10:00–20:00）', mapQuery: '大丸心斎橋店 大阪市中央区心斎橋筋1-7-1' },
+      hankyu:      { cat: 'shop',    cn: '阪急梅田本店（购物）', jp: '阪急うめだ本店', addr: '大阪市北区角田町8-7', tel: '06-6361-1381', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: '阪急うめだ本店 大阪市北区角田町8-7' },
+      links:       { cat: 'shop',    cn: 'LINKS UMEDA（5F 阿卡佳母婴）', jp: 'リンクス梅田（ヨドバシ梅田）', addr: '大阪市北区大深町1-1', tel: '06-6486-2225', ref: '约 16–20 分钟 / 约 ¥2,600–¥3,200（10:00–21:00）', mapQuery: 'LINKS UMEDA 大阪市北区大深町1-1' }
     };
+
+    const DRIVER_PHRASES = [
+      { jp: '「近いですが、お願いします」', sub: 'Chikai desu ga, onegai shimasu（距离很近，麻烦您了）' },
+      { jp: '「ベビーカーをトランクに入れてもいいですか？」', sub: 'Bebīkā o toranku ni irete mo ii desu ka?（婴儿车可以放后备箱吗？）' },
+      { jp: '「クレジットカードは使えますか？」', sub: 'Kurejitto kādo wa tsukaemasu ka?（请问可以刷信用卡/拍卡吗？）' }
+    ];
 
     function getMapUrl(card) {
       const q = (card && (card.mapQuery || (card.jp + ' ' + card.addr))) || '';
       return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
     }
 
-    function copyTextToClipboard(text, btnEl) {
+    function copyTextToClipboard(text, btnEl, toastMsg) {
       const showCopied = () => {
+        if (toastMsg) showToast(toastMsg);
         if (!btnEl) return;
         const origText = btnEl.getAttribute('data-orig') || btnEl.textContent;
         if (!btnEl.getAttribute('data-orig')) btnEl.setAttribute('data-orig', origText);
@@ -1293,14 +1938,15 @@
         city: 'osaka',
         title: '入境安顿 · 直达难波',
         hotel: '馨乐庭难波',
-        strategy: '南海特急 Rapi:t（34分钟）至南海难波 ＋ 打车 3 分钟直达酒店。',
+        strategy: '南海特急 Rapi:t（34分钟，约每30分钟一班）至南海难波 ＋ 打车 3 分钟直达酒店。',
         timeline: [
           { time: '11:25 – 16:00', tag: 'rail', tagText: '✈️ 航班', desc: '香港 T2 起飞（HX618）→ 16:00 抵关西 KIX T1，办理入境及取行李。' },
-          { time: '17:15 – 17:49', tag: 'rail', tagText: '🚄 特急', desc: '乘南海特急 Rapi:t（34分钟，全车指定席、有大件行李架）直达南海难波站。' },
+          { time: '17:15 – 17:49', tag: 'rail', tagText: '🚄 特急', desc: '乘南海特急 Rapi:t（34分钟，全车指定席、有大件行李架）直达南海难波站；若入境排队较久，在发车前 5 分钟以外可改签下一班。' },
           { time: '17:55', tag: 'taxi', tagText: '🚕 打车', desc: '站前打车 3 分钟（约 ¥800）直达馨乐庭难波办理入住。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' },
-          { time: '晚间', tag: 'food', tagText: '🛒 补给', desc: '晚餐后去附近 LIFE 超市/便利店备好鲜奶、草莓与次日早餐，存进双门大冰箱。' }
+          { time: '晚间', tag: 'food', tagText: '🛒 补给', desc: '晚餐后去附近 LIFE 下寺店超市（营业至 24:00，步行约 7 分钟）备好鲜奶、草莓与次日早餐，存进双门大冰箱。', taxiKey: 'life', taxiLabel: 'LIFE 下寺店超市' }
         ],
-        tips: '提前备好 Rapi:t 电子二维码车票，落地直接扫码进站不排队；第一晚早睡适应温差。'
+        meal: '大阪高岛屋 7–9F 美食街 / 难波 Parks 6–7F（过道宽敞、推车直入、几乎都有儿童椅）；累了也可直接在 LIFE 超市买现做熟食和热牛奶回酒店吃。',
+        tips: '提前一天买好 Rapi:t 电子二维码（当天买无效）；0–5岁幼儿不单独占座免费，如需独立指定席座位须现场买儿童票。第一晚早睡适应温差。'
       },
       2: {
         original: {
@@ -1311,9 +1957,10 @@
           timeline: [
             { time: '10:00', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车 2 分钟（起步价）至近铁日本桥站，乘近铁快速急行（35分钟）至近铁奈良站。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
             { time: '11:00 – 13:00', tag: 'baby', tagText: '🦌 喂小鹿', desc: '打车 5 分钟至春日野园地/浮见堂，避开主道公鹿，在开阔草坪喂温顺母鹿。', taxiKey: 'nara', taxiLabel: '奈良公园春日野' },
-            { time: '13:30 – 傍晚', tag: 'shop', tagText: '🛍️ 购物', desc: '近铁返难波，宝宝推车午睡期间逛大阪高岛屋/大丸心斋桥，买完打车回酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+            { time: '13:30 – 傍晚', tag: 'shop', tagText: '🛍️ 购物', desc: '近铁返难波，宝宝推车午睡期间逛大阪高岛屋/大丸心斋桥，买完打车回酒店。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
           ],
-          tips: '若临行前确认周六白天下雨，点右上角切换「☔雨天预案」与 23 日对调即可。'
+          meal: '若娃 12 点前就饿，在近铁奈良站旁「东向商店街」吃碗热乌冬/亲子丼；撑得住则 13:30 回到难波直奔高岛屋 7–9F 或大丸心斋桥 10F 餐厅层。',
+          tips: '若临行前确认周六白天下雨且 23 日更晴朗，点右上角切换「☔雨天预案」与 23 日对调即可。'
         },
         rainy: {
           city: 'osaka',
@@ -1323,8 +1970,9 @@
           timeline: [
             { time: '09:15', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车 15 分钟直达大阪儿童乐园，赶 09:30 开馆错峰避开周六人流。', taxiKey: 'kidsplaza', taxiLabel: 'Kids Plaza Osaka' },
             { time: '09:30 – 11:45', tag: 'baby', tagText: '👶 室内玩', desc: '全室内恒温玩仿真超市扫码收银、小厨师过家家与巨型肥皂泡（2小时）。' },
-            { time: '12:00 – 傍晚', tag: 'shop', tagText: '🛍️ 购物', desc: '撤回难波高岛屋/心斋桥室内午餐、宝宝推车午睡与大人购物，结束后打车回酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+            { time: '12:00 – 傍晚', tag: 'shop', tagText: '🛍️ 购物', desc: '撤回难波高岛屋/心斋桥室内午餐、宝宝推车午睡与大人购物，结束后打车回酒店。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
           ],
+          meal: 'Kids Plaza 旁即「天神桥筋商店街」（全顶棚不淋雨），或直接打车回大阪高岛屋 7–9F / 大丸心斋桥 10F 吃热乎午餐。',
           tips: '周六 Kids Plaza 本地家庭较多，务必赶 09:30 第一波入馆，前 2 小时最舒畅。'
         }
       },
@@ -1332,13 +1980,14 @@
         city: 'kyoto',
         title: '京都铁道博物馆 ＋ 梅田百货',
         hotel: '馨乐庭难波',
-        strategy: '打车 8 分钟至 JR 天王寺 → Haruka 特急 45 分钟直达京都 → 打车 5 分钟到馆。',
+        strategy: '打车 8 分钟至 JR 天王寺 → Haruka 特急 45 分钟直达京都 → 下午乘 JR 新快速（29分钟）直达梅田大阪站。',
         timeline: [
           { time: '09:00', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车 8 分钟至 JR 天王寺站 → 乘 Haruka 特急（45分钟，指定席有座放推车）至京都站。', taxiKey: 'tennoji', taxiLabel: 'JR天王寺站' },
-          { time: '10:00 – 12:30', tag: 'baby', tagText: '🚂 铁道馆', desc: '京都站打车 5 分钟直达铁道馆。2小时黄金动线：先坐室外 SL 蒸汽火车 → 二楼动态模型秀 + Plarail 蓝色轨道区放电 → 平交道红灯按钮/透明检票闸机。', taxiKey: 'kyoto_rail', taxiLabel: '京都铁道博物馆' },
-          { time: '13:00 – 傍晚', tag: 'shop', tagText: '🛍️ 梅田逛', desc: '返大阪逛梅田阪急/阪神百货，宝宝推车午睡，结束后打车回酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+          { time: '10:00 – 12:30', tag: 'baby', tagText: '🚂 铁道馆', desc: '京都站打车 5 分钟直达铁道馆。入馆先确认室外 SL 蒸汽火车班次（通常 11:00 起发车，现场买 ¥300/¥100 小票），穿插二楼动态模型秀 + Plarail 蓝色轨道区 + 平交道按钮/透明闸机。', taxiKey: 'kyoto_rail', taxiLabel: '京都铁道博物馆' },
+          { time: '13:00 – 傍晚', tag: 'shop', tagText: '🛍️ 梅田逛', desc: '京都站乘 JR 新快速（约 29 分钟直达 JR 大阪站），逛梅田阪急/阪神百货，宝宝推车午睡，结束后打车回酒店。', taxiKey: 'hankyu', taxiLabel: '阪急梅田本店', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
         ],
-        tips: '90% 核心区域在恒温室内，抗雨极强；跳过静态展车和文字展板，专注互动体验。'
+        meal: '强烈推荐铁道馆 2F 餐厅（落地窗正对新干线疾驰而过、有列车儿童餐）或 1F 复古餐车便当；下午梅田选阪急 12–13F 或 LINKS UMEDA 8F。',
+        tips: '90% 核心区域在恒温室内，抗雨极强；周日 SL 蒸汽火车易排队，进门先看时刻表再安排逛展顺序。'
       },
       4: {
         city: 'kobe',
@@ -1348,9 +1997,10 @@
         timeline: [
           { time: '09:00', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车 15 分钟至 JR 大阪站 → 乘 JR 新快速（21分钟）至 JR 神户站 → 打车 3 分钟到馆。', taxiKey: 'osaka', taxiLabel: 'JR大阪站' },
           { time: '10:00 – 12:30', tag: 'baby', tagText: '🍞 面包馆', desc: '看圣诞限定歌舞秀、玩彩虹滑梯与细菌人基地；1楼果酱叔叔买现烤造型面包。', taxiKey: 'anpanman', taxiLabel: '神户面包超人馆' },
-          { time: '13:00 – 傍晚', tag: 'shop', tagText: '🛍️ 港湾/母婴', desc: '神户港推车午睡，逛连通的 Umie 商场（内有阿卡佳母婴店），或提前返大阪补货。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+          { time: '13:00 – 傍晚', tag: 'shop', tagText: '🛍️ 港湾/母婴', desc: '神户港推车午睡，逛全室内连通的 Umie 商场，或提前返大阪补货后打车回酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
         ],
-        tips: '场馆与 Umie 商场全室内连通，遇小雨也完全不影响下午推车午睡和逛母婴店。'
+        meal: '面包超人馆 1F 免费区就有亲子餐厅与果酱叔叔面包坊；紧邻的 Umie 商场 4F 美食广场和 MOSAIC 海景餐厅推车极友好，基本不排队。',
+        tips: '场馆与 Umie 商场全室内连通，遇小雨也完全不影响下午推车午睡；若需大型阿卡佳母婴扫货，推荐放第 6 天 LINKS UMEDA 5F 一站买齐。'
       },
       5: {
         city: 'osaka',
@@ -1362,7 +2012,8 @@
           { time: '09:00 – 15:30', tag: 'baby', tagText: '🎡 环球奇境', desc: '全天主攻「环球奇境」低龄区：用官方 App 免费抢「预约乘坐」玩飞天史努比/大蛋糕杯；中午转入全室内暖气芝麻街艾摩球池避寒放电。' },
           { time: '15:30 – 17:30', tag: 'baby', tagText: '🎄 圣诞亮灯', desc: '观赏圣诞花车巡游与巨型圣诞树亮灯，约 17:30 天黑降温直接打车回酒店休息。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
         ],
-        tips: '务必提前在 USJ 官方 App 绑定好门票；当天不安排任何额外购物，保持轻松节奏。'
+        meal: '直接在环球奇境内的「Snoopy\'s Backlot Cafe（史努比餐厅）」解决，全室内暖气、有汉堡/意面/儿童餐，建议 11:15 前错峰进去免排长队。',
+        tips: '务必提前在 USJ 官方 App 绑定好门票并查看当天巡游/亮灯时间；当天不安排任何额外购物，保持轻松节奏。'
       },
       6: {
         original: {
@@ -1372,10 +2023,11 @@
           strategy: '退房寄存行李 → 市区打车扫货 → 17:30 取行李打车 3 分钟乘 Rapi:t 赴机场。',
           timeline: [
             { time: '09:30 – 12:00', tag: 'baby', tagText: '👶 轻放电', desc: '退房免费寄存行李 → 打车去 Kids Plaza 玩仿真超市（或留酒店免费 Kids Playroom 放松）。', taxiKey: 'kidsplaza', taxiLabel: 'Kids Plaza Osaka' },
-            { time: '12:30 – 17:00', tag: 'shop', tagText: '🛍️ 终极扫货', desc: '趁推车午睡窗口，打车去梅田阪急/LINKS UMEDA 阿卡佳或难波集中扫货。', taxiKey: 'hankyu', taxiLabel: '阪急梅田本店' },
+            { time: '12:30 – 16:45', tag: 'shop', tagText: '🛍️ 终极扫货', desc: '趁推车午睡窗口，打车去梅田阪急 / LINKS UMEDA（5F 阿卡佳）或难波高岛屋集中扫货。', taxiKey: 'links', taxiLabel: 'LINKS 阿卡佳', extraTaxiKey: 'hankyu', extraTaxiLabel: '阪急梅田' },
             { time: '17:30 – 19:00', tag: 'rail', tagText: '🚄 转场日航', desc: '回酒店取行李，打车 3 分钟至南海难波乘 Rapi:t 特急（34分钟）直达关西机场，入住日航酒店宽敞封箱。', taxiKey: 'nankai', taxiLabel: '南海难波站' }
           ],
-          tips: '液体护肤品记得装入托运行李箱，宝宝次日机上用的水杯、零食和薄外套放随身包。'
+          meal: '午餐在 LINKS UMEDA 8F / 阪急 12–13F / 高岛屋 7–9F 解决；抵达关西机场后在日航酒店 2F 餐厅或 Aeroplaza 美食区 + 24h 罗森轻松吃晚饭。',
+          tips: '17:00 后梅田回难波遇晚高峰易堵车，建议 16:45 前开始返酒店取行李；液体护肤品装入托运行李箱，机上水杯零食放随身包。'
         },
         rainy: {
           city: 'nara',
@@ -1385,10 +2037,11 @@
           timeline: [
             { time: '09:30', tag: 'taxi', tagText: '🚕 打车', desc: '退房寄存行李 → 打车 2 分钟至近铁日本桥乘 35 分钟直达奈良。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
             { time: '10:30 – 12:30', tag: 'baby', tagText: '🦌 晴日喂鹿', desc: '打车 5 分钟进春日野园地/浮见堂草坪喂温顺母鹿。', taxiKey: 'nara', taxiLabel: '奈良公园春日野' },
-            { time: '13:15 – 17:30', tag: 'shop', tagText: '🛍️ 4小时扫货', desc: '13:15 回到难波，13:30–17:30 宝宝推车午睡 + 大人高岛屋/梅田集中采买。', taxiKey: 'hankyu', taxiLabel: '阪急梅田本店' },
+            { time: '13:15 – 17:00', tag: 'shop', tagText: '🛍️ 集中扫货', desc: '13:15 回到难波，宝宝推车午睡 + 大人优先在难波高岛屋/心斋桥扫货（若去梅田建议 16:45 前打车返程避开晚高峰）。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hankyu', extraTaxiLabel: '阪急梅田' },
             { time: '18:00', tag: 'rail', tagText: '🚄 转场日航', desc: '回酒店取行李，打车 3 分钟至南海难波乘 Rapi:t（34分钟）转场关西机场日航酒店。', taxiKey: 'nankai', taxiLabel: '南海难波站' }
           ],
-          tips: '住在馨乐庭难波去近铁奈良单程仅 35 分钟，半天快闪喂鹿与下午扫货无缝衔接。'
+          meal: '13:15 回难波直接在大阪高岛屋 7–9F 吃饭最省路程；晚上抵达关西机场后在 Aeroplaza 美食区或日航楼下罗森解决。',
+          tips: '17:30 正值周三晚高峰，优先留在难波高岛屋/难波 Parks 采购，取行李去南海难波仅 3 分钟最从容。'
         }
       },
       7: {
@@ -1401,17 +2054,18 @@
           { time: '07:45', tag: 'baby', tagText: '🚶 连廊步行', desc: '退房推婴儿车走全封闭恒温室内连廊，步行 3–5 分钟直入 KIX T1 国际出发办票安检。' },
           { time: '09:50 – 13:40', tag: 'rail', tagText: '✈️ 返港', desc: '搭乘香港航空 HX617 起飞（4h50m）→ 13:40 平安抵港。' }
         ],
-        tips: '12月24日平安夜清晨航站楼人流较多，建议 07:45 准时退房出发。'
+        meal: '日航楼下罗森提前买好牛奶/三明治当早餐，或办完托运后在 KIX T1 2F/3F 及候机区咖啡简餐轻松垫肚子。',
+        tips: '12月24日平安夜清晨航站楼人流较多，建议 07:45 准时退房出发；婴儿推车可推至登机口托运。'
       }
     };
 
-    /* ================= 4. 行前清单数据 ================= */
+    /* ================= 4. 行前清单数据（保留 v1 ID c1-c15 兼容本地进度） ================= */
     const CHECKLIST_GROUPS = [
       {
         title: '🎫 票务与 App',
         items: [
           { id: 'c1', text: '购买 USJ 门票并绑定 USJ 官方 App' },
-          { id: 'c2', text: '预订往返南海特急 Rapi:t 电子二维码' },
+          { id: 'c2', text: '预订往返南海特急 Rapi:t 电子二维码（至少提前一天）' },
           { id: 'c3', text: '安装并配置 Uber / GO 打车 App' },
           { id: 'c4', text: '确认取消原「阪急大阪格蘭龍仕柏酒店」订单' },
           { id: 'c5', text: '填写 Visit Japan Web 并保存入境二维码' }
@@ -1432,7 +2086,7 @@
         items: [
           { id: 'c11', text: '轻便折叠婴儿推车' },
           { id: 'c12', text: '儿童保温水杯与便携围兜' },
-          { id: 'c13', text: '退热贴与宝宝常备药品' },
+          { id: 'c13', text: '退热贴、耳温枪与宝宝常备药品' },
           { id: 'c14', text: '全家护照、证件及日本流量卡 / eSIM' },
           { id: 'c15', text: '纸巾、湿巾与便携小零食' }
         ]
@@ -1440,12 +2094,60 @@
     ];
 
     /* ================= 5. 状态管理与交互 ================= */
+    const PLAN_STORAGE_KEY = 'kansai_2026_plan_v2';
+    const LAST_DAY_STORAGE_KEY = 'kansai_2026_last_day_v2';
+    const CHECK_STORAGE_KEY = 'kansai_2026_checklist_v2';
+    const CUSTOM_CHECK_KEY = 'kansai_2026_custom_checks_v2';
+    const PRIVATE_NOTE_KEY = 'kansai_2026_private_notes_v2';
+    const CANCEL_WARN_KEY = 'kansai_2026_cancel_ack_v2';
+    const FX_STORAGE_KEY = 'kansai_2026_fx_v2';
+
     let currentTab = 'itinerary';
     let currentDay = 1;
     let currentPlan = 'original';
+    let currentTaxiCat = 'all';
     let currentModalTaxiKey = null;
+    let currentDriverPhraseIdx = 0;
     let resetTimer = null;
-    const CHECK_STORAGE_KEY = 'kansai_2026_checklist_v2';
+    let todayTokyoStr = getTokyoDateStr();
+    let fxRates = { CNY: 0.0414, HKD: 0.0486, updated: '参考汇率' };
+
+    function initStateFromUrlAndStorage() {
+      const params = new URLSearchParams(window.location.search);
+      const urlPlan = params.get('plan');
+      const urlDay = parseInt(params.get('day'), 10);
+
+      // 1. 恢复方案（URL 优先，其次 localStorage）
+      let savedPlan = 'original';
+      try { savedPlan = localStorage.getItem(PLAN_STORAGE_KEY) || 'original'; } catch (e) {}
+      if (urlPlan === 'rainy' || urlPlan === 'original') {
+        currentPlan = urlPlan;
+        try { localStorage.setItem(PLAN_STORAGE_KEY, currentPlan); } catch (e) {}
+      } else {
+        currentPlan = (savedPlan === 'rainy') ? 'rainy' : 'original';
+      }
+
+      // 2. 自动定位日期：URL 参数 > 行程期间的“日本今天” > 上次查看日期 > Day 1
+      todayTokyoStr = getTokyoDateStr();
+      const todayMeta = DAYS_META.find(m => m.dateStr === todayTokyoStr);
+      if (urlDay >= 1 && urlDay <= 7) {
+        currentDay = urlDay;
+      } else if (todayMeta) {
+        currentDay = todayMeta.day;
+      } else {
+        try {
+          const last = parseInt(localStorage.getItem(LAST_DAY_STORAGE_KEY), 10);
+          if (last >= 1 && last <= 7) currentDay = last;
+        } catch (e) {}
+      }
+
+      syncPlanButtons();
+    }
+
+    function syncPlanButtons() {
+      document.getElementById('sw-orig').className = 'plan-btn' + (currentPlan === 'original' ? ' active' : '');
+      document.getElementById('sw-rain').className = 'plan-btn' + (currentPlan === 'rainy' ? ' active rainy' : '');
+    }
 
     function switchTab(tab) {
       currentTab = tab;
@@ -1454,21 +2156,45 @@
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
       });
-      document.getElementById('day-tabs-bar').classList.toggle('hidden', tab !== 'itinerary');
+      const isItin = (tab === 'itinerary');
+      document.getElementById('day-tabs-bar').classList.toggle('hidden', !isItin);
+      document.getElementById('top-itinerary-actions').classList.toggle('hidden', !isItin);
+      document.getElementById('top-status-badge').classList.toggle('hidden', isItin);
       document.getElementById('main-viewport').scrollTo({ top: 0 });
     }
 
-    function setPlan(mode) {
+    function setPlan(mode, fromUser = false) {
+      if (mode !== 'original' && mode !== 'rainy') return;
       currentPlan = mode;
-      document.getElementById('sw-orig').className = 'plan-btn' + (mode === 'original' ? ' active' : '');
-      document.getElementById('sw-rain').className = 'plan-btn' + (mode === 'rainy' ? ' active rainy' : '');
+      try { localStorage.setItem(PLAN_STORAGE_KEY, mode); } catch (e) {}
+      syncPlanButtons();
       renderDayTabs();
       renderDayContent(false);
+
+      if (fromUser) {
+        const meta = DAYS_META[currentDay - 1];
+        if (!meta.swappable) {
+          showToast(mode === 'rainy'
+            ? '☔ 已开启雨天预案（仅对调 12/19 与 12/23，当天不变）'
+            : '☀️ 已切回原计划（12/19 奈良、12/23 市内）');
+        } else {
+          showToast(mode === 'rainy'
+            ? '☔ 已切换为雨天预案（12/19 与 12/23 已对调）'
+            : '☀️ 已切回原计划');
+        }
+      }
+    }
+
+    function shareCurrentPlanLink(btnEl) {
+      const base = window.location.origin + window.location.pathname;
+      const shareUrl = `${base}?plan=${currentPlan}&day=${currentDay}`;
+      copyTextToClipboard(shareUrl, btnEl, '✓ 方案链接已复制，可直接发家庭群');
     }
 
     function selectDay(day, scrollTop = true) {
       if (day < 1 || day > 7) return;
       currentDay = day;
+      try { localStorage.setItem(LAST_DAY_STORAGE_KEY, String(day)); } catch (e) {}
       renderDayTabs();
       renderDayContent(scrollTop);
     }
@@ -1477,10 +2203,13 @@
       const bar = document.getElementById('day-tabs-bar');
       bar.innerHTML = '';
       DAYS_META.forEach(m => {
+        const isToday = (m.dateStr === todayTokyoStr);
         const btn = document.createElement('button');
-        btn.className = 'day-pill' + (m.day === currentDay ? ' active' : '');
+        btn.className = 'day-pill'
+          + (m.day === currentDay ? ' active' : '')
+          + (isToday ? ' today' : '');
         btn.onclick = () => selectDay(m.day, true);
-        btn.innerHTML = `${m.pill}${m.swappable ? '<span class="swap-dot"></span>' : ''}`;
+        btn.innerHTML = `${m.pill}${isToday ? '<span class="today-chip">今</span>' : ''}${m.swappable ? '<span class="swap-dot" title="支持雨天预案对调"></span>' : ''}`;
         bar.appendChild(btn);
         if (m.day === currentDay) {
           requestAnimationFrame(() => btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }));
@@ -1493,17 +2222,30 @@
       const raw = ITINERARY[currentDay];
       const data = raw.original ? raw[currentPlan] : raw;
       const w = getDayWeather(data.city, meta.dateStr);
+      const isToday = (meta.dateStr === todayTokyoStr);
 
-      const rainSuggestHtml = (currentDay === 2 && currentPlan === 'original' && w.pop >= 50)
-        ? `<div class="rain-suggest">
-             <span>☔ 奈良降水概率较高（${w.pop}%），建议点右上角切至雨天预案</span>
-             <button class="rain-suggest-btn" onclick="setPlan('rainy')">一键切换</button>
+      let rainSuggestHtml = '';
+      if (currentDay === 2 && currentPlan === 'original' && w.pop >= 50) {
+        const w6Nara = getDayWeather('nara', '2026-12-23');
+        const msg = (w6Nara.pop < w.pop)
+          ? `☔ 12/19 奈良降水 ${w.pop}%（12/23 仅 ${w6Nara.pop}%），建议对调`
+          : `☔ 12/19 奈良降水 ${w.pop}%（12/23 为 ${w6Nara.pop}%），可按临行预报酌情切换`;
+        rainSuggestHtml = `
+          <div class="rain-suggest">
+            <span>${msg}</span>
+            <button class="rain-suggest-btn" type="button" onclick="setPlan('rainy', true)">一键切换</button>
+          </div>
+        `;
+      }
+
+      const rainyBannerHtml = (currentPlan === 'rainy' && meta.swappable)
+        ? `<div class="rainy-banner">
+             <span>☔ 雨天预案已开启：12/19 与 12/23 已对调，天气同步为「${w.cityName}」。</span>
+             <button class="share-plan-btn" type="button" onclick="shareCurrentPlanLink(this)">📤 分享链接</button>
            </div>`
         : '';
 
-      const rainyBannerHtml = (currentPlan === 'rainy' && meta.swappable)
-        ? `<div class="rainy-banner">☔ 雨天预案已开启：12/19（周六）与 12/23（周三）已自动对调，天气同步切换为「${w.cityName}」。</div>`
-        : '';
+      const nowLabel = isToday ? `此刻 ${w.currentTemp}°C` : `${w.cityName}实时 ${w.currentTemp}°C`;
 
       const weatherCardHtml = `
         <div class="weather-card">
@@ -1516,7 +2258,7 @@
               </div>
             </div>
             <div class="weather-right">
-              <div class="weather-now">当前 ${w.currentTemp}°C</div>
+              <div class="weather-now">${nowLabel}</div>
               <div class="weather-status">
                 <span class="status-dot ${w.isLive ? 'live' : ''}"></span>
                 <span>${w.updatedText}</span>
@@ -1529,12 +2271,17 @@
 
       const timelineHtml = data.timeline.map(it => {
         const card = it.taxiKey ? TAXI_CARDS[it.taxiKey] : null;
-        const actionsHtml = card
-          ? `<div class="inline-actions">
-               <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('${it.taxiKey}')">🚕 出示司机：${it.taxiLabel}</button>
-               <a class="inline-map-btn" href="${getMapUrl(card)}" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
-             </div>`
-          : '';
+        const extraCard = it.extraTaxiKey ? TAXI_CARDS[it.extraTaxiKey] : null;
+        let actionsHtml = '';
+        if (card) {
+          actionsHtml = `
+            <div class="inline-actions">
+              <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('${it.taxiKey}')">🚕 出示司机：${it.taxiLabel}</button>
+              <a class="inline-map-btn" href="${getMapUrl(card)}" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
+              ${extraCard ? `<button class="inline-taxi-btn" type="button" onclick="openTaxiModal('${it.extraTaxiKey}')">🚕 ${it.extraTaxiLabel}</button>` : ''}
+            </div>
+          `;
+        }
         return `
           <div class="tl-item">
             <div class="tl-head">
@@ -1547,22 +2294,30 @@
         `;
       }).join('');
 
+      const mealHtml = data.meal
+        ? `<div class="meal-box"><strong>🍽️ 推车友好兜底餐：</strong>${data.meal}</div>`
+        : '';
+
       document.getElementById('day-content').innerHTML = `
         ${weatherCardHtml}
         ${rainyBannerHtml}
         <div class="day-head-card">
           <div class="day-head-top">
-            <span class="day-badge">DAY ${currentDay} · ${meta.fullDate}</span>
+            <div class="day-head-badges">
+              <span class="day-badge">DAY ${currentDay} · ${meta.fullDate}</span>
+              ${meta.swappable ? '<span class="swap-badge">🔁 可对调</span>' : ''}
+            </div>
             <span class="hotel-mini">🏨 ${data.hotel}</span>
           </div>
           <h2 class="day-title">${data.title}</h2>
           <div class="strategy-line"><strong>动线：</strong>${data.strategy}</div>
         </div>
         <div class="timeline">${timelineHtml}</div>
+        ${mealHtml}
         <div class="tips-box"><strong>💡 3岁带娃要点：</strong>${data.tips}</div>
         <div class="day-pager">
-          <button class="pager-btn" ${currentDay === 1 ? 'disabled' : ''} onclick="selectDay(${currentDay - 1}, true)">← 上一天</button>
-          <button class="pager-btn" ${currentDay === 7 ? 'disabled' : ''} onclick="selectDay(${currentDay + 1}, true)">下一天 →</button>
+          <button class="pager-btn" type="button" ${currentDay === 1 ? 'disabled' : ''} onclick="selectDay(${currentDay - 1}, true)">← 上一天</button>
+          <button class="pager-btn" type="button" ${currentDay === 7 ? 'disabled' : ''} onclick="selectDay(${currentDay + 1}, true)">下一天 →</button>
         </div>
         <div class="swipe-hint">👆 左右滑动屏幕可切换日期</div>
       `;
@@ -1574,9 +2329,7 @@
 
     window.stepDay = function(delta) {
       const next = currentDay + delta;
-      if (next >= 1 && next <= 7) {
-        selectDay(next, true);
-      }
+      if (next >= 1 && next <= 7) selectDay(next, true);
     };
 
     /* ================= 手指左右滑动切天 ================= */
@@ -1600,8 +2353,21 @@
     })();
 
     /* ================= 打车卡渲染与全屏弹窗 ================= */
+    function renderTaxiFilters() {
+      document.getElementById('taxi-filter-bar').innerHTML = TAXI_CATS.map(c =>
+        `<button type="button" class="tf-pill ${c.key === currentTaxiCat ? 'active' : ''}" onclick="setTaxiCat('${c.key}')">${c.label}</button>`
+      ).join('');
+    }
+
+    function setTaxiCat(cat) {
+      currentTaxiCat = cat;
+      renderTaxiFilters();
+      renderTaxiList();
+    }
+
     function renderTaxiList() {
-      document.getElementById('taxi-list').innerHTML = Object.keys(TAXI_CARDS).map(k => {
+      const keys = Object.keys(TAXI_CARDS).filter(k => currentTaxiCat === 'all' || TAXI_CARDS[k].cat === currentTaxiCat);
+      document.getElementById('taxi-list').innerHTML = keys.map(k => {
         const c = TAXI_CARDS[k];
         return `
           <div class="taxi-card" role="button" tabindex="0" onclick="openTaxiModal('${k}')">
@@ -1611,9 +2377,10 @@
             </div>
             <div class="taxi-jp-row">
               <div class="taxi-jp">${c.jp}</div>
-              <button type="button" class="copy-jp-btn" onclick="copyJpName(event, '${k}', this)">📋 一键复制</button>
+              <button type="button" class="copy-jp-btn" onclick="copyJpName(event, '${k}', this)">📋 复制</button>
             </div>
             <div class="taxi-addr">${c.addr}</div>
+            ${c.tel ? `<div class="taxi-tel-line">📞 导航电话：${c.tel}</div>` : ''}
             <div class="taxi-footer">
               <span class="taxi-ref">⏱️ ${c.ref}</span>
               <a class="map-chip" href="${getMapUrl(c)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📍 Google地图</a>
@@ -1623,27 +2390,88 @@
       }).join('');
     }
 
+    function selectDriverPhrase(idx) {
+      currentDriverPhraseIdx = idx;
+      const p = DRIVER_PHRASES[idx] || DRIVER_PHRASES[0];
+      document.getElementById('m-polite-jp').textContent = p.jp;
+      document.getElementById('m-polite-sub').textContent = p.sub;
+      document.querySelectorAll('.m-polite-tab').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.getAttribute('data-phrase')) === idx);
+      });
+    }
+
     function openTaxiModal(key) {
       const c = TAXI_CARDS[key];
       if (!c) return;
       currentModalTaxiKey = key;
+
+      document.getElementById('m-header-title').textContent = '🚕 運転手様へ（请出示给司机）';
       document.getElementById('m-cn').textContent = c.cn;
       document.getElementById('m-jp').textContent = c.jp;
-      document.getElementById('m-addr').textContent = c.addr;
-      document.getElementById('m-ref').textContent = '参考：' + c.ref;
+
+      const addrEl = document.getElementById('m-addr');
+      addrEl.textContent = c.addr;
+      addrEl.classList.remove('hidden');
+
+      const telEl = document.getElementById('m-tel');
+      const copyTelBtn = document.getElementById('m-copy-tel');
+      if (c.tel) {
+        telEl.textContent = 'TEL  ' + c.tel;
+        telEl.classList.remove('hidden');
+        copyTelBtn.classList.remove('hidden');
+        clearTimeout(copyTelBtn._copyTimer);
+        copyTelBtn.classList.remove('copied');
+        copyTelBtn.textContent = '📞 复制电话';
+      } else {
+        telEl.classList.add('hidden');
+        copyTelBtn.classList.add('hidden');
+      }
+
+      const refEl = document.getElementById('m-ref');
+      refEl.textContent = '参考：' + c.ref;
+      refEl.classList.remove('hidden');
+
+      document.getElementById('m-polite').classList.remove('hidden');
+      selectDriverPhrase(0);
+
+      document.getElementById('m-quick-actions').classList.remove('hidden');
       document.getElementById('m-map').href = getMapUrl(c);
 
       const copyBtn = document.getElementById('m-copy');
       clearTimeout(copyBtn._copyTimer);
       copyBtn.classList.remove('copied');
-      copyBtn.textContent = '📋 一键复制日语名';
+      copyBtn.textContent = '📋 复制日文名';
 
+      document.getElementById('driver-modal').classList.add('open');
+    }
+
+    function openPhraseModal(titleCn, jpText, subText) {
+      currentModalTaxiKey = null;
+      document.getElementById('m-header-title').textContent = '💬 请出示给司机 / 店员';
+      document.getElementById('m-cn').textContent = titleCn;
+      document.getElementById('m-jp').textContent = jpText;
+
+      const addrEl = document.getElementById('m-addr');
+      addrEl.textContent = subText || '';
+      addrEl.classList.toggle('hidden', !subText);
+
+      document.getElementById('m-tel').classList.add('hidden');
+      document.getElementById('m-ref').classList.add('hidden');
+      document.getElementById('m-polite').classList.add('hidden');
+      document.getElementById('m-quick-actions').classList.add('hidden');
       document.getElementById('driver-modal').classList.add('open');
     }
 
     function copyCurrentModalJp(btnEl) {
       if (!currentModalTaxiKey) return;
       copyJpName(null, currentModalTaxiKey, btnEl);
+    }
+
+    function copyCurrentModalTel(btnEl) {
+      if (!currentModalTaxiKey) return;
+      const c = TAXI_CARDS[currentModalTaxiKey];
+      if (!c || !c.tel) return;
+      copyTextToClipboard(c.tel, btnEl, '✓ 电话已复制');
     }
 
     function closeTaxiModal() {
@@ -1655,18 +2483,143 @@
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTaxiModal(); });
 
-    /* ================= 清单 localStorage 持久化 ================= */
+    /* ================= 机酒页工具：取消提醒、本机备忘录、汇率换算 ================= */
+    function renderCancelWarn() {
+      let ack = false;
+      try { ack = localStorage.getItem(CANCEL_WARN_KEY) === '1'; } catch (e) {}
+      const card = document.getElementById('cancel-warn-card');
+      const txt = document.getElementById('cancel-warn-text');
+      const btn = document.getElementById('cancel-warn-btn');
+      if (ack) {
+        card.classList.add('done');
+        txt.innerHTML = '✓ 已确认取消「阪急大阪格蘭龍仕柏酒店」旧订单';
+        btn.textContent = '撤销';
+      } else {
+        card.classList.remove('done');
+        txt.innerHTML = '<strong>⚠️ 行前提醒：</strong>请确认已取消此前预订的「阪急大阪格蘭龍仕柏酒店」，避免临期扣费。';
+        btn.textContent = '已取消';
+      }
+    }
+
+    function toggleCancelWarn() {
+      let ack = false;
+      try { ack = localStorage.getItem(CANCEL_WARN_KEY) === '1'; } catch (e) {}
+      try { localStorage.setItem(CANCEL_WARN_KEY, ack ? '0' : '1'); } catch (e) {}
+      renderCancelWarn();
+    }
+
+    function loadPrivateNotes() {
+      try {
+        const val = localStorage.getItem(PRIVATE_NOTE_KEY) || '';
+        document.getElementById('private-notes').value = val;
+      } catch (e) {}
+    }
+
+    function savePrivateNotes() {
+      const val = document.getElementById('private-notes').value;
+      try { localStorage.setItem(PRIVATE_NOTE_KEY, val); } catch (e) {}
+      document.getElementById('note-saved-tip').textContent = '✓ 已自动保存在本机 ' + formatHHMM(Date.now());
+    }
+
+    function loadFxCache() {
+      try {
+        const raw = localStorage.getItem(FX_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.CNY && parsed.HKD) {
+          fxRates = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function updateFxDisplay() {
+      const raw = parseFloat(document.getElementById('fx-jpy-input').value);
+      const jpy = isNaN(raw) || raw < 0 ? 0 : raw;
+      const cny = jpy * fxRates.CNY;
+      const hkd = jpy * fxRates.HKD;
+      document.getElementById('fx-cny-val').textContent = '¥ ' + cny.toFixed(1);
+      document.getElementById('fx-hkd-val').textContent = 'HK$ ' + hkd.toFixed(1);
+      document.getElementById('fx-rate-label').textContent = `100円≈${(fxRates.CNY * 100).toFixed(2)}元 · ${fxRates.updated}`;
+    }
+
+    function setFxAmount(val) {
+      document.getElementById('fx-jpy-input').value = val;
+      updateFxDisplay();
+    }
+
+    async function fetchFxRates(force = false) {
+      loadFxCache();
+      updateFxDisplay();
+      if (!force && fxRates.ts && Date.now() - fxRates.ts < 24 * 3600 * 1000) return;
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/JPY', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data && data.rates && data.rates.CNY && data.rates.HKD) {
+          fxRates = {
+            CNY: data.rates.CNY,
+            HKD: data.rates.HKD,
+            ts: Date.now(),
+            updated: '实时'
+          };
+          try { localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(fxRates)); } catch (e) {}
+          updateFxDisplay();
+          if (force) showToast('✓ 最新汇率已更新');
+        }
+      } catch (e) {
+        if (force) showToast('⚠️ 离线中，使用参考汇率');
+      }
+    }
+
+    /* ================= 清单 localStorage 持久化 + 自定义添加 ================= */
     function loadChecks() {
       try { return JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
     }
     function saveChecks(obj) {
       try { localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
     }
+    function loadCustomItems() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(CUSTOM_CHECK_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveCustomItems(arr) {
+      try { localStorage.setItem(CUSTOM_CHECK_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function addCustomCheckItem(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('custom-check-input');
+      const text = (input.value || '').trim();
+      if (!text) return;
+      const custom = loadCustomItems();
+      custom.unshift({ id: 'u_' + Date.now(), text });
+      saveCustomItems(custom);
+      input.value = '';
+      renderChecklist();
+      showToast('✓ 已添加到清单');
+    }
+
+    function deleteCustomCheckItem(e, id) {
+      if (e) e.stopPropagation();
+      const custom = loadCustomItems().filter(it => it.id !== id);
+      saveCustomItems(custom);
+      const st = loadChecks();
+      delete st[id];
+      saveChecks(st);
+      renderChecklist();
+    }
 
     function renderChecklist() {
       const st = loadChecks();
+      const custom = loadCustomItems();
+      const groups = custom.length
+        ? [{ title: '✨ 本机补充项', custom: true, items: custom }, ...CHECKLIST_GROUPS]
+        : CHECKLIST_GROUPS;
+
       let total = 0, done = 0;
-      document.getElementById('checklist-box').innerHTML = CHECKLIST_GROUPS.map(g => {
+      document.getElementById('checklist-box').innerHTML = groups.map(g => {
         const itemsHtml = g.items.map(it => {
           total++;
           const ok = !!st[it.id];
@@ -1674,7 +2627,8 @@
           return `
             <div class="check-item ${ok ? 'checked' : ''}" onclick="toggleCheck('${it.id}')">
               <div class="c-box">${ok ? '✓' : ''}</div>
-              <div class="c-label">${it.text}</div>
+              <div class="c-label">${escapeHtml(it.text)}</div>
+              ${g.custom ? `<button type="button" class="c-del-btn" aria-label="删除" onclick="deleteCustomCheckItem(event, '${it.id}')">✕</button>` : ''}
             </div>
           `;
         }).join('');
@@ -1691,6 +2645,19 @@
       renderChecklist();
     }
 
+    function copyRemainingChecklist(btnEl) {
+      const st = loadChecks();
+      const custom = loadCustomItems();
+      const allItems = [...custom, ...CHECKLIST_GROUPS.flatMap(g => g.items)];
+      const remaining = allItems.filter(it => !st[it.id]);
+      if (!remaining.length) {
+        showToast('🎉 行前清单已全部准备完毕！');
+        return;
+      }
+      const text = `🧳 关西行待准备（剩 ${remaining.length} 项）：\n` + remaining.map((it, i) => `${i + 1}. ${it.text}`).join('\n');
+      copyTextToClipboard(text, btnEl, '✓ 未完成清单已复制，可发微信分工');
+    }
+
     function handleResetClick() {
       const btn = document.getElementById('btn-reset');
       if (btn.classList.contains('confirming')) {
@@ -1699,6 +2666,7 @@
         btn.textContent = '重置勾选';
         saveChecks({});
         renderChecklist();
+        showToast('已重置勾选进度');
       } else {
         btn.classList.add('confirming');
         btn.textContent = '再点一次确认';
@@ -1709,13 +2677,30 @@
       }
     }
 
+    /* ================= Service Worker 离线注册 ================= */
+    function registerSW() {
+      if (!('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => {
+          const badge = document.getElementById('top-status-badge');
+          if (badge) badge.textContent = '✓ 离线可用';
+        })
+        .catch(() => {});
+    }
+
     /* ================= 初始化 ================= */
     window.addEventListener('DOMContentLoaded', () => {
+      initStateFromUrlAndStorage();
       renderDayTabs();
       renderDayContent(false);
+      renderTaxiFilters();
       renderTaxiList();
+      renderCancelWarn();
+      loadPrivateNotes();
+      fetchFxRates(false);
       renderChecklist();
       fetchWeather(false);
+      registerSW();
     });
   </script>
 </body>
