@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  
+
   <!-- 桌面图标与独立 App 模式配置 -->
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png" />
   <link rel="icon" type="image/png" href="icon.png" />
@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="关西行程" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="theme-color" content="#FAF7F2" />
-  
+
   <title>关西亲子行 12/18-24｜7天6晚手账</title>
   <style>
     /* ================= 设计变量（紧凑日式手账风） ================= */
@@ -69,6 +69,11 @@
       background: none;
       cursor: pointer;
       color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
     /* ================= 响应式 App 容器（100dvh Flex） ================= */
@@ -466,9 +471,15 @@
       color: #3B3733;
     }
 
-    /* 行内快捷打车卡胶囊 */
-    .inline-taxi-btn {
+    /* 行内快捷按钮组（打车卡 + Google地图） */
+    .inline-actions {
       margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .inline-taxi-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -483,6 +494,22 @@
     .inline-taxi-btn:active {
       transform: scale(0.96);
       background: #F9DFD9;
+    }
+    .inline-map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid rgba(43, 91, 132, 0.24);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .inline-map-btn:active {
+      transform: scale(0.96);
+      background: #DCE9F5;
     }
 
     /* 带娃要点提示 */
@@ -553,15 +580,76 @@
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+      cursor: pointer;
     }
-    .taxi-card:active { border-color: var(--primary); transform: scale(0.99); }
+    .taxi-card:active { border-color: var(--primary); }
     .taxi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .taxi-cn { font-size: 12.5px; font-weight: 800; color: var(--primary); }
-    .taxi-hint { font-size: 10.5px; font-weight: 700; color: var(--text-sub); background: var(--bg-paper); padding: 2px 7px; border-radius: 999px; }
-    .taxi-jp { font-family: var(--font-jp); font-size: 16px; font-weight: 800; color: var(--text-main); line-height: 1.3; }
+    .taxi-hint { font-size: 10.5px; font-weight: 700; color: var(--text-sub); background: var(--bg-paper); padding: 2px 7px; border-radius: 999px; flex-shrink: 0; }
+    .taxi-jp-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .taxi-jp {
+      font-family: var(--font-jp);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+      flex: 1;
+      min-width: 0;
+    }
+    .copy-jp-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .copy-jp-btn:active { transform: scale(0.95); }
+    .copy-jp-btn.copied {
+      background: var(--green-soft);
+      border-color: #B7DFC5;
+      color: var(--green);
+    }
     .taxi-addr { font-family: var(--font-jp); font-size: 11.5px; color: var(--text-sub); }
-    .taxi-ref { font-size: 11px; color: var(--green); font-weight: 600; padding-top: 4px; border-top: 1px dashed var(--border); }
+    .taxi-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      margin-top: 2px;
+      border-top: 1px dashed var(--border);
+    }
+    .taxi-ref { font-size: 11px; color: var(--green); font-weight: 600; }
+    .map-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid rgba(43, 91, 132, 0.24);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .map-chip:active {
+      transform: scale(0.95);
+      background: #DCE9F5;
+    }
 
     /* ================= 机酒页签 ================= */
     .sec-title {
@@ -750,12 +838,12 @@
       justify-content: center;
     }
     .modal-body {
-      padding: 24px 18px;
+      padding: 20px 18px;
       overflow-y: auto;
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
     .m-cn {
       display: inline-block;
@@ -769,15 +857,43 @@
     }
     .m-jp {
       font-family: var(--font-jp);
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 900;
       color: #000000;
       line-height: 1.25;
       word-break: break-word;
     }
+    .m-quick-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .m-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-paper);
+      color: var(--text-main);
+    }
+    .m-action-btn.copied {
+      background: var(--green-soft);
+      border-color: #B7DFC5;
+      color: var(--green);
+    }
+    .m-action-btn.map {
+      background: var(--indigo-soft);
+      border-color: rgba(43, 91, 132, 0.28);
+      color: var(--indigo);
+    }
     .m-addr {
       font-family: var(--font-jp);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 700;
       color: #222222;
     }
@@ -883,7 +999,10 @@
             <strong>房型：</strong>尊贵双人房（30–31㎡）<br/>
             <strong>亮点：</strong>带电磁炉、微波炉、双门大冰箱与餐桌，楼内设<strong>免费儿童游戏室（Kids Playroom）</strong>。门口紧邻堺筋大道，招手即打车。
           </div>
-          <button class="inline-taxi-btn" onclick="openTaxiModal('hotel')">🚕 出示日文地址给司机</button>
+          <div class="inline-actions">
+            <button class="inline-taxi-btn" onclick="openTaxiModal('hotel')">🚕 出示日文地址给司机</button>
+            <a class="inline-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B7%E3%82%BF%E3%83%87%E3%82%A3%E3%83%BC%E3%83%B3%E3%81%AA%E3%82%93%E3%81%B0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E6%B5%AA%E9%80%9F%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B3-5-25" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
+          </div>
         </div>
 
         <div class="hotel-card">
@@ -893,6 +1012,9 @@
           <div class="h-desc">
             <strong>房型：</strong>商务舱大床房<br/>
             <strong>亮点：</strong>宽敞客房方便最后一晚彻底打包封箱；次日退房推婴儿车走全封闭恒温连廊，<strong>步行 3–5 分钟直达 T1 国际出发</strong>，告别早班机焦虑。
+          </div>
+          <div class="inline-actions">
+            <a class="inline-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%86%E3%83%AB%E6%97%A5%E8%88%AA%E9%96%A2%E8%A5%BF%E7%A9%BA%E6%B8%AF" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
           </div>
         </div>
       </section>
@@ -938,6 +1060,10 @@
       <div class="modal-body">
         <div id="m-cn" class="m-cn"></div>
         <div id="m-jp" class="m-jp"></div>
+        <div class="m-quick-actions">
+          <button id="m-copy" class="m-action-btn" type="button" onclick="copyCurrentModalJp(this)">📋 一键复制日语名</button>
+          <a id="m-map" class="m-action-btn map" href="#" target="_blank" rel="noopener noreferrer">📍 打开 Google 地图</a>
+        </div>
         <div id="m-addr" class="m-addr"></div>
         <div id="m-ref" class="m-ref"></div>
         <div class="m-polite">
@@ -975,7 +1101,6 @@
 
     let weatherStore = JSON.parse(JSON.stringify(FALLBACK_WEATHER));
 
-    // WMO weather_code 映射中文描述与 Emoji
     function decodeWMO(code) {
       if (code === 0) return { icon: '☀️', text: '晴' };
       if (code === 1 || code === 2) return { icon: '🌤️', text: '多云' };
@@ -1062,7 +1187,6 @@
         saveWeatherCache(nextData);
         renderDayContent(false);
       } catch (err) {
-        // 断网或超时静默回退至静态兜底数据
         renderDayContent(false);
       } finally {
         setTimeout(() => btn.classList.remove('spinning'), 350);
@@ -1088,20 +1212,70 @@
       };
     }
 
-    /* ================= 2. 11张完整日文打车卡 ================= */
+    /* ================= 2. 11张完整日文打车卡 + Google 地图精准定位 ================= */
     const TAXI_CARDS = {
-      hotel:       { cn: '回酒店（馨乐庭难波）', jp: 'シタディーンなんば大阪（髙島屋東別館）', addr: '〒556-0005 大阪市浪速区日本橋3-5-25', ref: '回程专用（紧邻堺筋大道）' },
-      nankai:      { cn: '南海难波站（往返机场 Rapi:t）', jp: '南海なんば駅（タクシー降り場）', addr: '大阪市中央区難波5-1-60', ref: '约 3 分钟 / 起步价 ¥600–¥800' },
-      nipponbashi: { cn: '近铁日本桥站（去奈良）', jp: '近鉄日本橋駅', addr: '大阪市中央区日本橋1丁目', ref: '约 2–3 分钟 / 起步价 ¥600' },
-      tennoji:     { cn: 'JR 天王寺站（去京都 Haruka）', jp: 'JR天王寺駅（中央口 タクシー降り場）', addr: '大阪市天王寺区悲田院町10-45', ref: '约 8–10 分钟 / 约 ¥1,300–¥1,600' },
-      osaka:       { cn: 'JR 大阪站（去神户新快速）', jp: 'JR大阪駅（中央口 タクシー降り場）', addr: '大阪市北区梅田3-1-1', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000' },
-      usj:         { cn: '日本环球影城 USJ', jp: 'ユニバーサル・スタジオ・ジャパン（タクシー降り場）', addr: '大阪市此花区桜島2-1-33', ref: '约 20 分钟 / 约 ¥5,500–¥6,500' },
-      kidsplaza:   { cn: '大阪儿童乐园 Kids Plaza', jp: 'キッズプラザ大阪', addr: '大阪市北区扇町2-1-7', ref: '约 15 分钟 / 约 ¥2,300–¥2,800' },
-      hankyu:      { cn: '阪急梅田本店（购物）', jp: '阪急うめだ本店', addr: '大阪市北区角田町8-7', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000' },
-      nara:        { cn: '奈良公园（春日野・浮见堂）', jp: '奈良公園（春日野園地・浮見堂 付近）', addr: '奈良市春日野町', ref: '近铁奈良站出发约 5 分钟 / ¥800' },
-      kyoto_rail:  { cn: '京都铁道博物馆', jp: '京都鉄道博物館', addr: '京都市下京区観喜寺町', ref: '京都站出发约 5 分钟 / ¥1,000' },
-      anpanman:    { cn: '神户面包超人馆', jp: '神戸アンパンマンこどもミュージアム', addr: '神戸市中央区東川崎町1-6-2', ref: 'JR神户站出发约 3 分钟 / 起步价' }
+      hotel:       { cn: '回酒店（馨乐庭难波）', jp: 'シタディーンなんば大阪（髙島屋東別館）', addr: '〒556-0005 大阪市浪速区日本橋3-5-25', ref: '回程专用（紧邻堺筋大道）', mapQuery: 'シタディーンなんば大阪 大阪市浪速区日本橋3-5-25' },
+      nankai:      { cn: '南海难波站（往返机场 Rapi:t）', jp: '南海なんば駅（タクシー降り場）', addr: '大阪市中央区難波5-1-60', ref: '约 3 分钟 / 起步价 ¥600–¥800', mapQuery: '南海なんば駅 大阪市中央区難波5-1-60' },
+      nipponbashi: { cn: '近铁日本桥站（去奈良）', jp: '近鉄日本橋駅', addr: '大阪市中央区日本橋1丁目', ref: '约 2–3 分钟 / 起步价 ¥600', mapQuery: '近鉄日本橋駅 大阪市中央区日本橋1丁目' },
+      tennoji:     { cn: 'JR 天王寺站（去京都 Haruka）', jp: 'JR天王寺駅（中央口 タクシー降り場）', addr: '大阪市天王寺区悲田院町10-45', ref: '约 8–10 分钟 / 约 ¥1,300–¥1,600', mapQuery: 'JR天王寺駅 大阪市天王寺区悲田院町10-45' },
+      osaka:       { cn: 'JR 大阪站（去神户新快速）', jp: 'JR大阪駅（中央口 タクシー降り場）', addr: '大阪市北区梅田3-1-1', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: 'JR大阪駅 大阪市北区梅田3-1-1' },
+      usj:         { cn: '日本环球影城 USJ', jp: 'ユニバーサル・スタジオ・ジャパン（タクシー降り場）', addr: '大阪市此花区桜島2-1-33', ref: '约 20 分钟 / 约 ¥5,500–¥6,500', mapQuery: 'ユニバーサル・スタジオ・ジャパン 大阪市此花区桜島2-1-33' },
+      kidsplaza:   { cn: '大阪儿童乐园 Kids Plaza', jp: 'キッズプラザ大阪', addr: '大阪市北区扇町2-1-7', ref: '约 15 分钟 / 约 ¥2,300–¥2,800', mapQuery: 'キッズプラザ大阪 大阪市北区扇町2-1-7' },
+      hankyu:      { cn: '阪急梅田本店（购物）', jp: '阪急うめだ本店', addr: '大阪市北区角田町8-7', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: '阪急うめだ本店 大阪市北区角田町8-7' },
+      nara:        { cn: '奈良公园（春日野・浮见堂）', jp: '奈良公園（春日野園地・浮見堂 付近）', addr: '奈良市春日野町', ref: '近铁奈良站出发约 5 分钟 / ¥800', mapQuery: '奈良公園 春日野園地 浮見堂' },
+      kyoto_rail:  { cn: '京都铁道博物馆', jp: '京都鉄道博物館', addr: '京都市下京区観喜寺町', ref: '京都站出发约 5 分钟 / ¥1,000', mapQuery: '京都鉄道博物館 京都市下京区観喜寺町' },
+      anpanman:    { cn: '神户面包超人馆', jp: '神戸アンパンマンこどもミュージアム', addr: '神戸市中央区東川崎町1-6-2', ref: 'JR神户站出发约 3 分钟 / 起步价', mapQuery: '神戸アンパンマンこどもミュージアム 神戸市中央区東川崎町1-6-2' }
     };
+
+    function getMapUrl(card) {
+      const q = (card && (card.mapQuery || (card.jp + ' ' + card.addr))) || '';
+      return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+    }
+
+    function copyTextToClipboard(text, btnEl) {
+      const showCopied = () => {
+        if (!btnEl) return;
+        const origText = btnEl.getAttribute('data-orig') || btnEl.textContent;
+        if (!btnEl.getAttribute('data-orig')) btnEl.setAttribute('data-orig', origText);
+        btnEl.classList.add('copied');
+        btnEl.textContent = '✓ 已复制';
+        clearTimeout(btnEl._copyTimer);
+        btnEl._copyTimer = setTimeout(() => {
+          btnEl.classList.remove('copied');
+          btnEl.textContent = origText;
+        }, 1500);
+      };
+
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        try {
+          document.execCommand('copy');
+          showCopied();
+        } catch (err) {}
+        document.body.removeChild(ta);
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function copyJpName(e, key, btnEl) {
+      if (e) e.stopPropagation();
+      const c = TAXI_CARDS[key];
+      if (!c) return;
+      copyTextToClipboard(c.jp, btnEl);
+    }
 
     /* ================= 3. 7天完整行程数据 ================= */
     const DAYS_META = [
@@ -1269,6 +1443,7 @@
     let currentTab = 'itinerary';
     let currentDay = 1;
     let currentPlan = 'original';
+    let currentModalTaxiKey = null;
     let resetTimer = null;
     const CHECK_STORAGE_KEY = 'kansai_2026_checklist_v2';
 
@@ -1279,7 +1454,6 @@
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
       });
-      // 仅在“行程”页签下显示紧凑日期页签栏
       document.getElementById('day-tabs-bar').classList.toggle('hidden', tab !== 'itinerary');
       document.getElementById('main-viewport').scrollTo({ top: 0 });
     }
@@ -1320,7 +1494,6 @@
       const data = raw.original ? raw[currentPlan] : raw;
       const w = getDayWeather(data.city, meta.dateStr);
 
-      // 若 12/19 原计划奈良降水概率 >= 50%，显示温和提醒
       const rainSuggestHtml = (currentDay === 2 && currentPlan === 'original' && w.pop >= 50)
         ? `<div class="rain-suggest">
              <span>☔ 奈良降水概率较高（${w.pop}%），建议点右上角切至雨天预案</span>
@@ -1355,8 +1528,12 @@
       `;
 
       const timelineHtml = data.timeline.map(it => {
-        const taxiBtn = it.taxiKey
-          ? `<button class="inline-taxi-btn" onclick="openTaxiModal('${it.taxiKey}')">🚕 出示司机：${it.taxiLabel}</button>`
+        const card = it.taxiKey ? TAXI_CARDS[it.taxiKey] : null;
+        const actionsHtml = card
+          ? `<div class="inline-actions">
+               <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('${it.taxiKey}')">🚕 出示司机：${it.taxiLabel}</button>
+               <a class="inline-map-btn" href="${getMapUrl(card)}" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
+             </div>`
           : '';
         return `
           <div class="tl-item">
@@ -1365,7 +1542,7 @@
               <span class="tl-tag tag-${it.tag}">${it.tagText}</span>
             </div>
             <div class="tl-desc">${it.desc}</div>
-            ${taxiBtn}
+            ${actionsHtml}
           </div>
         `;
       }).join('');
@@ -1427,12 +1604,21 @@
       document.getElementById('taxi-list').innerHTML = Object.keys(TAXI_CARDS).map(k => {
         const c = TAXI_CARDS[k];
         return `
-          <button class="taxi-card" onclick="openTaxiModal('${k}')">
-            <div class="taxi-top"><span class="taxi-cn">${c.cn}</span><span class="taxi-hint">全屏出示 →</span></div>
-            <div class="taxi-jp">${c.jp}</div>
+          <div class="taxi-card" role="button" tabindex="0" onclick="openTaxiModal('${k}')">
+            <div class="taxi-top">
+              <span class="taxi-cn">${c.cn}</span>
+              <span class="taxi-hint">全屏出示 →</span>
+            </div>
+            <div class="taxi-jp-row">
+              <div class="taxi-jp">${c.jp}</div>
+              <button type="button" class="copy-jp-btn" onclick="copyJpName(event, '${k}', this)">📋 一键复制</button>
+            </div>
             <div class="taxi-addr">${c.addr}</div>
-            <div class="taxi-ref">⏱️ ${c.ref}</div>
-          </button>
+            <div class="taxi-footer">
+              <span class="taxi-ref">⏱️ ${c.ref}</span>
+              <a class="map-chip" href="${getMapUrl(c)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📍 Google地图</a>
+            </div>
+          </div>
         `;
       }).join('');
     }
@@ -1440,11 +1626,24 @@
     function openTaxiModal(key) {
       const c = TAXI_CARDS[key];
       if (!c) return;
+      currentModalTaxiKey = key;
       document.getElementById('m-cn').textContent = c.cn;
       document.getElementById('m-jp').textContent = c.jp;
       document.getElementById('m-addr').textContent = c.addr;
       document.getElementById('m-ref').textContent = '参考：' + c.ref;
+      document.getElementById('m-map').href = getMapUrl(c);
+
+      const copyBtn = document.getElementById('m-copy');
+      clearTimeout(copyBtn._copyTimer);
+      copyBtn.classList.remove('copied');
+      copyBtn.textContent = '📋 一键复制日语名';
+
       document.getElementById('driver-modal').classList.add('open');
+    }
+
+    function copyCurrentModalJp(btnEl) {
+      if (!currentModalTaxiKey) return;
+      copyJpName(null, currentModalTaxiKey, btnEl);
     }
 
     function closeTaxiModal() {
@@ -1516,7 +1715,7 @@
       renderDayContent(false);
       renderTaxiList();
       renderChecklist();
-      fetchWeather(false); // 异步拉取实时天气，不阻塞首屏
+      fetchWeather(false);
     });
   </script>
 </body>
