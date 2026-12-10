@@ -470,6 +470,30 @@
       padding: 2px 8px;
       border-radius: 999px;
     }
+    .day-subswitch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px 0;
+      background: var(--bg-paper);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .sub-opt {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 6px 8px;
+      border-radius: 6px;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+    .sub-opt.active {
+      background: #FFFFFF;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(42, 40, 38, 0.1);
+    }
     .day-title {
       font-size: 16px;
       font-weight: 800;
@@ -1837,7 +1861,7 @@
       };
     }
 
-    /* ================= 2. 16张完整日文打车卡（含车载导航电话 + 地图） ================= */
+    /* ================= 2. 18张完整日文打车卡（含车载导航电话 + 地图） ================= */
     const TAXI_CATS = [
       { key: 'all', label: '全部' },
       { key: 'stay', label: '酒店/超市' },
@@ -1847,20 +1871,22 @@
     ];
 
     const TAXI_CARDS = {
-      hotel:       { cat: 'stay',    cn: '回酒店（馨乐庭难波）', jp: 'シタディーンなんば大阪（髙島屋東別館）', addr: '〒556-0005 大阪市浪速区日本橋3-5-25', tel: '06-6695-7150', ref: '回程专用（紧邻堺筋大道）', mapQuery: 'シタディーンなんば大阪 大阪市浪速区日本橋3-5-25' },
+      hotel:       { cat: 'stay',    cn: '回酒店（馨乐庭难波）', jp: 'シタディーンなんば大阪（髙島屋東別館）', addr: '〒556-0005 大阪市浪速区日本橋3-5-25', tel: '06-6695-7150', ref: '回程专用（紧邻堺筋大道，门口为北向单行道）', mapQuery: 'シタディーンなんば大阪 大阪市浪速区日本橋3-5-25' },
       nikko:       { cat: 'stay',    cn: '关西机场日航酒店', jp: 'ホテル日航関西空港', addr: '〒549-0001 大阪府泉佐野市泉州空港北1番地', tel: '072-455-1111', ref: '直连关西机场站与 T1 航站楼', mapQuery: 'ホテル日航関西空港' },
       life:        { cat: 'stay',    cn: '附近大超市（LIFE 下寺店）', jp: 'ライフ 下寺店（スーパー）', addr: '〒556-0001 大阪市浪速区下寺2-8-12', tel: '06-6647-1400', ref: '酒店出发步行约7分钟 / 1F 营业至 24:00', mapQuery: 'ライフ下寺店 大阪市浪速区下寺2-8-12' },
-      nankai:      { cat: 'station', cn: '南海难波站（往返机场 Rapi:t）', jp: '南海なんば駅（タクシー降り場）', addr: '大阪市中央区難波5-1-60', tel: '', ref: '约 3 分钟 / 起步价 ¥600–¥800', mapQuery: '南海なんば駅 大阪市中央区難波5-1-60' },
-      nipponbashi: { cat: 'station', cn: '近铁日本桥站（去奈良）', jp: '近鉄日本橋駅', addr: '大阪市中央区日本橋1丁目', tel: '', ref: '约 2–3 分钟 / 起步价 ¥600', mapQuery: '近鉄日本橋駅 大阪市中央区日本橋1丁目' },
-      tennoji:     { cat: 'station', cn: 'JR 天王寺站（去京都 Haruka）', jp: 'JR天王寺駅（中央口 タクシー降り場）', addr: '大阪市天王寺区悲田院町10-45', tel: '', ref: '约 8–10 分钟 / 约 ¥1,300–¥1,600', mapQuery: 'JR天王寺駅 大阪市天王寺区悲田院町10-45' },
-      osaka:       { cat: 'station', cn: 'JR 大阪站（去神户新快速）', jp: 'JR大阪駅（中央口 タクシー降り場）', addr: '大阪市北区梅田3-1-1', tel: '', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: 'JR大阪駅 大阪市北区梅田3-1-1' },
-      usj:         { cat: 'spot',    cn: '日本环球影城 USJ', jp: 'ユニバーサル・スタジオ・ジャパン（タクシー降り場）', addr: '大阪市此花区桜島2-1-33', tel: '0570-20-0606', ref: '约 20 分钟 / 约 ¥5,500–¥6,500', mapQuery: 'ユニバーサル・スタジオ・ジャパン 大阪市此花区桜島2-1-33' },
-      kidsplaza:   { cat: 'spot',    cn: '大阪儿童乐园 Kids Plaza', jp: 'キッズプラザ大阪', addr: '大阪市北区扇町2-1-7', tel: '06-6311-6601', ref: '约 15 分钟 / 约 ¥2,300–¥2,800', mapQuery: 'キッズプラザ大阪 大阪市北区扇町2-1-7' },
+      nankai:      { cat: 'station', cn: '南海难波站（往返机场 Rapi:t）', jp: '南海なんば駅（タクシー降り場）', addr: '大阪市中央区難波5-1-60', tel: '', ref: '轻装步行约 4–5 分钟 / 拎箱打车约 ¥600–¥800', mapQuery: '南海なんば駅 大阪市中央区難波5-1-60' },
+      nipponbashi: { cat: 'station', cn: '近铁日本桥站（去奈良）', jp: '近鉄日本橋駅', addr: '大阪市中央区日本橋1丁目', tel: '', ref: '步行约 7 分钟 / 打车 2–3 分钟起步价 ¥600', mapQuery: '近鉄日本橋駅 大阪市中央区日本橋1丁目' },
+      tennoji:     { cat: 'station', cn: 'JR 天王寺站（去京都 Haruka）', jp: 'JR天王寺駅（中央口 タクシー降り場）', addr: '大阪市天王寺区悲田院町10-45', tel: '', ref: '南下绕单行道约 10–15 分钟 / 约 ¥1,300–¥1,600', mapQuery: 'JR天王寺駅 大阪市天王寺区悲田院町10-45' },
+      osaka:       { cat: 'station', cn: 'JR 大阪站（去神户新快速）', jp: 'JR大阪駅（中央口 タクシー降り場）', addr: '大阪市北区梅田3-1-1', tel: '', ref: '平峰 15–18 分 / 周一早高峰 20–25 分（约 ¥2,500–¥3,200）', mapQuery: 'JR大阪駅 大阪市北区梅田3-1-1' },
+      usj:         { cat: 'spot',    cn: '日本环球影城 USJ', jp: 'ユニバーサル・スタジオ・ジャパン（タクシー降り場）', addr: '大阪市此花区桜島2-1-33', tel: '0570-20-0606', ref: '走阪神高速约 20 分钟 / 约 ¥5,500–¥6,500', mapQuery: 'ユニバーサル・スタジオ・ジャパン 大阪市此花区桜島2-1-33' },
+      kidsplaza:   { cat: 'spot',    cn: '大阪儿童乐园 Kids Plaza', jp: 'キッズプラザ大阪', addr: '大阪市北区扇町2-1-7', tel: '06-6311-6601', ref: '约 15 分钟 / 约 ¥2,300–¥2,800（09:30 开馆）', mapQuery: 'キッズプラザ大阪 大阪市北区扇町2-1-7' },
       nara:        { cat: 'spot',    cn: '奈良公园（春日野・浮见堂）', jp: '奈良公園（春日野園地・浮見堂 付近）', addr: '奈良市春日野町', tel: '', ref: '近铁奈良站出发约 5 分钟 / ¥800', mapQuery: '奈良公園 春日野園地 浮見堂' },
-      kyoto_rail:  { cat: 'spot',    cn: '京都铁道博物馆', jp: '京都鉄道博物館', addr: '京都市下京区観喜寺町', tel: '0570-080-462', ref: '京都站出发约 5 分钟 / ¥1,000（代表 075-323-7334）', mapQuery: '京都鉄道博物館 京都市下京区観喜寺町' },
-      anpanman:    { cat: 'spot',    cn: '神户面包超人馆', jp: '神戸アンパンマンこどもミュージアム', addr: '神戸市中央区東川崎町1-6-2', tel: '078-341-8855', ref: 'JR神户站出发约 3 分钟 / 起步价', mapQuery: '神戸アンパンマンこどもミュージアム 神戸市中央区東川崎町1-6-2' },
-      takashimaya: { cat: 'shop',    cn: '大阪高岛屋（难波主馆）', jp: '大阪髙島屋（なんば）', addr: '大阪市中央区難波5-1-5', tel: '06-6631-1101', ref: '约 3 分钟 / 起步价（10:00–20:00）', mapQuery: '大阪高島屋 大阪市中央区難波5-1-5' },
+      kyoto_rail:  { cat: 'spot',    cn: '京都铁道博物馆', jp: '京都鉄道博物館', addr: '京都市下京区観喜寺町', tel: '0570-080-462', ref: 'JR 嵯峨野线1站2分钟直达，或京都站打车 5 分钟 ¥1,000', mapQuery: '京都鉄道博物館 京都市下京区観喜寺町' },
+      anpanman:    { cat: 'spot',    cn: '神户面包超人馆（D4 暂定）', jp: '神戸アンパンマンこどもミュージアム', addr: '神戸市中央区東川崎町1-6-2', tel: '078-341-8855', ref: 'JR神户站步行 8 分钟 / 打车 3 分钟起步价（需网约票）', mapQuery: '神戸アンパンマンこどもミュージアム 神戸市中央区東川崎町1-6-2' },
+      kobe_kingdom:{ cat: 'spot',    cn: '神户动物王国（D4 备选·全室内）', jp: '神戸どうぶつ王国', addr: '〒650-0047 神戸市中央区港島南町7-1-9', tel: '078-302-8899', ref: '三宫乘 Port Liner 14分钟直达 / 或打车 15 分钟（周四休）', mapQuery: '神戸どうぶつ王国 神戸市中央区港島南町7-1-9' },
+      takashimaya: { cat: 'shop',    cn: '大阪高岛屋（难波主馆）', jp: '大阪髙島屋（なんば）', addr: '大阪市中央区難波5-1-5', tel: '06-6631-1101', ref: '步行约 5 分钟 / 打车起步价（10:00–20:00）', mapQuery: '大阪高島屋 大阪市中央区難波5-1-5' },
       daimaru:     { cat: 'shop',    cn: '大丸心斋桥店', jp: '大丸心斎橋店', addr: '大阪市中央区心斎橋筋1-7-1', tel: '050-1781-0000', ref: '约 6–8 分钟 / 约 ¥1,000（10:00–20:00）', mapQuery: '大丸心斎橋店 大阪市中央区心斎橋筋1-7-1' },
+      honmachi:    { cat: 'shop',    cn: '阿卡佳大阪本町店（距酒店近）', jp: 'アカチャンホンポ 大阪本町店', addr: '〒541-0054 大阪市中央区南本町3-3-21', tel: '06-6258-7300', ref: '酒店北上打车约 10 分钟 / ¥1,500（10:00–20:00）', mapQuery: 'アカチャンホンポ 大阪本町店 大阪市中央区南本町3-3-21' },
       hankyu:      { cat: 'shop',    cn: '阪急梅田本店（购物）', jp: '阪急うめだ本店', addr: '大阪市北区角田町8-7', tel: '06-6361-1381', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: '阪急うめだ本店 大阪市北区角田町8-7' },
       links:       { cat: 'shop',    cn: 'LINKS UMEDA（5F 阿卡佳母婴）', jp: 'リンクス梅田（ヨドバシ梅田）', addr: '大阪市北区大深町1-1', tel: '06-6486-2225', ref: '约 16–20 分钟 / 约 ¥2,600–¥3,200（10:00–21:00）', mapQuery: 'LINKS UMEDA 大阪市北区大深町1-1' }
     };
@@ -1936,112 +1962,131 @@
     const ITINERARY = {
       1: {
         city: 'osaka',
-        title: '入境安顿 · 直达难波',
+        title: '入境安顿 · 轻松直达难波',
         hotel: '馨乐庭难波',
-        strategy: '南海特急 Rapi:t（34分钟，约每30分钟一班）至南海难波 ＋ 打车 3 分钟直达酒店。',
+        strategy: '全天仅坐飞机入境一件事，轻松不赶：Rapi:t 特急（34分钟，每30分钟一班）至南海难波 ＋ 打车 3 分钟到酒店。',
         timeline: [
-          { time: '11:25 – 16:00', tag: 'rail', tagText: '✈️ 航班', desc: '香港 T2 起飞（HX618）→ 16:00 抵关西 KIX T1，办理入境及取行李。' },
-          { time: '17:15 – 17:49', tag: 'rail', tagText: '🚄 特急', desc: '乘南海特急 Rapi:t（34分钟，全车指定席、有大件行李架）直达南海难波站；若入境排队较久，在发车前 5 分钟以外可改签下一班。' },
-          { time: '17:55', tag: 'taxi', tagText: '🚕 打车', desc: '站前打车 3 分钟（约 ¥800）直达馨乐庭难波办理入住。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' },
-          { time: '晚间', tag: 'food', tagText: '🛒 补给', desc: '晚餐后去附近 LIFE 下寺店超市（营业至 24:00，步行约 7 分钟）备好鲜奶、草莓与次日早餐，存进双门大冰箱。', taxiKey: 'life', taxiLabel: 'LIFE 下寺店超市' }
+          { time: '11:25 – 16:00', tag: 'rail', tagText: '✈️ 航班', desc: '香港 T2 起飞（HX618）→ 16:00 抵关西 KIX T1，办理入境及取行李（圣诞前周五排队可能 50–75 分钟，心态放宽）。' },
+          { time: '17:15 或 17:45', tag: 'rail', tagText: '🚄 特急', desc: '乘南海特急 Rapi:t（34分钟，全车指定席、有大件行李架）直达南海难波站；若入境排队较久，发车前 5 分钟以外可随时改下一班。' },
+          { time: '18:00 左右', tag: 'taxi', tagText: '🚕 打车', desc: '拎行李站前打车 3 分钟（约 ¥800）直达馨乐庭难波办理入住，让宝宝先在房间放松。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' },
+          { time: '晚间', tag: 'food', tagText: '🛒 补给', desc: '晚餐后步行约 7 分钟去附近 LIFE 下寺店超市（1F 营业至 24:00）备好鲜奶、草莓与次日早餐，存进双门大冰箱。', taxiKey: 'life', taxiLabel: 'LIFE 下寺店超市' }
         ],
-        meal: '大阪高岛屋 7–9F 美食街 / 难波 Parks 6–7F（过道宽敞、推车直入、几乎都有儿童椅）；累了也可直接在 LIFE 超市买现做熟食和热牛奶回酒店吃。',
-        tips: '提前一天买好 Rapi:t 电子二维码（当天买无效）；0–5岁幼儿不单独占座免费，如需独立指定席座位须现场买儿童票。第一晚早睡适应温差。'
+        meal: '大阪高岛屋 7–9F 美食街 / 难波 Parks 6–7F（步行 5 分钟，推车直入、有儿童椅）；累了也可直接在 LIFE 超市买现做熟食和热牛奶回酒店吃。',
+        tips: '提前一天买好 Rapi:t 电子二维码（当天买无效）；0–5岁幼儿不单独占座免费，如需独立指定席座位须现场买儿童票。第一晚早睡，核心看明早奈良天气。'
       },
       2: {
         original: {
           city: 'nara',
           title: '奈良公园暖阳喂鹿 ＋ 难波逛街',
           hotel: '馨乐庭难波',
-          strategy: '打车 2 分钟至近铁日本桥 → 近铁快速急行 35 分钟直达奈良 → 打车 5 分钟进草坪。',
+          strategy: '步行 7 分钟（或打车 2 分钟）至近铁日本桥 → 近铁快速急行 35 分钟直达奈良 → 打车 5 分钟进草坪。',
           timeline: [
-            { time: '10:00', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车 2 分钟（起步价）至近铁日本桥站，乘近铁快速急行（35分钟）至近铁奈良站。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
+            { time: '10:00', tag: 'rail', tagText: '🚃 近铁', desc: '步行约 7 分钟平路或门口打车 2 分钟（堺筋北向顺路）至近铁日本桥站，乘近铁快速急行（35分钟）至近铁奈良站。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
             { time: '11:00 – 13:00', tag: 'baby', tagText: '🦌 喂小鹿', desc: '打车 5 分钟至春日野园地/浮见堂，避开主道公鹿，在开阔草坪喂温顺母鹿。', taxiKey: 'nara', taxiLabel: '奈良公园春日野' },
-            { time: '13:30 – 傍晚', tag: 'shop', tagText: '🛍️ 购物', desc: '近铁返难波，宝宝推车午睡期间逛大阪高岛屋/大丸心斋桥，买完打车回酒店。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
+            { time: '13:30 – 傍晚', tag: 'shop', tagText: '🛍️ 难波逛', desc: '近铁返难波，宝宝推车午睡期间逛大阪高岛屋/大丸心斋桥，结束后步行 5 分钟或打车回酒店。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
           ],
-          meal: '若娃 12 点前就饿，在近铁奈良站旁「东向商店街」吃碗热乌冬/亲子丼；撑得住则 13:30 回到难波直奔高岛屋 7–9F 或大丸心斋桥 10F 餐厅层。',
-          tips: '若临行前确认周六白天下雨且 23 日更晴朗，点右上角切换「☔雨天预案」与 23 日对调即可。'
+          meal: '若娃 12 点前就饿，在近铁奈良站旁「东向商店街」吃碗热乌冬/亲子丼；撑得住则 13:30 回难波直奔大阪高岛屋 7–9F 或大丸心斋桥 10F。',
+          tips: 'D2 唯一变量是天气：若确认周六奈良白天有雨且 12/23 更晴朗，点右上角切至「☔雨天预案」与 D6 对调，体验直接拉满。'
         },
         rainy: {
           city: 'osaka',
           title: '【雨天预案】Kids Plaza 室内放电 ＋ 难波逛街',
           hotel: '馨乐庭难波',
-          strategy: '已与 23 日对调！全程打车直达全室内场馆与百货，完全不淋雨。',
+          strategy: '已与 23 日对调！全程打车直达全室内恒温场馆与百货，完全不淋雨，还能把晴天留给 23 日奈良。',
           timeline: [
-            { time: '09:15', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车 15 分钟直达大阪儿童乐园，赶 09:30 开馆错峰避开周六人流。', taxiKey: 'kidsplaza', taxiLabel: 'Kids Plaza Osaka' },
+            { time: '09:15', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车约 15 分钟（堺筋一路向北直达）赴大阪儿童乐园，赶 09:30 开馆第一波错峰入馆。', taxiKey: 'kidsplaza', taxiLabel: 'Kids Plaza Osaka' },
             { time: '09:30 – 11:45', tag: 'baby', tagText: '👶 室内玩', desc: '全室内恒温玩仿真超市扫码收银、小厨师过家家与巨型肥皂泡（2小时）。' },
-            { time: '12:00 – 傍晚', tag: 'shop', tagText: '🛍️ 购物', desc: '撤回难波高岛屋/心斋桥室内午餐、宝宝推车午睡与大人购物，结束后打车回酒店。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
+            { time: '12:00 – 傍晚', tag: 'shop', tagText: '🛍️ 难波逛', desc: '打车回难波高岛屋/大丸心斋桥室内午餐、宝宝推车午睡与大人购物，结束后步行或打车回酒店。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
           ],
-          meal: 'Kids Plaza 旁即「天神桥筋商店街」（全顶棚不淋雨），或直接打车回大阪高岛屋 7–9F / 大丸心斋桥 10F 吃热乎午餐。',
-          tips: '周六 Kids Plaza 本地家庭较多，务必赶 09:30 第一波入馆，前 2 小时最舒畅。'
+          meal: 'Kids Plaza 旁即全顶棚「天神桥筋商店街」，或直接打车回大阪高岛屋 7–9F / 大丸心斋桥 10F 吃热乎午餐。',
+          tips: '周六 Kids Plaza 本地家庭较多，务必赶 09:30 开馆第一波入场，前 2 小时最舒畅。'
         }
       },
       3: {
         city: 'kyoto',
-        title: '京都铁道博物馆 ＋ 梅田百货',
+        title: '京都铁道博物馆 ＋ 梅田主力采购',
         hotel: '馨乐庭难波',
-        strategy: '打车 8 分钟至 JR 天王寺 → Haruka 特急 45 分钟直达京都 → 下午乘 JR 新快速（29分钟）直达梅田大阪站。',
+        strategy: '打车 10–15 分至 JR 天王寺 → Haruka 特急 45–50 分至京都 → 站内转 JR 1 站直达铁道馆 → 下午乘 JR 新快速（29分）直达梅田大采购。',
         timeline: [
-          { time: '09:00', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车 8 分钟至 JR 天王寺站 → 乘 Haruka 特急（45分钟，指定席有座放推车）至京都站。', taxiKey: 'tennoji', taxiLabel: 'JR天王寺站' },
-          { time: '10:00 – 12:30', tag: 'baby', tagText: '🚂 铁道馆', desc: '京都站打车 5 分钟直达铁道馆。入馆先确认室外 SL 蒸汽火车班次（通常 11:00 起发车，现场买 ¥300/¥100 小票），穿插二楼动态模型秀 + Plarail 蓝色轨道区 + 平交道按钮/透明闸机。', taxiKey: 'kyoto_rail', taxiLabel: '京都铁道博物馆' },
-          { time: '13:00 – 傍晚', tag: 'shop', tagText: '🛍️ 梅田逛', desc: '京都站乘 JR 新快速（约 29 分钟直达 JR 大阪站），逛梅田阪急/阪神百货，宝宝推车午睡，结束后打车回酒店。', taxiKey: 'hankyu', taxiLabel: '阪急梅田本店', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
+          { time: '09:00 – 10:25', tag: 'rail', tagText: '🚄 Haruka', desc: '酒店出发打车至 JR 天王寺站（门口堺筋北向单行，南下绕行约 10–15 分）→ 乘 Haruka 特急（约 45–50 分，每 30 分钟一班，指定席有座放推车）至京都站。', taxiKey: 'tennoji', taxiLabel: 'JR天王寺站' },
+          { time: '10:30 – 13:00', tag: 'baby', tagText: '🚂 铁道馆', desc: '京都站内直接换乘 JR 嵯峨野线 1 站（2分钟）到「梅小路京都西站」步行 2 分钟即达（比周日出站排打车更快，全程电梯）；10:30 入馆刚好衔接 11:00 首班室外 SL 蒸汽火车（现场买 ¥300/¥100 票），再玩 2F 模型秀 + Plarail 蓝色轨道区 + 平交道闸机。', taxiKey: 'kyoto_rail', taxiLabel: '京都铁道博物馆' },
+          { time: '13:30 – 傍晚', tag: 'shop', tagText: '🛍️ 梅田采购', desc: '京都站乘 JR 新快速（29分钟直达 JR 大阪站），趁宝宝推车午睡把阪急梅田与 LINKS UMEDA（5F 阿卡佳）的大头采购一次性买掉大半，替 D6 减负！结束后打车回酒店。', taxiKey: 'links', taxiLabel: 'LINKS 5F 阿卡佳', extraTaxiKey: 'hankyu', extraTaxiLabel: '阪急梅田' }
         ],
-        meal: '强烈推荐铁道馆 2F 餐厅（落地窗正对新干线疾驰而过、有列车儿童餐）或 1F 复古餐车便当；下午梅田选阪急 12–13F 或 LINKS UMEDA 8F。',
-        tips: '90% 核心区域在恒温室内，抗雨极强；周日 SL 蒸汽火车易排队，进门先看时刻表再安排逛展顺序。'
+        meal: '强烈推荐铁道馆 2F 景观餐厅（落地窗正对新干线疾驰、有列车儿童餐）或 1F 复古餐车便当；下午梅田选阪急 12–13F 或 LINKS UMEDA 8F。',
+        tips: '90% 核心区域在恒温室内，抗雨极强；出发前先查一班准点的 Haruka（如 09:33），到天王寺少等风；下午顺路把梅田大宗母婴/百货买齐，D6 会轻松非常多。'
       },
       4: {
-        city: 'kobe',
-        title: '神户面包超人馆 ＋ 港湾慢游',
-        hotel: '馨乐庭难波',
-        strategy: '周一错峰！打车 15 分钟至 JR 大阪站 → JR 新快速 21 分钟至 JR 神户站 → 打车 3 分钟到馆。',
-        timeline: [
-          { time: '09:00', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车 15 分钟至 JR 大阪站 → 乘 JR 新快速（21分钟）至 JR 神户站 → 打车 3 分钟到馆。', taxiKey: 'osaka', taxiLabel: 'JR大阪站' },
-          { time: '10:00 – 12:30', tag: 'baby', tagText: '🍞 面包馆', desc: '看圣诞限定歌舞秀、玩彩虹滑梯与细菌人基地；1楼果酱叔叔买现烤造型面包。', taxiKey: 'anpanman', taxiLabel: '神户面包超人馆' },
-          { time: '13:00 – 傍晚', tag: 'shop', tagText: '🛍️ 港湾/母婴', desc: '神户港推车午睡，逛全室内连通的 Umie 商场，或提前返大阪补货后打车回酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
-        ],
-        meal: '面包超人馆 1F 免费区就有亲子餐厅与果酱叔叔面包坊；紧邻的 Umie 商场 4F 美食广场和 MOSAIC 海景餐厅推车极友好，基本不排队。',
-        tips: '场馆与 Umie 商场全室内连通，遇小雨也完全不影响下午推车午睡；若需大型阿卡佳母婴扫货，推荐放第 6 天 LINKS UMEDA 5F 一站买齐。'
+        kobeOptions: {
+          anpanman: {
+            city: 'kobe',
+            title: '神户面包超人馆（暂定）＋ 港湾慢游',
+            hotel: '馨乐庭难波',
+            strategy: '错开周一 9:00 早高峰！09:15–09:30 出发打车至 JR 大阪站 → JR 新快速 25 分钟至 JR 神户站 → 步行/打车到馆。',
+            timeline: [
+              { time: '09:15 – 10:30', tag: 'rail', tagText: '🚄 错峰出发', desc: '避开周一 9 点最堵早高峰：打车约 20–25 分至 JR 大阪站 → 乘 JR 新快速（约 25 分钟）至 JR 神户站 → 步行 8 分钟或打车 3 分钟到馆。', taxiKey: 'osaka', taxiLabel: 'JR大阪站' },
+              { time: '10:30 – 13:00', tag: 'baby', tagText: '🍞 面包超人', desc: '⚠️ 2F 收费博物馆需提前网上预约「日期时段指定票」（建议买 10:30 或 11:00 场次）：看圣诞限定歌舞秀、玩彩虹滑梯与细菌人基地；1F 果酱叔叔买现烤造型面包。', taxiKey: 'anpanman', taxiLabel: '神户面包超人馆' },
+              { time: '13:00 – 傍晚', tag: 'shop', tagText: '🛍️ 港湾/Umie', desc: '推车午睡逛全室内连通的 Umie 商场（North Mall 4F 为玩具反斗城 / 宝宝反斗城，隔壁街区有西松屋；非阿卡佳），傍晚乘 JR 新快速返大阪打车回酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+            ],
+            meal: '面包超人馆 1F 免费区就有亲子餐厅与现烤面包坊；紧邻的 Umie 商场 4F 美食广场和 MOSAIC 海景餐厅推车极友好，周一基本不排队。',
+            tips: '若临行决定去面包超人馆，务必提前在官网/Asoview 订好 10:30 或 11:00 时段票；如果娃对面包超人兴趣一般，点上方切换「🦌 备选：神户动物王国」，免预约且全室内看真驯鹿和水豚！'
+          },
+          kingdom: {
+            city: 'kobe',
+            title: '神户动物王国（备选·全室内温室）＋ 轻松返程',
+            hotel: '馨乐庭难波',
+            strategy: '全天候恒温玻璃花鸟园、周一正常开馆且免抢时段票！JR 大阪 → 新快速 21 分至三宫 → Port Liner 14 分直达门口。',
+            timeline: [
+              { time: '09:15 – 10:30', tag: 'rail', tagText: '🚝 三宫直达', desc: '错峰打车约 20–25 分至 JR 大阪站 → 乘 JR 新快速（21分钟）至 JR 三宫站 → 换乘无人驾驶 Port Liner（约 14 分钟）至「計算科学センター（神戸どうぶつ王国）」站出站即达（也可三宫打车约 15 分钟）。', taxiKey: 'osaka', taxiLabel: 'JR大阪站', extraTaxiKey: 'kobe_kingdom', extraTaxiLabel: '神户动物王国' },
+              { time: '10:30 – 14:00', tag: 'baby', tagText: '🦌 全室内看动物', desc: '3 岁娃公认封神！全室内暖气不怕冷不怕雨，平路无障碍推车超友好：零距离喂水豚、羊驼、企鹅、袋鼠，还有 12 月限定「圣诞真驯鹿见面会」与室内飞鸟秀！', taxiKey: 'kobe_kingdom', taxiLabel: '神户动物王国' },
+              { time: '14:00 – 傍晚', tag: 'shop', tagText: '🛍️ 返程/补货', desc: '宝宝推车午睡返三宫或直接回大阪难波休整；若需逛母婴可顺路去距酒店打车 10 分钟的「阿卡佳大阪本町店」（货极全）。', taxiKey: 'honmachi', taxiLabel: '阿卡佳本町店', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
+            ],
+            meal: '动物王国园内即有花海自助/简餐厅与儿童餐，推车直入无需出园；下午回到三宫或难波高岛屋也有大把轻松选择。',
+            tips: '神户动物王国每周四休馆、12/21 周一正常开放（10:00–17:00）且无需抢时段票；零距离喂动物体验对 3 岁孩子来说完全不输面包超人馆，且大人也觉得超好玩！'
+          }
+        }
       },
       5: {
         city: 'osaka',
-        title: 'USJ 日本环球影城（全天黄金日）',
+        title: 'USJ 日本环球影城（完整一整天）',
         hotel: '馨乐庭难波',
-        strategy: '周二人流谷底！酒店门口全程打车走高速约 20 分钟（¥5,500–¥6,500）直达落客区。',
+        strategy: '周二人流谷底！酒店门口全程打车走高速约 20 分钟（¥5,500–¥6,500）直达落客区，全天不赶场。',
         timeline: [
           { time: '08:30', tag: 'taxi', tagText: '🚕 直达', desc: '酒店门口推车直接上出租车，走阪神高速 20 分钟直达 USJ 落客区，往返零换乘。', taxiKey: 'usj', taxiLabel: 'USJ 环球影城' },
-          { time: '09:00 – 15:30', tag: 'baby', tagText: '🎡 环球奇境', desc: '全天主攻「环球奇境」低龄区：用官方 App 免费抢「预约乘坐」玩飞天史努比/大蛋糕杯；中午转入全室内暖气芝麻街艾摩球池避寒放电。' },
-          { time: '15:30 – 17:30', tag: 'baby', tagText: '🎄 圣诞亮灯', desc: '观赏圣诞花车巡游与巨型圣诞树亮灯，约 17:30 天黑降温直接打车回酒店休息。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+          { time: '09:00 – 13:30', tag: 'baby', tagText: '🎡 环球奇境', desc: '主攻「环球奇境」低龄区：用官方 App 免费抢「预约乘坐」玩飞天史努比/大蛋糕杯；11:15 错峰进室内史努比餐厅午餐，饭后去全室内暖气芝麻街艾摩球池避寒放电。' },
+          { time: '14:00 – 14:40', tag: 'baby', tagText: '🎉 25周年巡游', desc: '观赏 2026 圣诞季「NO LIMIT! 花车巡游（14:00 开演，约 40 分钟）」，建议 13:45 在巡游路线占好推车前排！' },
+          { time: '14:45 – 17:15', tag: 'food', tagText: '😴 午睡/慢逛', desc: '巡游后宝宝推车小睡，大人喝热饮逛圣诞商店；娃醒后二刷环球奇境或与圣诞装扮角色合影。' },
+          { time: '17:30 – 18:10', tag: 'baby', tagText: '✨ 圣诞灯光秀', desc: '观看 2026 圣诞夜间秀「Light Up The Night（17:30 首场，约 30 分钟；USJ 已取消传统巨型圣诞树）」，散场约 18:10 直接打车回酒店（若天冷娃累也可 16:00 提前撤）。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
         ],
-        meal: '直接在环球奇境内的「Snoopy\'s Backlot Cafe（史努比餐厅）」解决，全室内暖气、有汉堡/意面/儿童餐，建议 11:15 前错峰进去免排长队。',
-        tips: '务必提前在 USJ 官方 App 绑定好门票并查看当天巡游/亮灯时间；当天不安排任何额外购物，保持轻松节奏。'
+        meal: '午餐首选环球奇境内的「Snoopy\'s Backlot Cafe（史努比餐厅）」，全室内暖气、有汉堡/意面/儿童餐，11:15 前进去基本免排队；晚间回到难波再吃热乎晚饭。',
+        tips: '提前在 USJ 官方 App 绑定门票并复核当日 14:00 巡游与 17:30 夜间秀时刻；傍晚 16:45 天黑后降温明显，带好宝宝羽绒服与推车防风罩。'
       },
       6: {
         original: {
           city: 'osaka',
-          title: 'Kids Plaza / 放松 ＋ 终极扫货 ＋ 转场机场',
+          title: 'Kids Plaza / 放松 ＋ 难波补漏 ＋ 转场机场',
           hotel: '关西机场日航',
-          strategy: '退房寄存行李 → 市区打车扫货 → 17:30 取行李打车 3 分钟乘 Rapi:t 赴机场。',
+          strategy: '退房寄存行李 → 上午轻松放电 → 下午就近难波补漏（梅田大头已在 D3 买齐）→ 17:30 取箱乘 Rapi:t 赴机场。',
           timeline: [
             { time: '09:30 – 12:00', tag: 'baby', tagText: '👶 轻放电', desc: '退房免费寄存行李 → 打车去 Kids Plaza 玩仿真超市（或留酒店免费 Kids Playroom 放松）。', taxiKey: 'kidsplaza', taxiLabel: 'Kids Plaza Osaka' },
-            { time: '12:30 – 16:45', tag: 'shop', tagText: '🛍️ 终极扫货', desc: '趁推车午睡窗口，打车去梅田阪急 / LINKS UMEDA（5F 阿卡佳）或难波高岛屋集中扫货。', taxiKey: 'links', taxiLabel: 'LINKS 阿卡佳', extraTaxiKey: 'hankyu', extraTaxiLabel: '阪急梅田' },
+            { time: '12:30 – 16:45', tag: 'shop', tagText: '🛍️ 难波补漏', desc: '趁推车午睡窗口，优先在酒店旁大阪高岛屋 / 大丸心斋桥 / 本町阿卡佳就近补货（若再去梅田务必 16:45 前返程避开周三晚高峰）。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'honmachi', extraTaxiLabel: '阿卡佳本町' },
             { time: '17:30 – 19:00', tag: 'rail', tagText: '🚄 转场日航', desc: '回酒店取行李，打车 3 分钟至南海难波乘 Rapi:t 特急（34分钟）直达关西机场，入住日航酒店宽敞封箱。', taxiKey: 'nankai', taxiLabel: '南海难波站' }
           ],
-          meal: '午餐在 LINKS UMEDA 8F / 阪急 12–13F / 高岛屋 7–9F 解决；抵达关西机场后在日航酒店 2F 餐厅或 Aeroplaza 美食区 + 24h 罗森轻松吃晚饭。',
-          tips: '17:00 后梅田回难波遇晚高峰易堵车，建议 16:45 前开始返酒店取行李；液体护肤品装入托运行李箱，机上水杯零食放随身包。'
+          meal: '午餐在难波高岛屋 7–9F 轻松解决；抵达关西机场后在日航酒店 2F 餐厅或 Aeroplaza 美食区 + 24h 罗森吃晚饭。',
+          tips: '梅田采购已前置到 D3 下午，今天专心轻装收尾最从容；液体护肤品装入托运箱，次日机上水杯、零食与薄外套放随身包。'
         },
         rainy: {
           city: 'nara',
-          title: '【雨天预案】奈良晴天看鹿 ＋ 大扫货 ＋ 转场机场',
+          title: '【雨天预案】奈良晴天喂鹿 ＋ 难波补漏 ＋ 转场机场',
           hotel: '关西机场日航',
-          strategy: '已与 19 日对调！上午趁晴天快闪喂鹿，13:15 返难波仍有 4 小时集中扫货。',
+          strategy: '已与 19 日对调！上午趁晴天快闪喂鹿，13:15 回难波就近高岛屋补货（不去梅田折腾），从容转场机场。',
           timeline: [
-            { time: '09:30', tag: 'taxi', tagText: '🚕 打车', desc: '退房寄存行李 → 打车 2 分钟至近铁日本桥乘 35 分钟直达奈良。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
+            { time: '09:30', tag: 'rail', tagText: '🚃 去奈良', desc: '退房寄存行李 → 步行 7 分钟或打车 2 分钟至近铁日本桥，乘近铁快速急行 35 分钟直达奈良。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
             { time: '10:30 – 12:30', tag: 'baby', tagText: '🦌 晴日喂鹿', desc: '打车 5 分钟进春日野园地/浮见堂草坪喂温顺母鹿。', taxiKey: 'nara', taxiLabel: '奈良公园春日野' },
-            { time: '13:15 – 17:00', tag: 'shop', tagText: '🛍️ 集中扫货', desc: '13:15 回到难波，宝宝推车午睡 + 大人优先在难波高岛屋/心斋桥扫货（若去梅田建议 16:45 前打车返程避开晚高峰）。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hankyu', extraTaxiLabel: '阪急梅田' },
-            { time: '18:00', tag: 'rail', tagText: '🚄 转场日航', desc: '回酒店取行李，打车 3 分钟至南海难波乘 Rapi:t（34分钟）转场关西机场日航酒店。', taxiKey: 'nankai', taxiLabel: '南海难波站' }
+            { time: '13:15 – 17:15', tag: 'shop', tagText: '🛍️ 难波补货', desc: '13:15 回到难波，宝宝推车午睡 + 大人专心在酒店旁大阪高岛屋 / 难波 Parks 补漏采买（不去梅田避开周三晚高峰堵车）。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店取箱' },
+            { time: '17:45 – 19:00', tag: 'rail', tagText: '🚄 转场日航', desc: '回酒店取行李，打车 3 分钟至南海难波乘 Rapi:t（34分钟）转场关西机场日航酒店宽敞封箱。', taxiKey: 'nankai', taxiLabel: '南海难波站' }
           ],
-          meal: '13:15 回难波直接在大阪高岛屋 7–9F 吃饭最省路程；晚上抵达关西机场后在 Aeroplaza 美食区或日航楼下罗森解决。',
-          tips: '17:30 正值周三晚高峰，优先留在难波高岛屋/难波 Parks 采购，取行李去南海难波仅 3 分钟最从容。'
+          meal: '13:15 回到难波直接在大阪高岛屋 7–9F 吃饭最省路程；晚上抵达关西机场后在 Aeroplaza 美食区或日航楼下罗森解决。',
+          tips: 'D3 下午已经买掉梅田大头，今天死守难波周边买完走路回酒店取箱，完全不怕 17:30 晚高峰，稳妥登车去机场。'
         }
       },
       7: {
@@ -2066,6 +2111,7 @@
         items: [
           { id: 'c1', text: '购买 USJ 门票并绑定 USJ 官方 App' },
           { id: 'c2', text: '预订往返南海特急 Rapi:t 电子二维码（至少提前一天）' },
+          { id: 'c16', text: '若 D4 去神户面包超人馆，提前网约 10:30/11:00 时段票（选动物王国免预约）' },
           { id: 'c3', text: '安装并配置 Uber / GO 打车 App' },
           { id: 'c4', text: '确认取消原「阪急大阪格蘭龍仕柏酒店」订单' },
           { id: 'c5', text: '填写 Visit Japan Web 并保存入境二维码' }
@@ -2095,6 +2141,7 @@
 
     /* ================= 5. 状态管理与交互 ================= */
     const PLAN_STORAGE_KEY = 'kansai_2026_plan_v2';
+    const KOBE_STORAGE_KEY = 'kansai_2026_kobe_v2';
     const LAST_DAY_STORAGE_KEY = 'kansai_2026_last_day_v2';
     const CHECK_STORAGE_KEY = 'kansai_2026_checklist_v2';
     const CUSTOM_CHECK_KEY = 'kansai_2026_custom_checks_v2';
@@ -2105,6 +2152,7 @@
     let currentTab = 'itinerary';
     let currentDay = 1;
     let currentPlan = 'original';
+    let currentKobePlan = 'anpanman';
     let currentTaxiCat = 'all';
     let currentModalTaxiKey = null;
     let currentDriverPhraseIdx = 0;
@@ -2115,9 +2163,10 @@
     function initStateFromUrlAndStorage() {
       const params = new URLSearchParams(window.location.search);
       const urlPlan = params.get('plan');
+      const urlKobe = params.get('kobe');
       const urlDay = parseInt(params.get('day'), 10);
 
-      // 1. 恢复方案（URL 优先，其次 localStorage）
+      // 1. 恢复雨天方案（URL 优先，其次 localStorage）
       let savedPlan = 'original';
       try { savedPlan = localStorage.getItem(PLAN_STORAGE_KEY) || 'original'; } catch (e) {}
       if (urlPlan === 'rainy' || urlPlan === 'original') {
@@ -2125,6 +2174,16 @@
         try { localStorage.setItem(PLAN_STORAGE_KEY, currentPlan); } catch (e) {}
       } else {
         currentPlan = (savedPlan === 'rainy') ? 'rainy' : 'original';
+      }
+
+      // 1b. 恢复 D4 神户选项（面包超人 / 动物王国）
+      let savedKobe = 'anpanman';
+      try { savedKobe = localStorage.getItem(KOBE_STORAGE_KEY) || 'anpanman'; } catch (e) {}
+      if (urlKobe === 'anpanman' || urlKobe === 'kingdom') {
+        currentKobePlan = urlKobe;
+        try { localStorage.setItem(KOBE_STORAGE_KEY, currentKobePlan); } catch (e) {}
+      } else {
+        currentKobePlan = (savedKobe === 'kingdom') ? 'kingdom' : 'anpanman';
       }
 
       // 2. 自动定位日期：URL 参数 > 行程期间的“日本今天” > 上次查看日期 > Day 1
@@ -2185,9 +2244,19 @@
       }
     }
 
+    function setKobePlan(opt) {
+      if (opt !== 'anpanman' && opt !== 'kingdom') return;
+      currentKobePlan = opt;
+      try { localStorage.setItem(KOBE_STORAGE_KEY, opt); } catch (e) {}
+      renderDayContent(false);
+      showToast(opt === 'kingdom'
+        ? '🦌 D4 已切至备选：神户动物王国（全室内免预约）'
+        : '🍞 D4 已切回暂定：神户面包超人馆（记得提前网约票）');
+    }
+
     function shareCurrentPlanLink(btnEl) {
       const base = window.location.origin + window.location.pathname;
-      const shareUrl = `${base}?plan=${currentPlan}&day=${currentDay}`;
+      const shareUrl = `${base}?plan=${currentPlan}&day=${currentDay}&kobe=${currentKobePlan}`;
       copyTextToClipboard(shareUrl, btnEl, '✓ 方案链接已复制，可直接发家庭群');
     }
 
@@ -2220,7 +2289,9 @@
     function renderDayContent(scrollTop) {
       const meta = DAYS_META[currentDay - 1];
       const raw = ITINERARY[currentDay];
-      const data = raw.original ? raw[currentPlan] : raw;
+      const data = raw.original
+        ? raw[currentPlan]
+        : (raw.kobeOptions ? raw.kobeOptions[currentKobePlan] : raw);
       const w = getDayWeather(data.city, meta.dateStr);
       const isToday = (meta.dateStr === todayTokyoStr);
 
@@ -2242,6 +2313,13 @@
         ? `<div class="rainy-banner">
              <span>☔ 雨天预案已开启：12/19 与 12/23 已对调，天气同步为「${w.cityName}」。</span>
              <button class="share-plan-btn" type="button" onclick="shareCurrentPlanLink(this)">📤 分享链接</button>
+           </div>`
+        : '';
+
+      const kobeSwitchHtml = raw.kobeOptions
+        ? `<div class="day-subswitch" role="tablist" aria-label="神户备选方案">
+             <button type="button" class="sub-opt ${currentKobePlan === 'anpanman' ? 'active' : ''}" onclick="setKobePlan('anpanman')">🍞 暂定：面包超人馆</button>
+             <button type="button" class="sub-opt ${currentKobePlan === 'kingdom' ? 'active' : ''}" onclick="setKobePlan('kingdom')">🦌 备选：神户动物王国</button>
            </div>`
         : '';
 
@@ -2306,10 +2384,12 @@
             <div class="day-head-badges">
               <span class="day-badge">DAY ${currentDay} · ${meta.fullDate}</span>
               ${meta.swappable ? '<span class="swap-badge">🔁 可对调</span>' : ''}
+              ${raw.kobeOptions ? '<span class="swap-badge">🔀 双方案</span>' : ''}
             </div>
             <span class="hotel-mini">🏨 ${data.hotel}</span>
           </div>
           <h2 class="day-title">${data.title}</h2>
+          ${kobeSwitchHtml}
           <div class="strategy-line"><strong>动线：</strong>${data.strategy}</div>
         </div>
         <div class="timeline">${timelineHtml}</div>
