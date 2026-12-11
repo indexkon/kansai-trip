@@ -667,90 +667,178 @@
       margin-top: 8px;
     }
 
-    /* ================= 打车卡页签 ================= */
-    .taxi-tip {
-      background: var(--amber-soft);
-      border: 1px solid #F3DFB0;
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      margin-bottom: 9px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: #5C4315;
+    /* ================= 景点导览页签（全部 / 购物 / 母婴超市 / 景点） ================= */
+    .spots-subtabs-wrap {
+      position: sticky;
+      top: -10px;
+      z-index: 15;
+      margin: -10px -12px 10px;
+      padding: 8px 12px 7px;
+      background: rgba(250, 247, 242, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
     }
-    .phrase-strip {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-bottom: 9px;
-      padding-bottom: 2px;
+    .spots-subtabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
     }
-    .phrase-strip::-webkit-scrollbar { display: none; }
-    .phrase-chip {
-      flex-shrink: 0;
-      background: var(--bg-card);
+    .sp-tab {
+      height: 32px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #FFFFFF;
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 10px;
       font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-main);
-      box-shadow: var(--shadow-sm);
-    }
-    .phrase-chip:active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
-
-    .taxi-filter-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-bottom: 10px;
-    }
-    .taxi-filter-bar::-webkit-scrollbar { display: none; }
-    .tf-pill {
-      flex-shrink: 0;
-      padding: 4px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-sub);
-      background: #EDE7DD;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      white-space: nowrap;
+      transition: all 0.16s ease;
     }
-    .tf-pill.active {
-      background: var(--text-main);
+    .sp-tab:active { transform: scale(0.96); }
+    .sp-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
       color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(200, 85, 61, 0.26);
+    }
+    .sp-tab-cnt {
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0.72;
+      font-variant-numeric: tabular-nums;
+    }
+    .sp-tab.active .sp-tab-cnt { opacity: 0.92; }
+
+    .spots-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+      padding: 0 2px;
+    }
+    .spots-meta-text {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      flex: 1;
+      min-width: 0;
+    }
+    .spots-toggle-all {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      border: 1px solid rgba(43, 91, 132, 0.22);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .spots-toggle-all:active { background: #DCE9F5; }
+
+    .spots-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .spots-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 2px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .spots-group-head:first-child { margin-top: 0; }
+    .spots-group-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .spots-group-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
     }
 
-    .taxi-list { display: flex; flex-direction: column; gap: 8px; }
-    .taxi-card {
-      width: 100%;
-      text-align: left;
+    .place-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px;
       box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .place-main {
+      padding: 11px 12px 9px;
       display: flex;
       flex-direction: column;
       gap: 5px;
-      cursor: pointer;
     }
-    .taxi-card:active { border-color: var(--primary); }
-    .taxi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .taxi-cn { font-size: 13px; font-weight: 800; color: var(--primary); }
-    .taxi-hint { font-size: 11px; font-weight: 700; color: var(--text-sub); background: var(--bg-paper); padding: 2px 8px; border-radius: 999px; flex-shrink: 0; }
-    .taxi-jp-row {
+    .place-top {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .place-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .place-area {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .place-status {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .place-status.st-in { background: var(--primary-soft); color: var(--primary); }
+    .place-status.st-pass { background: var(--indigo-soft); color: var(--indigo); }
+    .place-status.st-opt { background: var(--green-soft); color: var(--green); }
+
+    .place-cat-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .place-cat-pill.cat-shop { background: #FDF1EE; color: #B8422B; }
+    .place-cat-pill.cat-market { background: var(--amber-soft); color: #9A6310; }
+    .place-cat-pill.cat-spot { background: #F4EFFA; color: #6B46C1; }
+
+    .place-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+    .place-jp-row {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
-    .taxi-jp {
+    .place-jp {
       font-family: var(--font-jp);
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-sub);
       line-height: 1.35;
       flex: 1;
       min-width: 0;
@@ -763,9 +851,9 @@
       background: var(--bg-paper);
       border: 1px solid var(--border);
       color: var(--text-main);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 8px;
       transition: all 0.15s ease;
     }
@@ -775,23 +863,51 @@
       border-color: #B7DFC5;
       color: var(--green);
     }
-    .taxi-addr { font-family: var(--font-jp); font-size: 12px; color: var(--text-sub); }
-    .taxi-tel-line {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--indigo);
-      font-variant-numeric: tabular-nums;
+
+    .place-highlight {
+      font-size: 11.5px;
+      line-height: 1.45;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-weight: 600;
     }
-    .taxi-footer {
+    .place-highlight.hl-shop { background: var(--green-soft); color: #285939; }
+    .place-highlight.hl-market { background: var(--amber-soft); color: #7C4F0D; }
+    .place-highlight.hl-spot { background: var(--indigo-soft); color: #204667; }
+
+    .place-info {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+    .place-addr-jp {
+      font-family: var(--font-jp);
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+    .place-actions {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 6px;
-      margin-top: 2px;
-      border-top: 1px dashed var(--border);
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 2px;
     }
-    .taxi-ref { font-size: 11.5px; color: var(--green); font-weight: 600; }
+    .place-driver-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(200, 85, 61, 0.25);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .place-driver-btn:active {
+      transform: scale(0.96);
+      background: #F9DFD9;
+    }
     .map-chip {
       flex-shrink: 0;
       display: inline-flex;
@@ -808,6 +924,149 @@
     .map-chip:active {
       transform: scale(0.95);
       background: #DCE9F5;
+    }
+
+    /* 卡片底部点击展开栏（默认收起） */
+    details.place-expand {
+      border-top: 1px dashed var(--border);
+      background: #FCFBF8;
+    }
+    details.place-expand summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      user-select: none;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    details.place-expand summary::-webkit-details-marker { display: none; }
+    details.place-expand summary:active { background: #F5EFE6; }
+    .expand-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .expand-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .expand-arrow {
+      display: inline-block;
+      transition: transform 0.18s ease;
+      font-size: 12px;
+      color: var(--primary);
+    }
+    details.place-expand[open] .expand-arrow { transform: rotate(180deg); }
+    details.place-expand[open] .expand-state-txt::before { content: "收起"; }
+    details.place-expand:not([open]) .expand-state-txt::before { content: "展开"; }
+
+    .place-expand-body {
+      padding: 4px 12px 12px;
+      background: #FFFFFF;
+      border-top: 1px solid #F1ECE3;
+    }
+
+    /* 购物展开栏：30-40岁女装品牌（日系 / 法式欧式） */
+    .brand-group { margin-top: 8px; }
+    .brand-group:first-child { margin-top: 6px; }
+    .brand-group-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .brand-group-title.bg-jp { color: #A63C27; }
+    .brand-group-title.bg-euro { color: var(--indigo); }
+    .brand-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .brand-chip {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      line-height: 1.35;
+    }
+    .brand-chip.jp {
+      background: #FDF4F1;
+      color: #7C3020;
+      border: 1px solid #F4D8CF;
+    }
+    .brand-chip.euro {
+      background: #F0F5FA;
+      color: #1E4466;
+      border: 1px solid #D3E2F0;
+    }
+    .brand-floor {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.72;
+      margin-left: 3px;
+    }
+    .brand-note {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* 母婴/超市展开栏：可买商品类型 */
+    .goods-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .goods-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .goods-tag {
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--amber-soft);
+      color: #8A5A10;
+      border: 1px solid #F1DCAC;
+      margin-top: 1px;
+    }
+    .goods-desc {
+      color: #3B3733;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* 景点展开栏：一句话特色与推荐理由 */
+    .spot-oneline {
+      margin-top: 7px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-paper);
+      border-left: 3px solid var(--primary);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-main);
+      font-weight: 600;
     }
 
     /* ================= 机酒与实用页签 ================= */
@@ -1156,21 +1415,21 @@
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 11px 12px;
+      padding: 6px 12px;
       margin-bottom: 10px;
       box-shadow: var(--shadow-sm);
     }
-    .cg-title { font-size: 13.5px; font-weight: 800; margin-bottom: 6px; }
     .check-item {
       display: flex;
       align-items: flex-start;
       gap: 9px;
-      padding: 7px 4px;
-      border-radius: 8px;
+      padding: 9px 4px;
+      border-bottom: 1px dashed #F0EAE0;
       cursor: pointer;
       user-select: none;
     }
-    .check-item:active { background: var(--bg-paper); }
+    .check-item:last-child { border-bottom: none; }
+    .check-item:active { background: var(--bg-paper); border-radius: 8px; }
     .c-box {
       width: 19px;
       height: 19px;
@@ -1191,10 +1450,32 @@
       flex-shrink: 0;
       font-size: 13px;
       color: var(--text-muted);
-      padding: 2px 6px;
+      padding: 3px 7px;
       border-radius: 6px;
+      line-height: 1.2;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-    .c-del-btn:active { background: #FFF2F0; color: #A8071A; }
+    .c-del-btn:hover, .c-del-btn:active { background: #FFF2F0; color: #A8071A; }
+    .check-empty {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .check-restore-wrap {
+      text-align: center;
+      margin-top: 4px;
+    }
+    .check-restore-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: #EDE7DD;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .check-restore-btn:active { background: var(--primary-soft); color: var(--primary); }
 
     /* ================= 超薄底部导航栏（含 safe-area） ================= */
     .bottom-nav {
@@ -1450,19 +1731,16 @@
         <div id="day-content"></div>
       </section>
 
-      <!-- 页签2：打车卡 -->
-      <section id="pane-taxi" class="tab-pane">
-        <div class="taxi-tip">
-          <div><strong>🚐 选车：</strong>优先招手深蓝/黑色高顶侧滑门 <strong>JPN TAXI</strong>，地台低、放推车最省力。</div>
-          <div style="margin-top:4px;"><strong>📞 导航秘诀：</strong>点开任意卡片含<strong>大字日文 + 电话号码</strong>，日本老司机可直接输电话定位。</div>
+      <!-- 页签2：景点（全部 / 购物 / 母婴超市 / 景点） -->
+      <section id="pane-spots" class="tab-pane">
+        <div class="spots-subtabs-wrap">
+          <div id="spots-subtabs" class="spots-subtabs" role="tablist" aria-label="景点分类页签"></div>
         </div>
-        <div class="phrase-strip" aria-label="常用打车大字卡片">
-          <button type="button" class="phrase-chip" onclick="openPhraseModal('短途礼貌用语', '近いですが、お願いします', 'Chikai desu ga, onegai shimasu（距离很近，麻烦您了）')">💬 短途礼貌</button>
-          <button type="button" class="phrase-chip" onclick="openPhraseModal('婴儿车放后备箱', 'ベビーカーをトランクに入れてもいいですか？', 'Bebīkā o toranku ni irete mo ii desu ka?（推车可以放后备箱吗？）')">🛒 放婴儿车</button>
-          <button type="button" class="phrase-chip" onclick="openPhraseModal('询问刷卡/拍卡', 'クレジットカードは使えますか？', 'Kurejitto kādo wa tsukaemasu ka?（可以使用信用卡吗？）')">💳 可以刷卡吗</button>
+        <div class="spots-meta-bar">
+          <div id="spots-meta-text" class="spots-meta-text"></div>
+          <button id="spots-toggle-all" type="button" class="spots-toggle-all" onclick="toggleAllPlaceExpands()">展开全部</button>
         </div>
-        <div id="taxi-filter-bar" class="taxi-filter-bar"></div>
-        <div id="taxi-list" class="taxi-list"></div>
+        <div id="spots-list" class="spots-list"></div>
       </section>
 
       <!-- 页签3：机酒与实用 -->
@@ -1622,7 +1900,7 @@
       <section id="pane-checklist" class="tab-pane">
         <div class="progress-card">
           <div class="prog-top">
-            <span id="prog-label" class="prog-text">准备进度：0 / 15</span>
+            <span id="prog-label" class="prog-text">准备进度：0 / 14</span>
             <div class="prog-actions">
               <button type="button" class="copy-todo-btn" onclick="copyRemainingChecklist(this)">📋 复制未完成</button>
               <button id="btn-reset" class="reset-btn" type="button" onclick="handleResetClick()">重置勾选</button>
@@ -1649,8 +1927,8 @@
       <button class="nav-item active" data-tab="itinerary" onclick="switchTab('itinerary')">
         <span class="nav-icon">📅</span><span class="nav-label">行程</span>
       </button>
-      <button class="nav-item" data-tab="taxi" onclick="switchTab('taxi')">
-        <span class="nav-icon">🚕</span><span class="nav-label">打车卡</span>
+      <button class="nav-item" data-tab="spots" onclick="switchTab('spots')">
+        <span class="nav-icon">🗺️</span><span class="nav-label">景点</span>
       </button>
       <button class="nav-item" data-tab="flight" onclick="switchTab('flight')">
         <span class="nav-icon">✈️</span><span class="nav-label">机酒</span>
@@ -1861,35 +2139,899 @@
       };
     }
 
-    /* ================= 2. 18张完整日文打车卡（含车载导航电话 + 地图） ================= */
-    const TAXI_CATS = [
-      { key: 'all', label: '全部' },
-      { key: 'stay', label: '酒店/超市' },
-      { key: 'station', label: '大车站' },
-      { key: 'spot', label: '亲子景点' },
-      { key: 'shop', label: '购物扫货' }
+    /* ================= 2. 行程行内打车卡数据（保留供行程/机酒一键出示司机） ================= */
+    const TAXI_CARDS = {
+      hotel:       { cn: '回酒店（馨乐庭难波）', jp: 'シタディーンなんば大阪（髙島屋東別館）', addr: '〒556-0005 大阪市浪速区日本橋3-5-25', tel: '06-6695-7150', ref: '回程专用（紧邻堺筋大道，门口为北向单行道）', mapQuery: 'シタディーンなんば大阪 大阪市浪速区日本橋3-5-25' },
+      nikko:       { cn: '关西机场日航酒店', jp: 'ホテル日航関西空港', addr: '〒549-0001 大阪府泉佐野市泉州空港北1番地', tel: '072-455-1111', ref: '直连关西机场站与 T1 航站楼', mapQuery: 'ホテル日航関西空港' },
+      life:        { cn: '附近大超市（LIFE 下寺店）', jp: 'ライフ 下寺店（スーパー）', addr: '〒556-0001 大阪市浪速区下寺2-8-12', tel: '06-6647-1400', ref: '酒店出发步行约7分钟 / 1F 营业至 24:00', mapQuery: 'ライフ下寺店 大阪市浪速区下寺2-8-12' },
+      nankai:      { cn: '南海难波站（往返机场 Rapi:t）', jp: '南海なんば駅（タクシー降り場）', addr: '大阪市中央区難波5-1-60', tel: '', ref: '轻装步行约 4–5 分钟 / 拎箱打车约 ¥600–¥800', mapQuery: '南海なんば駅 大阪市中央区難波5-1-60' },
+      nipponbashi: { cn: '近铁日本桥站（去奈良）', jp: '近鉄日本橋駅', addr: '大阪市中央区日本橋1丁目', tel: '', ref: '步行约 7 分钟 / 打车 2–3 分钟起步价 ¥600', mapQuery: '近鉄日本橋駅 大阪市中央区日本橋1丁目' },
+      tennoji:     { cn: 'JR 天王寺站（去京都 Haruka）', jp: 'JR天王寺駅（中央口 タクシー降り場）', addr: '大阪市天王寺区悲田院町10-45', tel: '', ref: '南下绕单行道约 10–15 分钟 / 约 ¥1,300–¥1,600', mapQuery: 'JR天王寺駅 大阪市天王寺区悲田院町10-45' },
+      osaka:       { cn: 'JR 大阪站（去神户新快速）', jp: 'JR大阪駅（中央口 タクシー降り場）', addr: '大阪市北区梅田3-1-1', tel: '', ref: '平峰 15–18 分 / 周一早高峰 20–25 分（约 ¥2,500–¥3,200）', mapQuery: 'JR大阪駅 大阪市北区梅田3-1-1' },
+      usj:         { cn: '日本环球影城 USJ', jp: 'ユニバーサル・スタジオ・ジャパン（タクシー降り場）', addr: '大阪市此花区桜島2-1-33', tel: '0570-20-0606', ref: '走阪神高速约 20 分钟 / 约 ¥5,500–¥6,500', mapQuery: 'ユニバーサル・スタジオ・ジャパン 大阪市此花区桜島2-1-33' },
+      kidsplaza:   { cn: '大阪儿童乐园 Kids Plaza', jp: 'キッズプラザ大阪', addr: '大阪市北区扇町2-1-7', tel: '06-6311-6601', ref: '约 15 分钟 / 约 ¥2,300–¥2,800（09:30 开馆）', mapQuery: 'キッズプラザ大阪 大阪市北区扇町2-1-7' },
+      nara:        { cn: '奈良公园（春日野・浮见堂）', jp: '奈良公園（春日野園地・浮見堂 付近）', addr: '奈良市春日野町', tel: '', ref: '近铁奈良站出发约 5 分钟 / ¥800', mapQuery: '奈良公園 春日野園地 浮見堂' },
+      kyoto_rail:  { cn: '京都铁道博物馆', jp: '京都鉄道博物館', addr: '京都市下京区観喜寺町', tel: '0570-080-462', ref: 'JR 嵯峨野线1站2分钟直达，或京都站打车 5 分钟 ¥1,000', mapQuery: '京都鉄道博物館 京都市下京区観喜寺町' },
+      anpanman:    { cn: '神户面包超人馆（D4 暂定）', jp: '神戸アンパンマンこどもミュージアム', addr: '神戸市中央区東川崎町1-6-2', tel: '078-341-8855', ref: 'JR神户站步行 8 分钟 / 打车 3 分钟起步价（需网约票）', mapQuery: '神戸アンパンマンこどもミュージアム 神戸市中央区東川崎町1-6-2' },
+      kobe_kingdom:{ cn: '神户动物王国（D4 备选·全室内）', jp: '神戸どうぶつ王国', addr: '〒650-0047 神戸市中央区港島南町7-1-9', tel: '078-302-8899', ref: '三宫乘 Port Liner 14分钟直达 / 或打车 15 分钟（周四休）', mapQuery: '神戸どうぶつ王国 神戸市中央区港島南町7-1-9' },
+      takashimaya: { cn: '大阪高岛屋（难波主馆）', jp: '大阪髙島屋（なんば）', addr: '大阪市中央区難波5-1-5', tel: '06-6631-1101', ref: '步行约 5 分钟 / 打车起步价（10:00–20:00）', mapQuery: '大阪高島屋 大阪市中央区難波5-1-5' },
+      daimaru:     { cn: '大丸心斋桥店', jp: '大丸心斎橋店', addr: '大阪市中央区心斎橋筋1-7-1', tel: '050-1781-0000', ref: '约 6–8 分钟 / 约 ¥1,000（10:00–20:00）', mapQuery: '大丸心斎橋店 大阪市中央区心斎橋筋1-7-1' },
+      honmachi:    { cn: '阿卡佳大阪本町店（距酒店近）', jp: 'アカチャンホンポ 大阪本町店', addr: '〒541-0054 大阪市中央区南本町3-3-21', tel: '06-6258-7300', ref: '酒店北上打车约 10 分钟 / ¥1,500（10:00–20:00）', mapQuery: 'アカチャンホンポ 大阪本町店 大阪市中央区南本町3-3-21' },
+      hankyu:      { cn: '阪急梅田本店（购物）', jp: '阪急うめだ本店', addr: '大阪市北区角田町8-7', tel: '06-6361-1381', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: '阪急うめだ本店 大阪市北区角田町8-7' },
+      links:       { cn: 'LINKS UMEDA（梅田大型商场）', jp: 'リンクス梅田（ヨドバシ梅田）', addr: '大阪市北区大深町1-1', tel: '06-6486-2225', ref: '约 16–20 分钟 / 约 ¥2,600–¥3,200（09:30–22:00）', mapQuery: 'LINKS UMEDA 大阪市北区大深町1-1' }
+    };
+
+    /* ================= 2B. 重构【景点】页签数据（全部 / 购物 / 母婴超市 / 景点） ================= */
+    const PLACES_TABS = [
+      { key: 'all',    label: '全部' },
+      { key: 'shop',   label: '购物' },
+      { key: 'market', label: '母婴/超市' },
+      { key: 'spot',   label: '景点' }
     ];
 
-    const TAXI_CARDS = {
-      hotel:       { cat: 'stay',    cn: '回酒店（馨乐庭难波）', jp: 'シタディーンなんば大阪（髙島屋東別館）', addr: '〒556-0005 大阪市浪速区日本橋3-5-25', tel: '06-6695-7150', ref: '回程专用（紧邻堺筋大道，门口为北向单行道）', mapQuery: 'シタディーンなんば大阪 大阪市浪速区日本橋3-5-25' },
-      nikko:       { cat: 'stay',    cn: '关西机场日航酒店', jp: 'ホテル日航関西空港', addr: '〒549-0001 大阪府泉佐野市泉州空港北1番地', tel: '072-455-1111', ref: '直连关西机场站与 T1 航站楼', mapQuery: 'ホテル日航関西空港' },
-      life:        { cat: 'stay',    cn: '附近大超市（LIFE 下寺店）', jp: 'ライフ 下寺店（スーパー）', addr: '〒556-0001 大阪市浪速区下寺2-8-12', tel: '06-6647-1400', ref: '酒店出发步行约7分钟 / 1F 营业至 24:00', mapQuery: 'ライフ下寺店 大阪市浪速区下寺2-8-12' },
-      nankai:      { cat: 'station', cn: '南海难波站（往返机场 Rapi:t）', jp: '南海なんば駅（タクシー降り場）', addr: '大阪市中央区難波5-1-60', tel: '', ref: '轻装步行约 4–5 分钟 / 拎箱打车约 ¥600–¥800', mapQuery: '南海なんば駅 大阪市中央区難波5-1-60' },
-      nipponbashi: { cat: 'station', cn: '近铁日本桥站（去奈良）', jp: '近鉄日本橋駅', addr: '大阪市中央区日本橋1丁目', tel: '', ref: '步行约 7 分钟 / 打车 2–3 分钟起步价 ¥600', mapQuery: '近鉄日本橋駅 大阪市中央区日本橋1丁目' },
-      tennoji:     { cat: 'station', cn: 'JR 天王寺站（去京都 Haruka）', jp: 'JR天王寺駅（中央口 タクシー降り場）', addr: '大阪市天王寺区悲田院町10-45', tel: '', ref: '南下绕单行道约 10–15 分钟 / 约 ¥1,300–¥1,600', mapQuery: 'JR天王寺駅 大阪市天王寺区悲田院町10-45' },
-      osaka:       { cat: 'station', cn: 'JR 大阪站（去神户新快速）', jp: 'JR大阪駅（中央口 タクシー降り場）', addr: '大阪市北区梅田3-1-1', tel: '', ref: '平峰 15–18 分 / 周一早高峰 20–25 分（约 ¥2,500–¥3,200）', mapQuery: 'JR大阪駅 大阪市北区梅田3-1-1' },
-      usj:         { cat: 'spot',    cn: '日本环球影城 USJ', jp: 'ユニバーサル・スタジオ・ジャパン（タクシー降り場）', addr: '大阪市此花区桜島2-1-33', tel: '0570-20-0606', ref: '走阪神高速约 20 分钟 / 约 ¥5,500–¥6,500', mapQuery: 'ユニバーサル・スタジオ・ジャパン 大阪市此花区桜島2-1-33' },
-      kidsplaza:   { cat: 'spot',    cn: '大阪儿童乐园 Kids Plaza', jp: 'キッズプラザ大阪', addr: '大阪市北区扇町2-1-7', tel: '06-6311-6601', ref: '约 15 分钟 / 约 ¥2,300–¥2,800（09:30 开馆）', mapQuery: 'キッズプラザ大阪 大阪市北区扇町2-1-7' },
-      nara:        { cat: 'spot',    cn: '奈良公园（春日野・浮见堂）', jp: '奈良公園（春日野園地・浮見堂 付近）', addr: '奈良市春日野町', tel: '', ref: '近铁奈良站出发约 5 分钟 / ¥800', mapQuery: '奈良公園 春日野園地 浮見堂' },
-      kyoto_rail:  { cat: 'spot',    cn: '京都铁道博物馆', jp: '京都鉄道博物館', addr: '京都市下京区観喜寺町', tel: '0570-080-462', ref: 'JR 嵯峨野线1站2分钟直达，或京都站打车 5 分钟 ¥1,000', mapQuery: '京都鉄道博物館 京都市下京区観喜寺町' },
-      anpanman:    { cat: 'spot',    cn: '神户面包超人馆（D4 暂定）', jp: '神戸アンパンマンこどもミュージアム', addr: '神戸市中央区東川崎町1-6-2', tel: '078-341-8855', ref: 'JR神户站步行 8 分钟 / 打车 3 分钟起步价（需网约票）', mapQuery: '神戸アンパンマンこどもミュージアム 神戸市中央区東川崎町1-6-2' },
-      kobe_kingdom:{ cat: 'spot',    cn: '神户动物王国（D4 备选·全室内）', jp: '神戸どうぶつ王国', addr: '〒650-0047 神戸市中央区港島南町7-1-9', tel: '078-302-8899', ref: '三宫乘 Port Liner 14分钟直达 / 或打车 15 分钟（周四休）', mapQuery: '神戸どうぶつ王国 神戸市中央区港島南町7-1-9' },
-      takashimaya: { cat: 'shop',    cn: '大阪高岛屋（难波主馆）', jp: '大阪髙島屋（なんば）', addr: '大阪市中央区難波5-1-5', tel: '06-6631-1101', ref: '步行约 5 分钟 / 打车起步价（10:00–20:00）', mapQuery: '大阪高島屋 大阪市中央区難波5-1-5' },
-      daimaru:     { cat: 'shop',    cn: '大丸心斋桥店', jp: '大丸心斎橋店', addr: '大阪市中央区心斎橋筋1-7-1', tel: '050-1781-0000', ref: '约 6–8 分钟 / 约 ¥1,000（10:00–20:00）', mapQuery: '大丸心斎橋店 大阪市中央区心斎橋筋1-7-1' },
-      honmachi:    { cat: 'shop',    cn: '阿卡佳大阪本町店（距酒店近）', jp: 'アカチャンホンポ 大阪本町店', addr: '〒541-0054 大阪市中央区南本町3-3-21', tel: '06-6258-7300', ref: '酒店北上打车约 10 分钟 / ¥1,500（10:00–20:00）', mapQuery: 'アカチャンホンポ 大阪本町店 大阪市中央区南本町3-3-21' },
-      hankyu:      { cat: 'shop',    cn: '阪急梅田本店（购物）', jp: '阪急うめだ本店', addr: '大阪市北区角田町8-7', tel: '06-6361-1381', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: '阪急うめだ本店 大阪市北区角田町8-7' },
-      links:       { cat: 'shop',    cn: 'LINKS UMEDA（5F 阿卡佳母婴）', jp: 'リンクス梅田（ヨドバシ梅田）', addr: '大阪市北区大深町1-1', tel: '06-6486-2225', ref: '约 16–20 分钟 / 约 ¥2,600–¥3,200（10:00–21:00）', mapQuery: 'LINKS UMEDA 大阪市北区大深町1-1' }
-    };
+    const PLACES_DATA = [
+      /* ---------- 一、购物（母婴设施友好 + 主攻女士服装 + 30-40岁日系/法式欧式品牌） ---------- */
+      {
+        id: 'shop_takashimaya',
+        cat: 'shop',
+        area: '难波',
+        status: 'in',
+        statusLabel: '行程必逛 · D2/D6',
+        name: '大阪高岛屋（难波主馆）',
+        jp: '大阪髙島屋（なんば）',
+        addr: '〒542-8510 大阪市中央区難波5-1-5',
+        tel: '06-6631-1101',
+        hours: '10:00–20:00 · 距馨乐庭步行约5分钟',
+        highlight: '6F 宽敞婴儿休息室（独立哺乳室/调奶温水/微波炉/尿布台），B1F/1F 免费借婴儿车，过道宽好推车。',
+        mapQuery: '大阪高島屋 大阪市中央区難波5-1-5',
+        brandsJp: [
+          { name: '23区', fl: '3F' },
+          { name: 'ICB', fl: '3F' },
+          { name: 'UNTITLED', fl: '3F' },
+          { name: 'INDIVI', fl: '3F' },
+          { name: 'ANAYI / ANAYI L\'APLACE', fl: '3F' },
+          { name: 'CELFORD', fl: '3F' },
+          { name: 'FRAY I.D', fl: '3F' },
+          { name: 'M-PREMIER / m-i-d', fl: '3F' },
+          { name: 'COUP DE CHANCE', fl: '3F' },
+          { name: 'MORE SALON ET ROPÉ', fl: '3F' },
+          { name: 'Reflect', fl: '4F' },
+          { name: 'kalite', fl: '4F' },
+          { name: 'COMME CA PLATINUM', fl: '4F' },
+          { name: 'STYLE & EDIT / SEASON STYLE LAB', fl: '3–4F买手' }
+        ],
+        brandsEuro: [
+          { name: 'Max Mara（意）', fl: '2F' },
+          { name: 'MAX&Co.（意）', fl: '3F' },
+          { name: 'GEORGES RECH（法）', fl: '4F' },
+          { name: 'CHRISTIAN AUJARD（法）', fl: '4F' },
+          { name: 'DA-NA PARIS（法）', fl: '4F' },
+          { name: 'NARA CAMICIE（意）', fl: '4F' },
+          { name: 'GIANNI LO GIUDICE（意）', fl: '4F' },
+          { name: 'DAKS（英）', fl: '4F' }
+        ],
+        brandNote: '离酒店最近的主力百货，3F 通勤优雅日系最全，4F 侧重轻熟与法意优雅线。'
+      },
+      {
+        id: 'shop_daimaru_shinsaibashi',
+        cat: 'shop',
+        area: '心斋桥',
+        status: 'in',
+        statusLabel: '行程必逛 · D2/D6',
+        name: '大丸心斋桥店（本馆）',
+        jp: '大丸心斎橋店 本館',
+        addr: '〒542-8501 大阪市中央区心斎橋筋1-7-1',
+        tel: '050-1781-0000',
+        hours: '10:00–20:00 · 距酒店打车约6–8分钟',
+        highlight: '5F 与 9F 设独立哺乳室及换尿布台，1F 可免费借婴儿车，重装后建筑雅致且通道宽敞。',
+        mapQuery: '大丸心斎橋店 大阪市中央区心斎橋筋1-7-1',
+        brandsJp: [
+          { name: 'IENA', fl: '4F' },
+          { name: 'ebure', fl: '4F' },
+          { name: 'essence of ANAYI', fl: '4F' },
+          { name: '1er Arrondissement', fl: '4F' },
+          { name: 'm-i-d', fl: '4F' },
+          { name: 'DESIGNWORKS', fl: '4F' },
+          { name: 'ADORE', fl: '5F' },
+          { name: 'Curensology', fl: '5F' },
+          { name: '23区 SHINSAIBASHI', fl: '5F' },
+          { name: 'LAUTRÉAMONT', fl: '5F' },
+          { name: 'Rene', fl: '5F' },
+          { name: 'DOUBLE STANDARD CLOTHING', fl: '5F' },
+          { name: 'JURGEN LEHL + BABAGHURI', fl: '5F' }
+        ],
+        brandsEuro: [
+          { name: 'Max Mara（意）', fl: '3F' },
+          { name: 'Chloé（法）', fl: '3F' },
+          { name: 'COS（北欧极简）', fl: '5F' },
+          { name: 'TATRAS（意）', fl: '5F' },
+          { name: 'BLUE LABEL CRESTBRIDGE（英风）', fl: '5F' }
+        ],
+        brandNote: '4F–5F 高级感日系轻熟（ebure / ADORE / Curensology / IENA）与北欧 COS 集中，好逛不挤。'
+      },
+      {
+        id: 'shop_namba_parks',
+        cat: 'shop',
+        area: '难波',
+        status: 'in',
+        statusLabel: '行程提及 · 步行6分',
+        name: '难波 Parks（Namba Parks）',
+        jp: 'なんばパークス',
+        addr: '〒556-0011 大阪市浪速区難波中2-10-70',
+        tel: '06-6644-7100',
+        hours: '11:00–21:00 · 距馨乐庭步行约6分钟',
+        highlight: '2F/5F/7F 均设独立哺乳室与温水台，2F 免费借推车，屋顶花园与开阔连廊极适合推车午睡。',
+        mapQuery: 'なんばパークス 大阪市浪速区難波中2-10-70',
+        brandsJp: [
+          { name: 'Le Dome EDIFICE IENA', fl: '2F' },
+          { name: 'URBAN RESEARCH DOORS', fl: '2F' },
+          { name: 'nest Robe', fl: '3F' },
+          { name: 'le.coeur blanc', fl: '3F' },
+          { name: 'オオカミとフクロウ', fl: '3F' },
+          { name: 'nop de nod', fl: '3F' },
+          { name: 'COMME CA ISM', fl: '3F' },
+          { name: 'RNA-N', fl: '3F' }
+        ],
+        brandsEuro: [
+          { name: 'agnès b.（法）', fl: '2F' },
+          { name: 'A.P.C.（法）', fl: '2F' },
+          { name: 'LACOSTE（法）', fl: '3F' },
+          { name: 'FRED PERRY（英）', fl: '4F' }
+        ],
+        brandNote: '2F 集齐 IENA、agnès b.、A.P.C. 三大法式日常心头好，3F 主打日系松弛棉麻风。'
+      },
+      {
+        id: 'shop_hankyu_umeda',
+        cat: 'shop',
+        area: '梅田',
+        status: 'in',
+        statusLabel: '行程必逛 · D3主力',
+        name: '阪急梅田本店（关西女装天花板）',
+        jp: '阪急うめだ本店',
+        addr: '〒530-8350 大阪市北区角田町8-7',
+        tel: '06-6361-1381',
+        hours: '10:00–20:00 · D3 下午主力采购',
+        highlight: '11F 拥有全关西顶配级母婴休息室（多间哺乳室/调奶区/亲子卫生间/休息区），1F 可借婴儿车。',
+        mapQuery: '阪急うめだ本店 大阪市北区角田町8-7',
+        brandsJp: [
+          { name: 'ebure', fl: '7F' },
+          { name: 'ADORE', fl: '7F' },
+          { name: 'BLAMINK', fl: '7F' },
+          { name: 'CYCLAS', fl: '7F' },
+          { name: 'EAUVIRE', fl: '7F' },
+          { name: 'DÉPAREILLÉ', fl: '7F' },
+          { name: 'GALERIE VIE', fl: '7F' },
+          { name: 'EPOCA', fl: '7F' },
+          { name: '45R', fl: '4F/7F' },
+          { name: 'ENFÖLD', fl: '4F' },
+          { name: 'LE PHIL', fl: '4F' },
+          { name: 'CLANE', fl: '4F' },
+          { name: 'essence of ANAYI', fl: '4F' },
+          { name: 'CELFORD', fl: '4F' },
+          { name: 'FRAY I.D / Mila Owen', fl: '4F' },
+          { name: 'LOULOU WILLOUGHBY', fl: '4F' },
+          { name: '23区', fl: '4F' },
+          { name: 'PLEATS PLEASE / me ISSEY MIYAKE', fl: '4F' },
+          { name: 'Y\'s', fl: '7F' }
+        ],
+        brandsEuro: [
+          { name: 'Max Mara（意）', fl: '6F' },
+          { name: 'Weekend Max Mara / MAX&Co.（意）', fl: '7F' },
+          { name: 'HERNO（意）', fl: '4F/7F' },
+          { name: 'JOSEPH（英）', fl: '7F' },
+          { name: 'STRASBURGO（欧洲买手）', fl: '7F' },
+          { name: 'LANVIN en Bleu（法风）', fl: '4F' },
+          { name: 'Sybilla（西）', fl: '7F' },
+          { name: 'LEONARD（法）', fl: '7F' },
+          { name: 'BOSS（德）', fl: '7F' },
+          { name: 'JIL SANDER / MARNI / Maison Margiela', fl: '3F/6F' },
+          { name: 'BLUE LABEL CRESTBRIDGE（英风）', fl: '4F' }
+        ],
+        brandNote: '7F 2025年重装「Premium World」为30-40岁高质感女装圣地，4F 偏现代日系轻熟，直奔 4F+7F 效率最高。'
+      },
+      {
+        id: 'shop_lucua',
+        cat: 'shop',
+        area: '梅田',
+        status: 'pass',
+        statusLabel: 'D3/D4 JR大阪站直结',
+        name: 'LUCUA & LUCUA 1100（大阪站楼上）',
+        jp: 'ルクア / ルクア イーレ（LUCUA osaka）',
+        addr: '〒530-8558 大阪市北区梅田3-1-3',
+        tel: '06-6151-1111',
+        hours: '10:30–20:30 · JR大阪站出口直连不淋雨',
+        highlight: 'LUCUA 8F 与 LUCUA 1100 6F/8F 均设带温水器的母婴哺乳室，站内直梯无缝推车。',
+        mapQuery: 'ルクア大阪 大阪市北区梅田3-1-3',
+        brandsJp: [
+          { name: 'IENA', fl: 'LUCUA 4F' },
+          { name: 'TOMORROWLAND', fl: 'LUCUA 4F' },
+          { name: 'CELFORD', fl: 'LUCUA 4F' },
+          { name: 'Spick & Span', fl: '1100 3F' },
+          { name: 'NOBLE', fl: '1100 3F' },
+          { name: 'Whim Gazette', fl: '1100 3F' },
+          { name: 'SLOBE IENA', fl: '1100 5F' },
+          { name: 'JOURNAL STANDARD', fl: 'LUCUA 3F' },
+          { name: 'Mila Owen', fl: 'LUCUA 3F' },
+          { name: 'CLANE', fl: 'LUCUA 2F' },
+          { name: 'UNITED ARROWS Women\'s', fl: 'LUCUA 1F' },
+          { name: 'URBAN RESEARCH Store', fl: 'LUCUA 7F' }
+        ],
+        brandsEuro: [
+          { name: 'A.P.C.（法）', fl: '1100 3F' },
+          { name: 'Traditional Weatherwear（英）', fl: 'LUCUA' },
+          { name: 'TOMORROWLAND / IENA / NOBLE（法意买手选品）', fl: '3–4F' }
+        ],
+        brandNote: 'Baycrews 集团轻熟法风矩阵（IENA / Spick & Span / NOBLE）最集中的一站，两栋室内互通。'
+      },
+      {
+        id: 'shop_grand_front',
+        cat: 'shop',
+        area: '梅田',
+        status: 'pass',
+        statusLabel: 'D3/D4 梅田必经',
+        name: 'GRAND FRONT OSAKA（南馆/北馆）',
+        jp: 'グランフロント大阪（南館・北館）',
+        addr: '〒530-0011 大阪市北区大深町4-20（南館）',
+        tel: '06-6372-6300',
+        hours: '11:00–21:00 · 紧邻 JR 大阪站与 LINKS',
+        highlight: '南馆 4F 与北馆 4F/5F 设宽敞哺乳室，全梅田通道最宽阔、人流最舒缓，推车逛街体验第一。',
+        mapQuery: 'グランフロント大阪 南館 大阪市北区大深町4-20',
+        brandsJp: [
+          { name: 'ebure', fl: '南馆 1F' },
+          { name: 'Deuxième Classe', fl: '南馆 2F' },
+          { name: 'Plage', fl: '南馆 2F' },
+          { name: 'GALERIE VIE', fl: '南馆 2F' },
+          { name: 'Drawer', fl: '南馆 2F' },
+          { name: 'GALLARDAGALANTE', fl: '南馆 2F' },
+          { name: 'Edition', fl: '南馆 2F' },
+          { name: 'STUNNING LURE', fl: '南馆 2F' },
+          { name: 'PLAIN PEOPLE', fl: '南馆 2F' },
+          { name: 'mizuiro ind', fl: '南馆 2F' },
+          { name: 'かぐれ（Kagure）', fl: '南馆 3F' },
+          { name: 'SHIPS', fl: '南馆 3F' },
+          { name: 'URBAN RESEARCH DOORS', fl: '南馆 4F' }
+        ],
+        brandsEuro: [
+          { name: 'MARGARET HOWELL（英）', fl: '南馆 2F' },
+          { name: 'MHL.（英）', fl: '南馆 3F' },
+          { name: 'Bshop（法英经典买手：ORCIVAL/DANTON等）', fl: '南馆 3F' },
+          { name: 'Deuxième Classe / Drawer（欧洲设计师精选）', fl: '南馆 2F' }
+        ],
+        brandNote: '南馆 2F 堪称30-40岁知性松弛风宝藏层，几乎每家都高级耐看；隔壁 Grand Green 南馆 2F 还有 agnès b.。'
+      },
+      {
+        id: 'shop_hanshin_umeda',
+        cat: 'shop',
+        area: '梅田',
+        status: 'pass',
+        statusLabel: 'D3/D4 梅田路过',
+        name: '阪神梅田本店',
+        jp: '阪神梅田本店',
+        addr: '〒530-8224 大阪市北区梅田1-13-13',
+        tel: '06-6345-1201',
+        hours: '10:00–20:00 · 阪急梅田本店马路对面',
+        highlight: '6F 全新打造「亲子与母婴体验层」，哺乳室/换尿布台/休息区极新且宽敞，电梯友好。',
+        mapQuery: '阪神梅田本店 大阪市北区梅田1-13-13',
+        brandsJp: [
+          { name: 'UNTITLED / INDIVI', fl: '4F' },
+          { name: '23区 / 自由区 / 組曲', fl: '4F' },
+          { name: 'LAUTRÉAMONT / Droite Lautreamont', fl: '4F' },
+          { name: 'Mila Owen / CELFORD / FRAY I.D', fl: '4F' },
+          { name: 'BEARDSLEY / BARNYARDSTORM', fl: '4F' },
+          { name: 'HUMAN WOMAN', fl: '5F' },
+          { name: 'パラスパレス（Pal\'las Palace）', fl: '5F' },
+          { name: 'Plantation / かぐれ / MidiUmi', fl: '5F' },
+          { name: 'pas de calais / Lisette', fl: '5F' },
+          { name: 'PLEATS PLEASE ISSEY MIYAKE', fl: '5F' }
+        ],
+        brandsEuro: [
+          { name: 'agnès b. FEMME（法）', fl: '5F' },
+          { name: 'To b. by agnès b.（法）', fl: '4F' },
+          { name: 'MARGARET HOWELL（英）', fl: '5F' },
+          { name: 'MACKINTOSH PHILOSOPHY（英）', fl: '5F' },
+          { name: 'Aquascutum（英）', fl: '5F' },
+          { name: 'CHRISTIAN AUJARD / GEORGES RECH（法）', fl: '4F' },
+          { name: 'Sybilla（西）', fl: '4F' },
+          { name: 'BLUE LABEL CRESTBRIDGE（英风）', fl: '4F' }
+        ],
+        brandNote: '5F 主打高质感天然棉麻日系与英法极简（MARGARET HOWELL / agnès b. / MACKINTOSH），逛感比阪急更悠闲。'
+      },
+      {
+        id: 'shop_daimaru_umeda',
+        cat: 'shop',
+        area: '梅田',
+        status: 'pass',
+        statusLabel: 'D3/D4 JR大阪站南口直结',
+        name: '大丸梅田店',
+        jp: '大丸梅田店',
+        addr: '〒530-8202 大阪市北区梅田3-1-1',
+        tel: '050-1780-0000',
+        hours: '10:00–20:00 · JR大阪站南口直连（紧邻 LUCUA）',
+        highlight: '10F 东侧设宽敞 Baby Salon（独立哺乳间/调奶热水/微波炉/尿布台），免费借婴儿车，7F 亦设推车直入卫生间。',
+        mapQuery: '大丸梅田店 大阪市北区梅田3-1-1',
+        brandsJp: [
+          { name: '23区 / 23区S', fl: '6F' },
+          { name: 'ICB', fl: '6F' },
+          { name: 'UNTITLED / INDIVI', fl: '6F' },
+          { name: 'INED / COUP DE CHANCE / Reflect', fl: '6F' },
+          { name: 'HUMAN WOMAN / NOLLEY\'S', fl: '6F' },
+          { name: 'LAUTRÉAMONT / DOUBLE STANDARD CLOTHING', fl: '6F' },
+          { name: 'Y\'s / ZUCCa', fl: '6F' },
+          { name: '自由区 / MOGA / L\'EQUIPE', fl: '7F' }
+        ],
+        brandsEuro: [
+          { name: 'LANVIN COLLECTION（法）', fl: '6F' },
+          { name: 'MK MICHEL KLEIN（法风）', fl: '6F' },
+          { name: 'NARA CAMICIE（意）', fl: '6F' },
+          { name: 'Paul Smith（英）', fl: '6–7F' },
+          { name: 'JOSEPH（英）', fl: '7F' },
+          { name: 'agnès b. VOYAGE（法）', fl: '7F' },
+          { name: 'BLUE LABEL CRESTBRIDGE（英风）', fl: '7F' }
+        ],
+        brandNote: '出 JR 大阪站不用过马路就能直接进店，6F 集中全套日系通勤品牌，7F 衔接童装与英法经典线。'
+      },
+      {
+        id: 'shop_abeno_harukas',
+        cat: 'shop',
+        area: '天王寺',
+        status: 'pass',
+        statusLabel: 'D3 JR天王寺站正对面',
+        name: '阿倍野 HARUKAS 近铁百货本店',
+        jp: 'あべのハルカス近鉄本店',
+        addr: '〒545-8545 大阪市阿倍野区阿倍野筋1-1-43',
+        tel: '06-6624-1111',
+        hours: '10:00–20:00 · D3 乘 Haruka 往返必经',
+        highlight: 'Wing 馆 8F 旗舰级母婴沙龙配独立哺乳间、调奶温水与儿童休息区，免费借推车，天桥电梯直连 JR 天王寺。',
+        mapQuery: 'あべのハルカス近鉄本店 大阪市阿倍野区阿倍野筋1-1-43',
+        brandsJp: [
+          { name: 'ANAYI', fl: 'Tower 3F' },
+          { name: 'TOMORROWLAND', fl: 'Tower 3F' },
+          { name: 'Deuxième Classe', fl: 'Tower 3F' },
+          { name: 'NOBLE', fl: 'Tower 3F' },
+          { name: 'Marché Merceria DRESSTERIOR', fl: 'Tower 3F' },
+          { name: '23区 / ICB / UNTITLED / INDIVI', fl: 'Tower 4F' },
+          { name: 'INED / COUP DE CHANCE / NOLLEY\'S sophi', fl: 'Tower 4F' },
+          { name: 'HUMAN WOMAN / BEARDSLEY / Droite Lautreamont', fl: 'Tower 4F' },
+          { name: '自由区 / EPOCA / Reflect', fl: 'Tower 5F' },
+          { name: 'PLEATS PLEASE / me ISSEY MIYAKE', fl: 'Tower 5F' }
+        ],
+        brandsEuro: [
+          { name: 'MARGARET HOWELL（英）', fl: 'Tower 3F' },
+          { name: 'Paul Smith（英）', fl: 'Tower 3F' },
+          { name: 'MACKINTOSH PHILOSOPHY（英）', fl: 'Tower 4F' },
+          { name: 'MK MICHEL KLEIN（法风）', fl: 'Tower 4F' },
+          { name: 'TATRAS（意）', fl: 'Tower 4F' },
+          { name: 'Weekend Max Mara（意）', fl: 'Tower 5F' },
+          { name: 'MACKINTOSH LONDON / Aquascutum（英）', fl: 'Tower 5F' },
+          { name: 'LANVIN COLLECTION（法）', fl: 'Tower 5F' },
+          { name: 'Sybilla（西） / LEONARD（法）', fl: 'Tower 5F' }
+        ],
+        brandNote: '日本最大百货之一，Tower 3F–5F 覆盖从轻熟日系买手到英法意经典优雅全线，人流比梅田少很多。'
+      },
+      {
+        id: 'shop_kyoto_isetan',
+        cat: 'shop',
+        area: '京都站',
+        status: 'pass',
+        statusLabel: 'D3 京都站换乘直结',
+        name: 'JR 京都伊势丹（京都站大楼内）',
+        jp: 'ジェイアール京都伊勢丹',
+        addr: '〒600-8555 京都市下京区烏丸通塩小路下ル東塩小路町',
+        tel: '075-352-1111',
+        hours: '10:00–20:00 · D3 京都铁道馆换乘必经',
+        highlight: '7F 设完备母婴室（独立哺乳间/冲奶热水/尿布台/儿童马桶），不出京都站大楼即可直达。',
+        mapQuery: 'ジェイアール京都伊勢丹 京都市下京区',
+        brandsJp: [
+          { name: '23区 / ICB / 自由区', fl: '4F' },
+          { name: 'UNTITLED / INDIVI / Reflect', fl: '4F' },
+          { name: 'ANAYI / M-PREMIER / ROPÉ', fl: '4F' },
+          { name: 'LAUTRÉAMONT / COUP DE CHANCE / BEIGE,', fl: '4F' },
+          { name: 'BARNYARDSTORM / MidiUmi / オオカミとフクロウ', fl: '4F' },
+          { name: 'PLEATS PLEASE / me ISSEY MIYAKE / Y\'s', fl: '4F' },
+          { name: 'Plantation / Re-Style 精品买手', fl: '5F' }
+        ],
+        brandsEuro: [
+          { name: 'Weekend Max Mara（意）', fl: '4F' },
+          { name: 'MACKINTOSH PHILOSOPHY / LONDON（英）', fl: '4F' },
+          { name: 'Aquascutum（英）', fl: '4F' },
+          { name: 'SCAPA（比） / Sybilla（西） / DA-NA PARIS（法）', fl: '4F' },
+          { name: 'BURBERRY / Maison Margiela / MARNI / TOD\'S', fl: '3F' }
+        ],
+        brandNote: 'D3 逛完铁道馆回京都站等车或避雨时最顺路，4F 集中了全套日系通勤与英意法优雅女装。'
+      },
+      {
+        id: 'shop_daimaru_kobe',
+        cat: 'shop',
+        area: '神户',
+        status: 'opt',
+        statusLabel: 'D4 神户强烈顺路',
+        name: '大丸神户店（旧居留地）',
+        jp: '大丸神戸店',
+        addr: '〒650-0037 神戸市中央区明石町40',
+        tel: '050-1781-5000',
+        hours: '10:00–20:00 · 距三宫/神户港均约6–8分钟',
+        highlight: '5F 设独立哺乳室与调奶温水，建筑本身为复古欧式洋馆风，周边旧居留地平路宽敞极好推车。',
+        mapQuery: '大丸神戸店 神戸市中央区明石町40',
+        brandsJp: [
+          { name: 'HOUSE OF TOMORROWLAND', fl: '3F' },
+          { name: 'UNITED ARROWS Women\'s / SHIPS Women\'s', fl: '3F' },
+          { name: 'essence of ANAYI / CELFORD / FRAY I.D', fl: '3F' },
+          { name: 'LE PHIL / NOLLEY\'S / m-i-d / LE CIEL BLEU', fl: '3F' },
+          { name: 'Droite Lautreamont / LAUTRÉAMONT', fl: '3–4F' },
+          { name: '23区 / ICB / 自由区 / UNTITLED / INDIVI', fl: '4F' },
+          { name: 'ADORE / HUMAN WOMAN / 45R / pas de calais', fl: '4F' },
+          { name: 'EPOCA / Reflect', fl: '4F' }
+        ],
+        brandsEuro: [
+          { name: 'agnès b.（法）', fl: '3F包/4F女装' },
+          { name: 'LANVIN en Bleu（法风） / MAX&Co.（意）', fl: '3F' },
+          { name: 'Weekend Max Mara（意）', fl: '4F' },
+          { name: 'MARGARET HOWELL（英）', fl: '4F' },
+          { name: 'MACKINTOSH LONDON / Aquascutum（英）', fl: '4F' },
+          { name: 'JOHN SMEDLEY（英针织） / DAKS（英）', fl: '4F' },
+          { name: 'PESERICO（意） / Sybilla（西） / BOSS（德）', fl: '4F' },
+          { name: 'BLUE LABEL CRESTBRIDGE（英风）', fl: '3F' }
+        ],
+        brandNote: '神户本地贵妇最爱的优雅百货，3F+4F 日系轻熟与英法意品牌浓度极高，逛起来氛围极佳。'
+      },
+      {
+        id: 'shop_kobe_hankyu',
+        cat: 'shop',
+        area: '神户三宫',
+        status: 'pass',
+        statusLabel: 'D4 动物王国换乘必经',
+        name: '神户阪急（三宫站直结）',
+        jp: '神戸阪急',
+        addr: '〒651-8511 神戸市中央区小野柄通8-1-8',
+        tel: '078-221-4181',
+        hours: '10:00–20:00 · JR三宫站/Port Liner 连廊直通',
+        highlight: '5F 设亲子与母婴休息区（哺乳室/尿布台/免费借推车），选 D4 神户动物王国必在三宫换乘。',
+        mapQuery: '神戸阪急 神戸市中央区小野柄通8-1-8',
+        brandsJp: [
+          { name: 'ICB', fl: '3F' },
+          { name: 'KEITA MARUYAMA', fl: '3F' },
+          { name: 'AKIKO OGAWA / AKIRANAKA / M-fil', fl: '4F买手' },
+          { name: 'SLOANE / MARIHA / GRACE CONTINENTAL', fl: '4F' },
+          { name: 'NEMIKA / Viaggio Blu', fl: '4F' },
+          { name: 'HUMAN WOMAN', fl: '5F' },
+          { name: 'THE SHINZONE / SACRA / MICA&DEAL', fl: '5F买手' }
+        ],
+        brandsEuro: [
+          { name: 'Chloé / MAISON KITSUNÉ / AMI PARIS（法）', fl: '新馆 1–3F' },
+          { name: 'Acne Studios（北欧）/ JIL SANDER / MARNI', fl: '新馆 3F' },
+          { name: 'Maison Margiela / MM6（法）', fl: '新馆 3F' },
+          { name: 'MACKINTOSH / Aquascutum（英）', fl: '3F' },
+          { name: 'PATOU / LANVIN COLLECTION / MORABITO（法）', fl: '4F' },
+          { name: 'HERNO / N°21（意）', fl: '4F' },
+          { name: 'agnès b. / ORCIVAL / DANTON / Le Glazik（法）', fl: '5F' },
+          { name: 'TATRAS（意）', fl: '3F/5F' }
+        ],
+        brandNote: '新馆 1–3F「Hankyu Mode Kobe」法欧设计师云集，本馆 4F 偏优雅轻熟，5F 集齐法式日常与童装层。'
+      },
+      {
+        id: 'shop_rinku_outlets',
+        cat: 'shop',
+        area: '临空城',
+        status: 'opt',
+        statusLabel: 'D6/D7 距机场酒店1站',
+        name: '临空城奥特莱斯（Rinku Premium Outlets）',
+        jp: 'りんくうプレミアム・アウトレット',
+        addr: '〒598-8508 大阪府泉佐野市りんくう往来南3-28',
+        tel: '072-458-4600',
+        hours: '10:00–20:00 · 距关西机场日航酒店仅1站（5分）',
+        highlight: 'Main Side 与 Sea Side 均设独立母婴哺乳室与调奶温水，服务台可免费借推车，海边开阔无台阶。',
+        mapQuery: 'りんくうプレミアム・アウトレット 大阪府泉佐野市りんくう往来南3-28',
+        brandsJp: [
+          { name: 'ONWARD CROSSET（23区 / 自由区 / ICB）', fl: 'Main 1F' },
+          { name: 'UNTITLED / INDIVI', fl: 'Main 1F' },
+          { name: 'Spick & Span / JOURNAL STANDARD OUTLET（含 IENA）', fl: 'Main' },
+          { name: 'URBAN RESEARCH warehouse', fl: 'Main 1F' },
+          { name: 'ROPÉ（JUN 奥莱）', fl: 'Main' },
+          { name: 'NOLLEY\'S', fl: 'Main 2F' },
+          { name: 'UNITED ARROWS LTD. OUTLET', fl: 'Sea 2F' },
+          { name: 'BEAMS OUTLET', fl: 'Main 1F' }
+        ],
+        brandsEuro: [
+          { name: 'Intrend（Max Mara 集团官方奥莱）', fl: 'Main' },
+          { name: 'agnès b. OUTLET（法）', fl: 'Main' }
+        ],
+        brandNote: 'D6 傍晚入住机场日航后若精力充足可冲一趟，Intrend 淘 Max Mara 大衣和 23区 / UNTITLED / Baycrews 折扣极香。'
+      },
+
+      /* ---------- 二、母婴/超市（大型超市与母婴超市，严格不包含上述购物中心） ---------- */
+      {
+        id: 'mkt_life_shitadera',
+        cat: 'market',
+        area: '难波',
+        status: 'in',
+        statusLabel: '行程必去 · D1晚间',
+        name: 'LIFE 下寺店（酒店旁大型生活超市）',
+        jp: 'ライフ 下寺店（スーパー）',
+        addr: '〒556-0001 大阪市浪速区下寺2-8-12',
+        tel: '06-6647-1400',
+        hours: '1F食品 09:30–24:00 · 2F日用至 22:00 · 步行7分',
+        highlight: '大型生活超市 · 离馨乐庭酒店最近，首晚买鲜奶、草莓、早餐与日常应急零负担。',
+        mapQuery: 'ライフ下寺店 大阪市浪速区下寺2-8-12',
+        goods: [
+          { tag: '🥛 生鲜早餐', desc: '明治/森永鲜奶、酸奶、草莓柑橘等时令水果、现烤面包、热食便当与儿童果汁' },
+          { tag: '🧷 应急尿片', desc: '2F 日用区：常见品牌纸尿裤/拉拉裤、婴儿湿巾、纸巾与便携宝宝零食' },
+          { tag: '🧴 洗护日杂', desc: '儿童牙刷牙膏、基础沐浴洗发、矿泉水、家庭日常消耗品' }
+        ]
+      },
+      {
+        id: 'mkt_life_central_namba',
+        cat: 'market',
+        area: '难波',
+        status: 'opt',
+        statusLabel: '难波旗舰 · 打车5分',
+        name: 'LIFE Central Square 难波店（超大旗舰超市）',
+        jp: 'ライフ セントラルスクエアなんば店',
+        addr: '〒556-0017 大阪市浪速区湊町1-2-3',
+        tel: '06-6634-0300',
+        hours: '食品 09:00–24:00 · 日用至 22:00 · 药妆至 21:45',
+        highlight: '旗舰级大型综合超市 · 紧邻 JR 难波/OCAT，比下寺店大数倍，生鲜、药妆与基础母婴一站齐。',
+        mapQuery: 'ライフ セントラルスクエアなんば店 大阪市浪速区湊町1-2-3',
+        goods: [
+          { tag: '🍼 奶粉辅食', desc: '日用与药妆区：常见罐装/条装配方奶粉、袋装婴儿辅食、米饼与宝宝零食' },
+          { tag: '🧷 尿片洗护', desc: '多品牌纸尿裤/拉拉裤、手口湿巾、宝宝润肤乳与儿童退热贴' },
+          { tag: '💊 药妆个护', desc: '自带独立药妆专区：常备儿童/成人药品、日系开架护肤与生活日化' },
+          { tag: '🍓 超大生鲜', desc: '现做烘焙「小麦の郷」、和牛寿司、水果鲜奶及大型伴手礼零食区' }
+        ]
+      },
+      {
+        id: 'mkt_akachan_honmachi',
+        cat: 'market',
+        area: '本町',
+        status: 'in',
+        statusLabel: '行程提及 · 距酒店10分',
+        name: '阿卡佳 大阪本町店（母婴百货旗舰）',
+        jp: 'アカチャンホンポ 大阪本町店',
+        addr: '〒541-0054 大阪市中央区南本町3-3-21',
+        tel: '06-6258-7300',
+        hours: '10:00–20:00 · 酒店北上打车约10分钟（¥1,500）',
+        highlight: '大型专业母婴超市 · 阿卡佳总部所在地，品类与尺码全大阪最稳，距难波酒店很近。',
+        mapQuery: 'アカチャンホンポ 大阪本町店 大阪市中央区南本町3-3-21',
+        goods: [
+          { tag: '🍼 奶粉辅食', desc: '明治/森永/固力果/和光堂/雪印全段奶粉、液体奶、便携辅食泥与各类磨牙小零食' },
+          { tag: '🧷 尿片洗护', desc: '花王/尤妮佳/帮宝适/大王全尺码纸尿裤及拉拉裤、湿巾、宝宝润肤霜、沐浴洗发与防晒' },
+          { tag: '👕 母婴服饰', desc: '新生儿至学龄前纯棉打底内衣、睡衣、秋冬外套、防滑运动鞋/雨靴、围兜帽子与孕产服饰' },
+          { tag: '🧸 育儿用品', desc: '儿童保温水杯、辅食剪/餐具、奶瓶奶嘴、推车防雨防风罩、绘本与益智安抚玩具' }
+        ]
+      },
+      {
+        id: 'mkt_akachan_abeno',
+        cat: 'market',
+        area: '天王寺',
+        status: 'pass',
+        statusLabel: 'D3 JR天王寺站对面',
+        name: '阿卡佳 阿倍野 Ito-Yokado 店（母婴+大超市）',
+        jp: 'アカチャンホンポ あべのイトーヨーカドー店',
+        addr: '〒545-0052 大阪市阿倍野区阿倍野筋1-6-1（2F）',
+        tel: '06-6641-2520',
+        hours: '10:00–21:00 · 阿倍野 Q\'s Mall / Ito-Yokado 内',
+        highlight: '大型母婴超市 + 综合大超市 · 就在 D3 去京都乘 Haruka 的 JR 天王寺站对面，楼下即大型 Ito-Yokado 超市。',
+        mapQuery: 'アカチャンホンポ あべのイトーヨーカドー店 大阪市阿倍野区阿倍野筋1-6-1',
+        goods: [
+          { tag: '🍼 奶粉辅食', desc: '各大日本品牌配方奶粉、便携条装奶粉、液体奶、和光堂/丘比宝宝便当与零食' },
+          { tag: '🧷 尿片护理', desc: '全系纸尿裤/拉拉裤、湿巾、隔尿垫、婴儿牙刷牙膏、退热贴与日常洗护' },
+          { tag: '👕 母婴服饰', desc: '0–5岁四季纯棉内衣、睡衣、秋冬保暖外套、童鞋袜子及孕妈用品' },
+          { tag: '🛒 生鲜联动', desc: 'B1F 紧邻 Ito-Yokado 大型生活超市，可一站补齐水果、鲜奶、熟食与日用品' }
+        ]
+      },
+      {
+        id: 'mkt_harves_links',
+        cat: 'market',
+        area: '梅田',
+        status: 'in',
+        statusLabel: 'D3 梅田采购顺路',
+        name: 'Harves LINKS UMEDA 店（梅田大型超市）',
+        jp: 'ハーベス LINKS UMEDA店（B1F）',
+        addr: '〒530-0011 大阪市北区大深町1-1（LINKS UMEDA B1F）',
+        tel: '06-6486-2225',
+        hours: '09:30–22:00 · JR大阪站旁（⚠️5F非阿卡佳常设店）',
+        highlight: '梅田站旁大型食品超市 · 提示：LINKS 5F 为友都八喜玩具童装区，买阿卡佳全套建议去大阪本町店或天王寺店。',
+        mapQuery: 'ハーベス LINKS UMEDA 大阪市北区大深町1-1',
+        goods: [
+          { tag: '🥛 鲜奶水果', desc: '梅田罕见大型平价超市：鲜奶酸奶、草莓水果、现做便当寿司与烘焙面包' },
+          { tag: '🍘 零食饮品', desc: '儿童果汁、宝宝小饼干、地方特产零食与旅行随身饮用水' },
+          { tag: '🧸 同楼童品', desc: '顺便上 5F 友都八喜童趣层可买乐高、Plarail 铁道玩具与 Miki House Hot Biscuits 童装' }
+        ]
+      },
+      {
+        id: 'mkt_donki_namba',
+        cat: 'market',
+        area: '难波',
+        status: 'opt',
+        statusLabel: '难波步行7分 · 深夜可逛',
+        name: '唐吉诃德 难波千日前店（大型综合平价超市）',
+        jp: 'ドン・キホーテ なんば千日前店',
+        addr: '〒542-0075 大阪市中央区難波千日前12-7',
+        tel: '0570-073-411',
+        hours: '09:00–次日04:00 · 支持现场免税',
+        highlight: '大型深夜综合平价超市 · 离酒店步行约7分钟，夜间临时缺尿片/零食/退热贴或打包行李箱的救星。',
+        mapQuery: 'ドン・キホーテ なんば千日前店 大阪市中央区難波千日前12-7',
+        goods: [
+          { tag: '🧷 应急母婴', desc: '主流品牌纸尿裤/拉拉裤、湿巾、部分热门奶粉、宝宝零食及儿童退热贴' },
+          { tag: '💊 药妆护肤', desc: '开架日系护肤彩妆、洗护沐浴、暖宝宝、蒸汽眼罩与日常常备药品' },
+          { tag: '🧳 旅行杂货', desc: '平价行李箱、折叠伞、雨衣、压缩袋与大包装伴手礼零食' }
+        ]
+      },
+      {
+        id: 'mkt_aeon_kyoto',
+        cat: 'market',
+        area: '京都站',
+        status: 'pass',
+        statusLabel: 'D3 京都站步行5分',
+        name: 'KOHYO 超市 & 宝宝反斗城（AEON MALL KYOTO）',
+        jp: 'イオンモールKYOTO（KOHYO / ベビーザらス）',
+        addr: '〒601-8417 京都市南区西九条鳥居口町1',
+        tel: '075-691-5657',
+        hours: 'KOHYO 09:00–22:00 · 宝宝反斗城 10:00–21:00',
+        highlight: '大型母婴玩具超市 + 永旺生鲜超市 · 京都站八条口步行5分，去京都铁道馆顺路补货极方便。',
+        mapQuery: 'イオンモールKYOTO ベビーザらス 京都市南区西九条鳥居口町1',
+        goods: [
+          { tag: '🍼 奶粉辅食', desc: 'Kaede 馆 1F 宝宝反斗城：多品牌配方奶粉、便携条装奶粉、液体奶与辅食点心' },
+          { tag: '🧷 尿片用品', desc: '大包装纸尿裤/拉拉裤、湿巾、奶瓶餐具、推车配件、沐浴洗护与儿童安全用品' },
+          { tag: '🧸 服饰玩具', desc: '婴童服饰鞋帽，以及超全 Plarail 铁道玩具、面包超人玩具与绘本' },
+          { tag: '🍓 永旺超市', desc: '同馆 KOHYO 大型食品超市：补给水果、鲜奶、面包与热乎熟食' }
+        ]
+      },
+      {
+        id: 'mkt_umie_babiesrus',
+        cat: 'market',
+        area: '神户港湾',
+        status: 'in',
+        statusLabel: 'D4 面包超人馆紧邻',
+        name: '宝宝反斗城 & AEON STYLE（神户 umie 内）',
+        jp: 'ベビーザらス・イオンスタイル 神戸ハーバーランドumie',
+        addr: '〒650-0044 神戸市中央区東川崎町1-7-2',
+        tel: '078-382-2888',
+        hours: '宝宝反斗城 10:00–20:00 · AEON食品 09:30–21:30',
+        highlight: '大型母婴超市 + 永旺综合超市 · 与 D4 神户面包超人馆无缝连通，推车午睡顺便一次性买齐。',
+        mapQuery: 'トイザらス ベビーザらス 神戸ハーバーランド店',
+        goods: [
+          { tag: '🍼 奶粉尿片', desc: 'North Mall 4F 宝宝反斗城：全段奶粉、液体奶、各品牌纸尿裤/拉拉裤与婴儿湿巾' },
+          { tag: '👕 童装玩具', desc: '0–6岁母婴服饰、面包超人周边玩具、多美卡小车、绘本与益智玩具' },
+          { tag: '🥣 喂养用品', desc: '吸管保温杯、辅食餐具、围兜、洗护用品与婴儿推车配件' },
+          { tag: '🛒 永旺生鲜', desc: 'B1F AEON STYLE 大型超市：鲜奶水果、现烤面包、日用药品与应急婴童耗材' }
+        ]
+      },
+      {
+        id: 'mkt_nishimatsuya_kobe',
+        cat: 'market',
+        area: '神户港湾',
+        status: 'in',
+        statusLabel: 'D4 面包超人馆隔壁街区',
+        name: '西松屋 神户港湾店（平价母婴专门超市）',
+        jp: '西松屋 神戸ハーバーランド店（ハーバーセンター1F）',
+        addr: '〒650-0044 神戸市中央区東川崎町1-3-3（1F）',
+        tel: '080-9777-4205',
+        hours: '10:00–20:00 · 距神户面包超人馆步行约5分钟',
+        highlight: '高性价比专业母婴超市 · 主打平价纯棉童装与日常消耗品，尺码齐全，扫货宝宝换季衣服必逛。',
+        mapQuery: '西松屋 神戸ハーバーランド店 神戸市中央区東川崎町1-3-3',
+        goods: [
+          { tag: '👕 平价服饰', desc: '高性价比纯棉打底、睡衣、秋冬加绒卫衣外套、袜子、防滑鞋/雨鞋与围兜帽子' },
+          { tag: '🍼 奶粉尿片', desc: '常见品牌纸尿裤/拉拉裤、大包湿巾、常规配方奶粉、独立包装宝宝零食与果泥' },
+          { tag: '🧴 育儿杂货', desc: '水杯餐具、儿童牙刷牙膏、推车挂钩与防雨罩、沐浴洗护及平价哄娃小玩具' }
+        ]
+      },
+      {
+        id: 'mkt_nishimatsuya_rinku',
+        cat: 'market',
+        area: '临空城',
+        status: 'opt',
+        statusLabel: 'D6/D7 机场旁1站补货',
+        name: '西松屋 临空城 Seacle 店（返程前最后扫货）',
+        jp: '西松屋 りんくうシークル店（2F）',
+        addr: '〒598-0047 大阪府泉佐野市りんくう往来南3（シークル2F）',
+        tel: '080-7975-1058',
+        hours: '10:00–20:00 · 距关西机场日航酒店仅1站',
+        highlight: '机场旁专业母婴超市 · 临空城站直结，返程打包前最后补货平价童装、尿片或机上小零食超省心。',
+        mapQuery: '西松屋 りんくうシークル店 大阪府泉佐野市りんくう往来南3',
+        goods: [
+          { tag: '👕 母婴服饰', desc: '返程前扫货高性价比宝宝换季纯棉打底衣裤、睡衣、秋冬外套与童鞋袜子' },
+          { tag: '🍼 奶粉尿片', desc: '便携纸尿裤/拉拉裤、湿巾、常规罐装/条装奶粉及机上哄娃小零食' },
+          { tag: '🧸 育儿用品', desc: '奶瓶餐具、保温水杯、洗护用品、孕产耗材及便携小玩具（附近还有 AEON 临空泉南大超市）' }
+        ]
+      },
+
+      /* ---------- 三、景点（亲子友好，含行程内 + 行程外推荐参考；展开栏一句话描述特色与推荐理由） ---------- */
+      {
+        id: 'spot_usj',
+        cat: 'spot',
+        area: '大阪此花区',
+        status: 'in',
+        statusLabel: '行程内 · D5全天',
+        name: '日本环球影城 USJ',
+        jp: 'ユニバーサル・スタジオ・ジャパン',
+        addr: '〒554-0031 大阪市此花区桜島2-1-33',
+        tel: '0570-20-0606',
+        hours: '约 08:30–21:00 · 酒店打车走高速约20分钟',
+        highlight: '低龄「环球奇境」+ 室内暖气艾摩球池 + 园区多处母婴中心，推车全园无障碍。',
+        mapQuery: 'ユニバーサル・スタジオ・ジャパン 大阪市此花区桜島2-1-33',
+        oneLine: '拥有低龄专属「环球奇境」与全室内暖气芝麻街球池，搭配圣诞季限定花车巡游和夜间灯光秀，3岁宝宝也能轻松不赶场玩满一整天。'
+      },
+      {
+        id: 'spot_nara_park',
+        cat: 'spot',
+        area: '奈良',
+        status: 'in',
+        statusLabel: '行程内 · D2（雨天D6）',
+        name: '奈良公园（春日野园地 · 浮见堂）',
+        jp: '奈良公園（春日野園地・浮見堂）',
+        addr: '奈良市春日野町付近',
+        tel: '',
+        hours: '全天开放 · 近铁奈良站打车5分钟直达草坪',
+        highlight: '开阔缓坡草坪推车顺畅，避开主道公鹿专喂温顺母鹿，带娃互动安全温和。',
+        mapQuery: '奈良公園 春日野園地 浮見堂',
+        oneLine: '避开人挤人的主道在平缓开阔草坪近距离投喂温顺母鹿，推车推行轻松且冬日暖阳拍照极出片，是3岁宝宝最治愈的自然动物初体验。'
+      },
+      {
+        id: 'spot_kyoto_rail',
+        cat: 'spot',
+        area: '京都',
+        status: 'in',
+        statusLabel: '行程内 · D3上午',
+        name: '京都铁道博物馆',
+        jp: '京都鉄道博物館',
+        addr: '〒600-8835 京都市下京区観喜寺町',
+        tel: '0570-080-462',
+        hours: '10:00–17:00（周三休）· 梅小路京都西站步行2分',
+        highlight: '90%全室内恒温抗雨、母婴室与电梯完备，2F 景观餐厅可边吃儿童餐边看新干线。',
+        mapQuery: '京都鉄道博物館 京都市下京区観喜寺町',
+        oneLine: '90%恒温室内抗雨极强，既能乘坐真SL蒸汽火车、在景观餐厅边吃饭边看新干线疾驰，又能畅玩Plarail蓝色轨道，是爱车宝宝的梦幻天堂。'
+      },
+      {
+        id: 'spot_kids_plaza',
+        cat: 'spot',
+        area: '大阪北区',
+        status: 'in',
+        statusLabel: '行程内 · D6（雨天D2）',
+        name: '大阪儿童乐园 Kids Plaza Osaka',
+        jp: 'キッズプラザ大阪',
+        addr: '〒530-0025 大阪市北区扇町2-1-7',
+        tel: '06-6311-6601',
+        hours: '09:30–16:30（每月第2/3周一休）· 酒店打车约15分钟',
+        highlight: '全室内恒温儿童博物馆，哺乳室/尿布台/推车停放区按日本亲子最高标准配置。',
+        mapQuery: 'キッズプラザ大阪 大阪市北区扇町2-1-7',
+        oneLine: '日本首座专为儿童打造的室内恒温博物馆，拥有仿真超市扫码收银、小厨师过家家与巨型肥皂泡，雨天也能让3岁娃安全尽兴放电两小时。'
+      },
+      {
+        id: 'spot_anpanman',
+        cat: 'spot',
+        area: '神户港湾',
+        status: 'in',
+        statusLabel: '行程内 · D4暂定',
+        name: '神户面包超人儿童博物馆',
+        jp: '神戸アンパンマンこどもミュージアム',
+        addr: '〒650-0044 神戸市中央区東川崎町1-6-2',
+        tel: '078-341-8855',
+        hours: '10:00–17:00（2F收费区需提前网约时段票）',
+        highlight: '专为1–5岁幼儿打造的全室内乐园，哺乳室/儿童马桶齐备，无缝连通港湾商场。',
+        mapQuery: '神戸アンパンマンこどもミュージアム 神戸市中央区東川崎町1-6-2',
+        oneLine: '专为低龄萌娃打造的沉浸式室内卡通乐园，不仅有圣诞歌舞秀、彩虹滑梯和现烤造型面包坊，还无缝连通港湾商场，吃饭午睡零折腾。'
+      },
+      {
+        id: 'spot_kobe_kingdom',
+        cat: 'spot',
+        area: '神户港岛',
+        status: 'in',
+        statusLabel: '行程内 · D4备选',
+        name: '神户动物王国',
+        jp: '神戸どうぶつ王国',
+        addr: '〒650-0047 神戸市中央区港島南町7-1-9',
+        tel: '078-302-8899',
+        hours: '10:00–17:00（周四休 · 免预约）· 三宫 Port Liner 14分',
+        highlight: '全天候恒温玻璃花鸟园、全程无障碍平路推车直入，园内带花海餐厅与母婴室。',
+        mapQuery: '神戸どうぶつ王国 神戸市中央区港島南町7-1-9',
+        oneLine: '全室内恒温玻璃花鸟温室且免抢预约票，推车平路直入就能零距离喂水豚、羊驼和12月限定圣诞真驯鹿，大人和3岁娃都会被惊艳到。'
+      },
+      {
+        id: 'spot_kaiyukan',
+        cat: 'spot',
+        area: '大阪港',
+        status: 'opt',
+        statusLabel: '行程外推荐 · 大阪',
+        name: '大阪海游馆（天保山）',
+        jp: '海遊館',
+        addr: '〒552-0022 大阪市港区海岸通1-1-10',
+        tel: '06-6576-5501',
+        hours: '10:00–20:00（12月无休 · 建议提前购时段票）· 打车约20分',
+        highlight: '全室内螺旋缓坡动线推车极省力，设独立哺乳室，紧邻天保山美食与摩天轮。',
+        mapQuery: '海遊館 大阪市港区海岸通1-1-10',
+        oneLine: '世界级室内海洋馆采用全程螺旋缓坡设计，推婴儿车不走台阶即可俯瞰巨型鲸鲨大水槽，防风避雨且视觉震撼力十足。'
+      },
+      {
+        id: 'spot_tennoji_zoo',
+        cat: 'spot',
+        area: '大阪天王寺',
+        status: 'opt',
+        statusLabel: '行程外推荐 · D3顺路',
+        name: '天王寺动物园 & てんしば草坪',
+        jp: '天王寺動物園（てんしば）',
+        addr: '〒543-0063 大阪市天王寺区茶臼山町1-108',
+        tel: '06-6771-8401',
+        hours: '09:30–17:00（周一休）· JR天王寺站步行约5分钟',
+        highlight: '平地园区尺度刚好不累脚，园内设多处母婴室，门前草坪配亲子咖啡馆。',
+        mapQuery: '天王寺動物園 大阪市天王寺区茶臼山町1-108',
+        oneLine: '紧邻JR天王寺站的百年市中心平地动物园，园区大小刚好适合3岁娃轻松逛完，门口还有宽阔大草坪与亲子餐厅可随时歇脚。'
+      },
+      {
+        id: 'spot_nifrel',
+        cat: 'spot',
+        area: '大阪吹田',
+        status: 'opt',
+        statusLabel: '行程外推荐 · 大阪',
+        name: 'NIFREL 活生生博物馆（EXPOCITY）',
+        jp: 'ニフレル（NIFREL）',
+        addr: '〒565-0826 大阪府吹田市千里万博公園2-1',
+        tel: '0570-022-060',
+        hours: '10:00–18:00（12月无休）· 紧邻大型 LaLaport EXPOCITY 商场',
+        highlight: '全室内精巧展馆、推车无障碍且哺乳室极新，逛完还能无缝吃喝逛大型商场。',
+        mapQuery: 'NIFREL 大阪府吹田市千里万博公園2-1',
+        oneLine: '融合水族馆、迷你动物园与光影艺术的精致全室内展馆，能超近距离看白虎和自由漫步的环尾狐猴，审美高级且全程轻松不累脚。'
+      },
+      {
+        id: 'spot_kyoto_aquarium',
+        cat: 'spot',
+        area: '京都',
+        status: 'opt',
+        statusLabel: '行程外推荐 · 铁道馆旁',
+        name: '京都水族馆 & 梅小路公园',
+        jp: '京都水族館（梅小路公園内）',
+        addr: '〒600-8835 京都市下京区観喜寺町35-1',
+        tel: '075-354-3130',
+        hours: '10:00–18:00（12月无休）· 距京都铁道博物馆步行仅5分钟',
+        highlight: '全室内内陆水族馆，展窗高度贴合低龄幼儿，设宽敞母婴室与户外公园滑梯区。',
+        mapQuery: '京都水族館 京都市下京区観喜寺町35-1',
+        oneLine: '就在京都铁道博物馆旁边的全室内水族馆，展缸贴合3岁幼儿视线高度，看完呆萌企鹅与海豚秀还能在门口梅小路草坪放风。'
+      },
+      {
+        id: 'spot_atoa',
+        cat: 'spot',
+        area: '神户新港',
+        status: 'opt',
+        statusLabel: '行程外推荐 · 神户',
+        name: '神户 átoa 剧场型艺术水族馆',
+        jp: 'AQUARIUM×ART átoa（アトア）',
+        addr: '〒650-0041 神戸市中央区新港町7-2（2F–4F）',
+        tel: '078-771-9393',
+        hours: '10:00–19:00（12月无休）· 距三宫/大丸神户打车约6分钟',
+        highlight: '全室内紧凑动线约1.5小时逛完，配电梯与母婴室，1F 即大型海港美食广场。',
+        mapQuery: 'AQUARIUM ART atoa 神戸市中央区新港町7-2',
+        oneLine: '将日本最大球形鱼缸与梦幻光影艺术结合的紧凑型室内水族馆，动线轻松不累娃，非常适合与神户港湾或三宫购物拼成半日游。'
+      },
+      {
+        id: 'spot_osaka_castle',
+        cat: 'spot',
+        area: '大阪中央区',
+        status: 'opt',
+        statusLabel: '行程外推荐 · 大阪',
+        name: '大阪城公园（森之宫儿童游乐区）',
+        jp: '大阪城公園（森ノ宮エリア）',
+        addr: '〒540-0002 大阪市中央区大阪城1-1',
+        tel: '06-6755-4146',
+        hours: '公园全天开放 · 距酒店打车约12分钟',
+        highlight: '园内可乘无障碍观光小火车免爬坡，森之宫侧有专为低龄宝宝设计的儿童滑梯广场。',
+        mapQuery: '大阪城公園 大阪市中央区大阪城1-1',
+        oneLine: '大阪最具代表性的地标大公园，可搭观光小火车轻松游览天守阁外观并在森之宫低龄游乐场滑滑梯，冬日晴天带娃散步极惬意。'
+      },
+      {
+        id: 'spot_legoland',
+        cat: 'spot',
+        area: '大阪港',
+        status: 'opt',
+        statusLabel: '行程外推荐 · 海游馆同楼',
+        name: '大阪乐高探索中心（天保山）',
+        jp: 'レゴランド・ディスカバリー・センター大阪',
+        addr: '〒552-0022 大阪市港区海岸通1-1-10（天保山3F）',
+        tel: '0800-100-5346',
+        hours: '10:00–18:00（12月无休 · 需携儿童入场）· 与海游馆紧邻',
+        highlight: '全室内恒温乐高乐园，专为 2–5 岁设得宝大颗粒软积木区与亲子卫生间。',
+        mapQuery: 'レゴランド・ディスカバリー・センター大阪 天保山',
+        oneLine: '紧邻海游馆的全室内乐高主题乐园，设有专为低龄宝宝打造的得宝软积木区和迷你大阪积木城，遇寒流或雨天可与海游馆一站连玩。'
+      }
+    ];
 
     const DRIVER_PHRASES = [
       { jp: '「近いですが、お願いします」', sub: 'Chikai desu ga, onegai shimasu（距离很近，麻烦您了）' },
@@ -1939,13 +3081,6 @@
       } else {
         fallbackCopy();
       }
-    }
-
-    function copyJpName(e, key, btnEl) {
-      if (e) e.stopPropagation();
-      const c = TAXI_CARDS[key];
-      if (!c) return;
-      copyTextToClipboard(c.jp, btnEl);
     }
 
     /* ================= 3. 7天完整行程数据 ================= */
@@ -2104,39 +3239,22 @@
       }
     };
 
-    /* ================= 4. 行前清单数据（保留 v1 ID c1-c15 兼容本地进度） ================= */
-    const CHECKLIST_GROUPS = [
-      {
-        title: '🎫 票务与 App',
-        items: [
-          { id: 'c1', text: '购买 USJ 门票并绑定 USJ 官方 App' },
-          { id: 'c2', text: '预订往返南海特急 Rapi:t 电子二维码（至少提前一天）' },
-          { id: 'c16', text: '若 D4 去神户面包超人馆，提前网约 10:30/11:00 时段票（选动物王国免预约）' },
-          { id: 'c3', text: '安装并配置 Uber / GO 打车 App' },
-          { id: 'c4', text: '确认取消原「阪急大阪格蘭龍仕柏酒店」订单' },
-          { id: 'c5', text: '填写 Visit Japan Web 并保存入境二维码' }
-        ]
-      },
-      {
-        title: '☔ 防雨与温差装备',
-        items: [
-          { id: 'c6', text: '婴儿车专用防雨防风罩（必带）' },
-          { id: 'c7', text: '轻便折叠伞（2把）' },
-          { id: 'c8', text: '宝宝防泼水运动鞋 / 轻便雨靴' },
-          { id: 'c9', text: '洋葱式纯棉打底衣裤 + 易穿脱轻羽绒' },
-          { id: 'c10', text: '宝宝保湿润肤霜与润唇膏' }
-        ]
-      },
-      {
-        title: '👶 3岁带娃日用',
-        items: [
-          { id: 'c11', text: '轻便折叠婴儿推车' },
-          { id: 'c12', text: '儿童保温水杯与便携围兜' },
-          { id: 'c13', text: '退热贴、耳温枪与宝宝常备药品' },
-          { id: 'c14', text: '全家护照、证件及日本流量卡 / eSIM' },
-          { id: 'c15', text: '纸巾、湿巾与便携小零食' }
-        ]
-      }
+    /* ================= 4. 行前清单默认项（无分类平铺，全部支持删除） ================= */
+    const DEFAULT_CHECKLIST_ITEMS = [
+      { id: 'c1',  text: '购买 USJ 门票并绑定 USJ 官方 App' },
+      { id: 'c2',  text: '预订往返南海特急 Rapi:t 电子二维码（至少提前一天）' },
+      { id: 'c16', text: '若 D4 去神户面包超人馆，提前网约 10:30/11:00 时段票（选动物王国免预约）' },
+      { id: 'c3',  text: '安装并配置 Uber / GO 打车 App' },
+      { id: 'c5',  text: '填写 Visit Japan Web 并保存入境二维码' },
+      { id: 'c6',  text: '婴儿车专用防雨防风罩（必带）' },
+      { id: 'c7',  text: '轻便折叠伞（2把）' },
+      { id: 'c9',  text: '洋葱式纯棉打底衣裤 + 易穿脱轻羽绒' },
+      { id: 'c10', text: '宝宝保湿润肤霜与润唇膏' },
+      { id: 'c11', text: '轻便折叠婴儿推车' },
+      { id: 'c12', text: '儿童保温水杯与便携围兜' },
+      { id: 'c13', text: '退热贴、耳温枪与宝宝常备药品' },
+      { id: 'c14', text: '全家护照、证件及日本流量卡 / eSIM' },
+      { id: 'c15', text: '纸巾、湿巾与便携小零食' }
     ];
 
     /* ================= 5. 状态管理与交互 ================= */
@@ -2144,6 +3262,7 @@
     const KOBE_STORAGE_KEY = 'kansai_2026_kobe_v2';
     const LAST_DAY_STORAGE_KEY = 'kansai_2026_last_day_v2';
     const CHECK_STORAGE_KEY = 'kansai_2026_checklist_v2';
+    const CHECKLIST_ITEMS_KEY = 'kansai_2026_checklist_items_v3';
     const CUSTOM_CHECK_KEY = 'kansai_2026_custom_checks_v2';
     const PRIVATE_NOTE_KEY = 'kansai_2026_private_notes_v2';
     const CANCEL_WARN_KEY = 'kansai_2026_cancel_ack_v2';
@@ -2153,8 +3272,8 @@
     let currentDay = 1;
     let currentPlan = 'original';
     let currentKobePlan = 'anpanman';
-    let currentTaxiCat = 'all';
-    let currentModalTaxiKey = null;
+    let currentPlaceTab = 'all';
+    let currentModalCard = null;
     let currentDriverPhraseIdx = 0;
     let resetTimer = null;
     let todayTokyoStr = getTokyoDateStr();
@@ -2432,42 +3551,210 @@
       }, { passive: true });
     })();
 
-    /* ================= 打车卡渲染与全屏弹窗 ================= */
-    function renderTaxiFilters() {
-      document.getElementById('taxi-filter-bar').innerHTML = TAXI_CATS.map(c =>
-        `<button type="button" class="tf-pill ${c.key === currentTaxiCat ? 'active' : ''}" onclick="setTaxiCat('${c.key}')">${c.label}</button>`
-      ).join('');
+    /* ================= 景点导览页签渲染与全屏出示司机弹窗 ================= */
+    const PLACES_BY_ID = Object.fromEntries(PLACES_DATA.map(p => [p.id, p]));
+
+    function getPlaceTabCount(tabKey) {
+      if (tabKey === 'all') return PLACES_DATA.length;
+      return PLACES_DATA.filter(p => p.cat === tabKey).length;
     }
 
-    function setTaxiCat(cat) {
-      currentTaxiCat = cat;
-      renderTaxiFilters();
-      renderTaxiList();
+    function renderPlaceTabs() {
+      document.getElementById('spots-subtabs').innerHTML = PLACES_TABS.map(t => {
+        const cnt = getPlaceTabCount(t.key);
+        const active = t.key === currentPlaceTab;
+        return `<button type="button" role="tab" aria-selected="${active}" class="sp-tab ${active ? 'active' : ''}" onclick="setPlaceTab('${t.key}')"><span>${t.label}</span><span class="sp-tab-cnt">${cnt}</span></button>`;
+      }).join('');
     }
 
-    function renderTaxiList() {
-      const keys = Object.keys(TAXI_CARDS).filter(k => currentTaxiCat === 'all' || TAXI_CARDS[k].cat === currentTaxiCat);
-      document.getElementById('taxi-list').innerHTML = keys.map(k => {
-        const c = TAXI_CARDS[k];
+    function setPlaceTab(tabKey) {
+      currentPlaceTab = tabKey;
+      renderPlaceTabs();
+      renderPlacesList();
+      document.getElementById('main-viewport').scrollTo({ top: 0 });
+    }
+
+    function copyPlaceJp(e, id, btnEl) {
+      if (e) e.stopPropagation();
+      const p = PLACES_BY_ID[id];
+      if (!p) return;
+      copyTextToClipboard(p.jp, btnEl, '✓ 日文名称已复制');
+    }
+
+    function openPlaceDriverModal(id) {
+      const p = PLACES_BY_ID[id];
+      if (!p) return;
+      openTaxiModal({
+        cn: p.name,
+        jp: p.jp,
+        addr: p.addr,
+        tel: p.tel || '',
+        ref: p.hours || '',
+        mapQuery: p.mapQuery || (p.jp + ' ' + p.addr)
+      });
+    }
+
+    function renderPlaceExpandContent(p) {
+      if (p.cat === 'shop') {
+        const jpCount = (p.brandsJp || []).length;
+        const euroCount = (p.brandsEuro || []).length;
+        const totalBrands = jpCount + euroCount;
+        const jpChips = (p.brandsJp || []).map(b =>
+          `<span class="brand-chip jp">${escapeHtml(b.name)}${b.fl ? `<span class="brand-floor">${escapeHtml(b.fl)}</span>` : ''}</span>`
+        ).join('');
+        const euroChips = (p.brandsEuro || []).map(b =>
+          `<span class="brand-chip euro">${escapeHtml(b.name)}${b.fl ? `<span class="brand-floor">${escapeHtml(b.fl)}</span>` : ''}</span>`
+        ).join('');
         return `
-          <div class="taxi-card" role="button" tabindex="0" onclick="openTaxiModal('${k}')">
-            <div class="taxi-top">
-              <span class="taxi-cn">${c.cn}</span>
-              <span class="taxi-hint">全屏出示 →</span>
+          <details class="place-expand" ontoggle="syncToggleAllBtn()">
+            <summary>
+              <span class="expand-left">👗 品牌一览</span>
+              <span class="expand-right"><span>${totalBrands}个 · <span class="expand-state-txt"></span></span><span class="expand-arrow">▾</span></span>
+            </summary>
+            <div class="place-expand-body">
+              ${jpCount ? `<div class="brand-group"><div class="brand-group-title bg-jp">🌸 日系风（通勤 / 轻熟 / 质感自然）</div><div class="brand-tags">${jpChips}</div></div>` : ''}
+              ${euroCount ? `<div class="brand-group"><div class="brand-group-title bg-euro">🥂 法式 / 欧式风（优雅 / 极简 / 精品）</div><div class="brand-tags">${euroChips}</div></div>` : ''}
+              ${p.brandNote ? `<div class="brand-note">💡 ${escapeHtml(p.brandNote)}</div>` : ''}
             </div>
-            <div class="taxi-jp-row">
-              <div class="taxi-jp">${c.jp}</div>
-              <button type="button" class="copy-jp-btn" onclick="copyJpName(event, '${k}', this)">📋 复制</button>
+          </details>
+        `;
+      }
+
+      if (p.cat === 'market') {
+        const rows = (p.goods || []).map(g =>
+          `<div class="goods-row"><span class="goods-tag">${escapeHtml(g.tag)}</span><span class="goods-desc">${escapeHtml(g.desc)}</span></div>`
+        ).join('');
+        return `
+          <details class="place-expand" ontoggle="syncToggleAllBtn()">
+            <summary>
+              <span class="expand-left">🛒 商品一览</span>
+              <span class="expand-right"><span class="expand-state-txt"></span><span class="expand-arrow">▾</span></span>
+            </summary>
+            <div class="place-expand-body">
+              <div class="goods-list">${rows}</div>
             </div>
-            <div class="taxi-addr">${c.addr}</div>
-            ${c.tel ? `<div class="taxi-tel-line">📞 导航电话：${c.tel}</div>` : ''}
-            <div class="taxi-footer">
-              <span class="taxi-ref">⏱️ ${c.ref}</span>
-              <a class="map-chip" href="${getMapUrl(c)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📍 Google地图</a>
+          </details>
+        `;
+      }
+
+      return `
+        <details class="place-expand" ontoggle="syncToggleAllBtn()">
+          <summary>
+            <span class="expand-left">✨ 景点特色与推荐理由</span>
+            <span class="expand-right"><span class="expand-state-txt"></span><span class="expand-arrow">▾</span></span>
+          </summary>
+          <div class="place-expand-body">
+            <div class="spot-oneline">${escapeHtml(p.oneLine || '')}</div>
+          </div>
+        </details>
+      `;
+    }
+
+    function renderPlaceCard(p, showCatPill) {
+      const catMeta = {
+        shop:   { cls: 'cat-shop',   label: '🛍️ 购物',     hlCls: 'hl-shop',   hlPrefix: '👶 母婴友好：' },
+        market: { cls: 'cat-market', label: '🍼 母婴/超市', hlCls: 'hl-market', hlPrefix: '🏪 ' },
+        spot:   { cls: 'cat-spot',   label: '🎡 景点',     hlCls: 'hl-spot',   hlPrefix: '👨‍👩‍👧 亲子友好：' }
+      }[p.cat];
+
+      return `
+        <article class="place-card">
+          <div class="place-main">
+            <div class="place-top">
+              <div class="place-badges">
+                <span class="place-area">${escapeHtml(p.area)}</span>
+                <span class="place-status st-${p.status}">${escapeHtml(p.statusLabel)}</span>
+              </div>
+              ${showCatPill ? `<span class="place-cat-pill ${catMeta.cls}">${catMeta.label}</span>` : ''}
+            </div>
+            <div class="place-name">${escapeHtml(p.name)}</div>
+            <div class="place-jp-row">
+              <div class="place-jp">${escapeHtml(p.jp)}</div>
+              <button type="button" class="copy-jp-btn" onclick="copyPlaceJp(event, '${p.id}', this)">📋 复制</button>
+            </div>
+            <div class="place-highlight ${catMeta.hlCls}">${catMeta.hlPrefix}${escapeHtml(p.highlight)}</div>
+            <div class="place-info">
+              <div>🕒 ${escapeHtml(p.hours)}</div>
+              <div class="place-addr-jp">📍 ${escapeHtml(p.addr)}${p.tel ? ' · TEL ' + escapeHtml(p.tel) : ''}</div>
+            </div>
+            <div class="place-actions">
+              <button type="button" class="place-driver-btn" onclick="openPlaceDriverModal('${p.id}')">🚕 出示司机</button>
+              <a class="map-chip" href="${getMapUrl(p)}" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
             </div>
           </div>
+          ${renderPlaceExpandContent(p)}
+        </article>
+      `;
+    }
+
+    function renderPlacesList() {
+      const metaEl = document.getElementById('spots-meta-text');
+      const listEl = document.getElementById('spots-list');
+
+      const metaTexts = {
+        all:    `共 ${PLACES_DATA.length} 处 · 按购物 / 母婴超市 / 景点分组（展开栏默认收起）`,
+        shop:   `共 ${getPlaceTabCount('shop')} 家母婴友好女装商场 · 点击「品牌一览」看30–40岁日系/法式欧式品牌`,
+        market: `共 ${getPlaceTabCount('market')} 家大型/母婴超市（不含上述购物中心）· 点击「商品一览」看可买品类`,
+        spot:   `共 ${getPlaceTabCount('spot')} 处亲子友好景点（行程内 + 推荐参考）· 展开看一句话推荐`
+      };
+      metaEl.textContent = metaTexts[currentPlaceTab] || '';
+
+      let html = '';
+      if (currentPlaceTab === 'all') {
+        const groups = [
+          { cat: 'shop',   title: '🛍️ 购物中心',     sub: '母婴友好 · 30–40岁女装' },
+          { cat: 'market', title: '🍼 母婴 / 大型超市', sub: '不含上述购物中心' },
+          { cat: 'spot',   title: '🎡 亲子友好景点',   sub: '行程内 + 推荐参考' }
+        ];
+        html = groups.map(g => {
+          const items = PLACES_DATA.filter(p => p.cat === g.cat);
+          return `
+            <div class="spots-group-head">
+              <span class="spots-group-title">${g.title}（${items.length}）</span>
+              <span class="spots-group-sub">${g.sub}</span>
+            </div>
+            ${items.map(p => renderPlaceCard(p, true)).join('')}
+          `;
+        }).join('');
+      } else if (currentPlaceTab === 'spot') {
+        const inItems = PLACES_DATA.filter(p => p.cat === 'spot' && p.status === 'in');
+        const optItems = PLACES_DATA.filter(p => p.cat === 'spot' && p.status !== 'in');
+        html = `
+          <div class="spots-group-head">
+            <span class="spots-group-title">📌 行程内亲子景点（${inItems.length}）</span>
+            <span class="spots-group-sub">已纳入 7 天行程</span>
+          </div>
+          ${inItems.map(p => renderPlaceCard(p, false)).join('')}
+          <div class="spots-group-head">
+            <span class="spots-group-title">🌟 行程外推荐参考（${optItems.length}）</span>
+            <span class="spots-group-sub">顺路备选 · 亲子友好</span>
+          </div>
+          ${optItems.map(p => renderPlaceCard(p, false)).join('')}
         `;
-      }).join('');
+      } else {
+        const items = PLACES_DATA.filter(p => p.cat === currentPlaceTab);
+        html = items.map(p => renderPlaceCard(p, false)).join('');
+      }
+
+      listEl.innerHTML = html;
+      syncToggleAllBtn();
+    }
+
+    function syncToggleAllBtn() {
+      const btn = document.getElementById('spots-toggle-all');
+      if (!btn) return;
+      const nodes = document.querySelectorAll('#spots-list details.place-expand');
+      if (!nodes.length) return;
+      const allOpen = Array.from(nodes).every(d => d.open);
+      btn.textContent = allOpen ? '全部收起' : '展开全部';
+    }
+
+    function toggleAllPlaceExpands() {
+      const nodes = Array.from(document.querySelectorAll('#spots-list details.place-expand'));
+      if (!nodes.length) return;
+      const shouldOpen = !nodes.every(d => d.open);
+      nodes.forEach(d => { d.open = shouldOpen; });
+      syncToggleAllBtn();
     }
 
     function selectDriverPhrase(idx) {
@@ -2480,10 +3767,10 @@
       });
     }
 
-    function openTaxiModal(key) {
-      const c = TAXI_CARDS[key];
+    function openTaxiModal(keyOrCard) {
+      const c = (typeof keyOrCard === 'string') ? TAXI_CARDS[keyOrCard] : keyOrCard;
       if (!c) return;
-      currentModalTaxiKey = key;
+      currentModalCard = c;
 
       document.getElementById('m-header-title').textContent = '🚕 運転手様へ（请出示给司机）';
       document.getElementById('m-cn').textContent = c.cn;
@@ -2508,8 +3795,12 @@
       }
 
       const refEl = document.getElementById('m-ref');
-      refEl.textContent = '参考：' + c.ref;
-      refEl.classList.remove('hidden');
+      if (c.ref) {
+        refEl.textContent = '参考：' + c.ref;
+        refEl.classList.remove('hidden');
+      } else {
+        refEl.classList.add('hidden');
+      }
 
       document.getElementById('m-polite').classList.remove('hidden');
       selectDriverPhrase(0);
@@ -2526,7 +3817,7 @@
     }
 
     function openPhraseModal(titleCn, jpText, subText) {
-      currentModalTaxiKey = null;
+      currentModalCard = null;
       document.getElementById('m-header-title').textContent = '💬 请出示给司机 / 店员';
       document.getElementById('m-cn').textContent = titleCn;
       document.getElementById('m-jp').textContent = jpText;
@@ -2543,15 +3834,13 @@
     }
 
     function copyCurrentModalJp(btnEl) {
-      if (!currentModalTaxiKey) return;
-      copyJpName(null, currentModalTaxiKey, btnEl);
+      if (!currentModalCard || !currentModalCard.jp) return;
+      copyTextToClipboard(currentModalCard.jp, btnEl, '✓ 日文名称已复制');
     }
 
     function copyCurrentModalTel(btnEl) {
-      if (!currentModalTaxiKey) return;
-      const c = TAXI_CARDS[currentModalTaxiKey];
-      if (!c || !c.tel) return;
-      copyTextToClipboard(c.tel, btnEl, '✓ 电话已复制');
+      if (!currentModalCard || !currentModalCard.tel) return;
+      copyTextToClipboard(currentModalCard.tel, btnEl, '✓ 电话已复制');
     }
 
     function closeTaxiModal() {
@@ -2651,21 +3940,33 @@
       }
     }
 
-    /* ================= 清单 localStorage 持久化 + 自定义添加 ================= */
+    /* ================= 清单 localStorage 持久化（无分类平铺 + 全部支持增删） ================= */
     function loadChecks() {
       try { return JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
     }
     function saveChecks(obj) {
       try { localStorage.setItem(CHECK_STORAGE_KEY, JSON.stringify(obj)); } catch (e) {}
     }
-    function loadCustomItems() {
+    function loadChecklistItems() {
+      try {
+        const raw = localStorage.getItem(CHECKLIST_ITEMS_KEY);
+        if (raw !== null) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      // 首次加载：兼容迁移旧版自定义项 + 14项预设清单
+      let legacyCustom = [];
       try {
         const arr = JSON.parse(localStorage.getItem(CUSTOM_CHECK_KEY) || '[]');
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
+        if (Array.isArray(arr)) legacyCustom = arr.filter(it => it && it.id && it.text);
+      } catch (e) {}
+      const merged = [...legacyCustom, ...DEFAULT_CHECKLIST_ITEMS.map(it => ({ ...it }))];
+      saveChecklistItems(merged);
+      return merged;
     }
-    function saveCustomItems(arr) {
-      try { localStorage.setItem(CUSTOM_CHECK_KEY, JSON.stringify(arr)); } catch (e) {}
+    function saveChecklistItems(arr) {
+      try { localStorage.setItem(CHECKLIST_ITEMS_KEY, JSON.stringify(arr)); } catch (e) {}
     }
 
     function addCustomCheckItem(e) {
@@ -2673,47 +3974,63 @@
       const input = document.getElementById('custom-check-input');
       const text = (input.value || '').trim();
       if (!text) return;
-      const custom = loadCustomItems();
-      custom.unshift({ id: 'u_' + Date.now(), text });
-      saveCustomItems(custom);
+      const items = loadChecklistItems();
+      items.unshift({ id: 'u_' + Date.now(), text });
+      saveChecklistItems(items);
       input.value = '';
       renderChecklist();
       showToast('✓ 已添加到清单');
     }
 
-    function deleteCustomCheckItem(e, id) {
+    function deleteCheckItem(e, id) {
       if (e) e.stopPropagation();
-      const custom = loadCustomItems().filter(it => it.id !== id);
-      saveCustomItems(custom);
+      const items = loadChecklistItems().filter(it => it.id !== id);
+      saveChecklistItems(items);
       const st = loadChecks();
       delete st[id];
       saveChecks(st);
       renderChecklist();
+      showToast('已删除该项');
+    }
+
+    function restorePresetChecklist() {
+      const items = loadChecklistItems();
+      const existingIds = new Set(items.map(it => it.id));
+      const missing = DEFAULT_CHECKLIST_ITEMS.filter(it => !existingIds.has(it.id)).map(it => ({ ...it }));
+      if (!missing.length) return;
+      saveChecklistItems([...items, ...missing]);
+      renderChecklist();
+      showToast(`✓ 已恢复 ${missing.length} 项预设清单`);
     }
 
     function renderChecklist() {
       const st = loadChecks();
-      const custom = loadCustomItems();
-      const groups = custom.length
-        ? [{ title: '✨ 本机补充项', custom: true, items: custom }, ...CHECKLIST_GROUPS]
-        : CHECKLIST_GROUPS;
+      const items = loadChecklistItems();
+      const existingIds = new Set(items.map(it => it.id));
+      const missingCount = DEFAULT_CHECKLIST_ITEMS.filter(it => !existingIds.has(it.id)).length;
 
-      let total = 0, done = 0;
-      document.getElementById('checklist-box').innerHTML = groups.map(g => {
-        const itemsHtml = g.items.map(it => {
-          total++;
-          const ok = !!st[it.id];
-          if (ok) done++;
-          return `
-            <div class="check-item ${ok ? 'checked' : ''}" onclick="toggleCheck('${it.id}')">
-              <div class="c-box">${ok ? '✓' : ''}</div>
-              <div class="c-label">${escapeHtml(it.text)}</div>
-              ${g.custom ? `<button type="button" class="c-del-btn" aria-label="删除" onclick="deleteCustomCheckItem(event, '${it.id}')">✕</button>` : ''}
-            </div>
-          `;
-        }).join('');
-        return `<div class="check-group"><div class="cg-title">${g.title}</div>${itemsHtml}</div>`;
-      }).join('');
+      let total = items.length;
+      let done = 0;
+
+      const listHtml = items.length
+        ? `<div class="check-group">${items.map(it => {
+            const ok = !!st[it.id];
+            if (ok) done++;
+            return `
+              <div class="check-item ${ok ? 'checked' : ''}" onclick="toggleCheck('${it.id}')">
+                <div class="c-box">${ok ? '✓' : ''}</div>
+                <div class="c-label">${escapeHtml(it.text)}</div>
+                <button type="button" class="c-del-btn" aria-label="删除" title="删除此项" onclick="deleteCheckItem(event, '${it.id}')">✕</button>
+              </div>
+            `;
+          }).join('')}</div>`
+        : `<div class="check-group"><div class="check-empty">清单暂无项目，可在上方随时添加新物品。</div></div>`;
+
+      const restoreHtml = missingCount > 0
+        ? `<div class="check-restore-wrap"><button type="button" class="check-restore-btn" onclick="restorePresetChecklist()">↺ 恢复已删预设项（${missingCount}项）</button></div>`
+        : '';
+
+      document.getElementById('checklist-box').innerHTML = listHtml + restoreHtml;
       document.getElementById('prog-label').textContent = `准备进度：${done} / ${total}`;
       document.getElementById('prog-fill').style.width = total ? `${Math.round((done / total) * 100)}%` : '0%';
     }
@@ -2727,8 +4044,7 @@
 
     function copyRemainingChecklist(btnEl) {
       const st = loadChecks();
-      const custom = loadCustomItems();
-      const allItems = [...custom, ...CHECKLIST_GROUPS.flatMap(g => g.items)];
+      const allItems = loadChecklistItems();
       const remaining = allItems.filter(it => !st[it.id]);
       if (!remaining.length) {
         showToast('🎉 行前清单已全部准备完毕！');
@@ -2773,8 +4089,8 @@
       initStateFromUrlAndStorage();
       renderDayTabs();
       renderDayContent(false);
-      renderTaxiFilters();
-      renderTaxiList();
+      renderPlaceTabs();
+      renderPlacesList();
       renderCancelWarn();
       loadPrivateNotes();
       fetchFxRates(false);
