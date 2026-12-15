@@ -168,30 +168,25 @@
     }
     .offline-pill.hidden { display: none; }
 
-    /* 紧凑原计划 / 雨天预案开关 */
-    .plan-switch {
+    /* 顶部排期总览快捷按钮 */
+    .overview-btn {
       display: inline-flex;
-      background: #EAE3D8;
-      padding: 2px;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 10px;
       border-radius: 999px;
-    }
-    .plan-btn {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 999px;
-      color: var(--text-sub);
-      line-height: 1.25;
-      transition: all 0.18s ease;
-    }
-    .plan-btn.active {
       background: #FFFFFF;
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 800;
       color: var(--primary);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 3px rgba(42, 40, 38, 0.06);
+      transition: all 0.16s ease;
     }
-    .plan-btn.active.rainy {
-      background: var(--primary);
-      color: #FFFFFF;
+    .overview-btn:active {
+      background: var(--primary-soft);
+      transform: scale(0.96);
     }
 
     /* 手动刷新天气小图标按钮 */
@@ -240,7 +235,7 @@
     .day-pill {
       position: relative;
       flex-shrink: 0;
-      height: 27px;
+      height: 28px;
       padding: 0 9px;
       border-radius: 999px;
       background: #FFFFFF;
@@ -251,18 +246,44 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       transition: all 0.18s ease;
     }
     .day-pill.today {
       border-color: var(--primary);
       color: var(--primary);
     }
+    .day-pill.unassigned {
+      border-style: dashed;
+      border-color: #D2C7B8;
+    }
     .day-pill.active {
       background: var(--primary);
       border-color: var(--primary);
+      border-style: solid;
       color: #FFFFFF;
       box-shadow: 0 2px 6px rgba(200, 85, 61, 0.28);
+    }
+    .day-pill-sub {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 1px 5px;
+      border-radius: 999px;
+      line-height: 1.25;
+    }
+    .day-pill-sub.empty {
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+    .day-pill-sub.fixed {
+      color: var(--text-sub);
+      background: var(--bg-paper);
+    }
+    .day-pill.active .day-pill-sub {
+      background: rgba(255,255,255,0.22);
+      color: #FFFFFF;
     }
     .today-chip {
       font-size: 9.5px;
@@ -276,20 +297,6 @@
     .day-pill.active .today-chip {
       background: rgba(255,255,255,0.24);
       color: #FFFFFF;
-    }
-    .swap-dot {
-      position: absolute;
-      top: -1px;
-      right: -1px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--indigo);
-      border: 1px solid #FFFFFF;
-    }
-    .day-pill.active .swap-dot {
-      background: #FFD166;
-      border-color: var(--primary);
     }
 
     /* ================= 中间主滚动视口 ================= */
@@ -371,58 +378,326 @@
     }
     .status-dot.live { background: #22C55E; }
 
-    .rain-suggest {
+    .weather-metrics {
       margin-top: 8px;
-      padding: 7px 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #D6E3F0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .wm-box {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid #E2ECF6;
       border-radius: var(--radius-sm);
-      background: var(--amber-soft);
-      border: 1px solid #F3DFB0;
-      color: #8C5A00;
-      font-size: 11.5px;
-      font-weight: 600;
+      padding: 5px 6px;
+      text-align: center;
+    }
+    .wm-box.wet {
+      background: #FFF7E6;
+      border-color: #F3D9A4;
+    }
+    .wm-box.heavy {
+      background: #FFF1EE;
+      border-color: #F4C4B8;
+    }
+    .wm-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+    .wm-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .wm-sub {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .wm-box.wet .wm-val, .wm-box.wet .wm-sub { color: #9A5B00; }
+    .wm-box.heavy .wm-val, .wm-box.heavy .wm-sub { color: var(--primary); }
+
+    /* ================= 灵活排期选择器（按当日天气推荐排序） ================= */
+    .flex-picker-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .fp-head {
+      padding: 9px 12px;
+      background: #FCFBF8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid #F0EAE0;
+    }
+    .fp-head.collapsed { border-bottom: none; }
+    .fp-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .fp-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .fp-mini-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+    .fp-mini-btn.pri {
+      background: var(--primary-soft);
+      border-color: rgba(200, 85, 61, 0.25);
+      color: var(--primary);
+    }
+    .fp-mini-btn.danger {
+      background: #FFF2F0;
+      border-color: #FFCCC7;
+      color: #B42318;
+    }
+    .fp-mini-btn:active { transform: scale(0.95); }
+
+    .fp-body {
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .fp-subhint {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 0 2px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fp-opt {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+    .fp-opt.is-selected {
+      background: #FFF9F7;
+      border-color: var(--primary);
+      box-shadow: 0 1px 4px rgba(200, 85, 61, 0.12);
+    }
+    .fp-opt.is-locked {
+      background: #F8F6F2;
+      border-color: #EAE4DA;
+      opacity: 0.72;
+    }
+    .fp-opt-left {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .fp-opt-row1 {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .fp-rank {
+      font-size: 10px;
+      font-weight: 800;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #EFE9DF;
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+    .fp-rank.top {
+      background: var(--green);
+      color: #FFFFFF;
+    }
+    .fp-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .fp-tier {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .fp-tier.tier-best { background: var(--green-soft); color: var(--green); }
+    .fp-tier.tier-good { background: var(--indigo-soft); color: var(--indigo); }
+    .fp-tier.tier-ok   { background: var(--amber-soft); color: #9A5B00; }
+    .fp-tier.tier-low  { background: #FFF1EE; color: #C24124; }
+
+    .fp-opt-row2 {
+      font-size: 11px;
+      color: var(--text-sub);
       line-height: 1.4;
     }
-    .rain-suggest-btn {
+    .fp-warn-txt {
+      color: #B42318;
+      font-weight: 700;
+    }
+    .fp-opt-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
       flex-shrink: 0;
+    }
+    .fp-act-btn {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .fp-act-btn.pick {
       background: var(--primary);
       color: #FFFFFF;
-      font-size: 11px;
+    }
+    .fp-act-btn.pick:active { transform: scale(0.95); }
+    .fp-act-btn.chosen {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid #B7DFC5;
+    }
+    .fp-act-btn.locked {
+      background: #ECE7DF;
+      color: var(--text-muted);
+      cursor: not-allowed;
+      font-size: 10.5px;
+      padding: 4px 8px;
+    }
+    .fp-jump-link {
+      font-size: 10px;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
+      color: var(--indigo);
+      text-decoration: underline;
     }
 
-    /* ================= 单日行程卡片 ================= */
-    .rainy-banner {
-      background: var(--primary-soft);
-      border: 1px solid rgba(200, 85, 61, 0.25);
-      color: var(--primary);
+    .day6-checkin-banner {
+      background: var(--green-soft);
+      border: 1px solid #BFE1CA;
+      color: #245736;
       border-radius: var(--radius-sm);
-      padding: 8px 10px;
+      padding: 7px 10px;
       font-size: 12px;
       font-weight: 700;
       margin-bottom: 10px;
       line-height: 1.45;
+    }
+    .tl-item.tl-fixed-end {
+      border-color: #B7DFC5;
+      background: #F7FCF9;
+    }
+    .tl-item.tl-fixed-end::before {
+      background: var(--green);
+    }
+    .unassigned-card {
+      background: var(--bg-card);
+      border: 1px dashed #D3C8B8;
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .unassigned-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .unassigned-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* ================= 7天排期总览弹窗 ================= */
+    .sched-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+    .sched-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
     }
-    .share-plan-btn {
-      flex-shrink: 0;
-      background: #FFFFFF;
-      color: var(--primary);
-      border: 1px solid rgba(200, 85, 61, 0.35);
-      border-radius: 999px;
+    .sched-row.is-cur { border-color: var(--primary); background: #FFF8F6; }
+    .sched-day { font-size: 12px; font-weight: 800; color: var(--primary); }
+    .sched-name { font-size: 13px; font-weight: 800; color: var(--text-main); margin-top: 2px; }
+    .sched-meta { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+    .sched-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .sched-go-btn {
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--indigo);
     }
-    .share-plan-btn:active { background: #F9DFD9; }
+
+    /* ================= 单日行程卡片 ================= */
+    .fixed-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: #EFE9DF;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .flex-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
 
     .day-head-card {
       background: var(--bg-card);
@@ -452,14 +727,6 @@
       color: var(--primary);
       background: var(--primary-soft);
       padding: 2px 8px;
-      border-radius: 999px;
-    }
-    .swap-badge {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--indigo);
-      background: var(--indigo-soft);
-      padding: 2px 7px;
       border-radius: 999px;
     }
     .hotel-mini {
@@ -680,9 +947,9 @@
       border-bottom: 1px solid var(--border);
     }
     .spots-subtabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
     .spots-toolbar {
       display: flex;
@@ -712,18 +979,19 @@
       box-shadow: 0 2px 6px rgba(196, 127, 23, 0.28);
     }
     .sp-tab {
-      height: 32px;
-      padding: 0 4px;
+      flex: 1 1 auto;
+      height: 31px;
+      padding: 0 5px;
       border-radius: 999px;
       background: #FFFFFF;
       border: 1px solid var(--border);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--text-sub);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
       white-space: nowrap;
       transition: all 0.16s ease;
     }
@@ -874,6 +1142,7 @@
     .place-cat-pill.cat-shop { background: #FDF1EE; color: #B8422B; }
     .place-cat-pill.cat-market { background: var(--amber-soft); color: #9A6310; }
     .place-cat-pill.cat-spot { background: #F4EFFA; color: #6B46C1; }
+    .place-cat-pill.cat-food { background: #FFF0E6; color: #C2591A; }
 
     .place-name-row {
       display: flex;
@@ -956,6 +1225,7 @@
     .place-highlight.hl-shop { background: var(--green-soft); color: #285939; }
     .place-highlight.hl-market { background: var(--amber-soft); color: #7C4F0D; }
     .place-highlight.hl-spot { background: var(--indigo-soft); color: #204667; }
+    .place-highlight.hl-food { background: #FFF5EC; color: #7C3D12; }
 
     .place-info {
       font-size: 11.5px;
@@ -1217,42 +1487,6 @@
     }
     .h-meta a { color: var(--indigo); font-weight: 700; text-decoration: underline; }
     .h-desc { font-size: 13px; line-height: 1.55; color: #3B3733; }
-
-    .warn-card {
-      background: #FFF2F0;
-      border: 1px solid #FFCCC7;
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: #A8071A;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .warn-card.done {
-      background: var(--green-soft);
-      border-color: #B7DFC5;
-      color: var(--green);
-      padding: 7px 12px;
-      font-size: 12px;
-    }
-    .warn-ack-btn {
-      flex-shrink: 0;
-      background: #FFFFFF;
-      border: 1px solid #FFA39E;
-      color: #A8071A;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-    }
-    .warn-card.done .warn-ack-btn {
-      border-color: #B7DFC5;
-      color: var(--green);
-    }
 
     /* 汇率换算小工具 */
     .tool-card {
@@ -1793,10 +2027,7 @@
         <span class="top-date-sub">12/18-24</span>
       </div>
       <div id="top-itinerary-actions" class="top-actions">
-        <div class="plan-switch" role="tablist" aria-label="行程方案">
-          <button id="sw-orig" class="plan-btn active" onclick="setPlan('original', true)">原计划</button>
-          <button id="sw-rain" class="plan-btn" onclick="setPlan('rainy', true)">☔雨天预案</button>
-        </div>
+        <button type="button" class="overview-btn" onclick="openScheduleModal()">🗓️ 排期总览</button>
         <button id="btn-refresh-weather" class="refresh-btn" onclick="fetchWeather(true)" title="刷新实时天气" aria-label="刷新实时天气">↻</button>
       </div>
       <div id="top-status-badge" class="offline-pill hidden">7天6晚手账</div>
@@ -1828,11 +2059,6 @@
 
       <!-- 页签3：机酒与实用 -->
       <section id="pane-flight" class="tab-pane">
-        <div id="cancel-warn-card" class="warn-card">
-          <div id="cancel-warn-text"><strong>⚠️ 行前提醒：</strong>请确认已取消此前预订的「阪急大阪格蘭龍仕柏酒店」，避免临期扣费。</div>
-          <button id="cancel-warn-btn" class="warn-ack-btn" type="button" onclick="toggleCancelWarn()">已取消</button>
-        </div>
-
         <div class="sec-title">🛫 往返航班（香港航空 · 2大1小）</div>
         <div class="boarding-card">
           <div class="boarding-head"><span>去程 · 12月18日（周五）</span><span>HX618</span></div>
@@ -2056,6 +2282,25 @@
     </div>
   </div>
 
+  <!-- ================= 7天排期总览弹窗 ================= -->
+  <div id="schedule-modal" class="driver-modal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-top">
+        <span>🗓️ 7天行程排期总览（D2–D6 严格互斥）</span>
+        <button class="modal-x" type="button" onclick="closeScheduleModal()" aria-label="关闭">✕</button>
+      </div>
+      <div id="schedule-modal-body" class="modal-body" style="padding:14px 14px 10px;gap:10px;"></div>
+      <div class="modal-foot">
+        <div class="m-quick-actions">
+          <button type="button" class="m-action-btn map" onclick="autoArrangeByWeather()">✨ 按天气智能排期</button>
+          <button type="button" class="m-action-btn" onclick="clearAllFlexibleDays()">🧹 清空重排</button>
+          <button type="button" class="m-action-btn" onclick="shareScheduleLink(this)">📤 分享排期</button>
+        </div>
+        <button class="modal-done" type="button" onclick="closeScheduleModal()">完成</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* ================= 工具函数 ================= */
     function escapeHtml(str) {
@@ -2086,26 +2331,115 @@
       }
     }
 
-    /* ================= 1. Open-Meteo 实时天气配置与离线兜底 ================= */
-    const WEATHER_API = 'https://api.open-meteo.com/v1/forecast?latitude=34.666,34.685,34.987,34.679,34.434&longitude=135.502,135.843,135.742,135.186,135.244&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&current=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=16';
+    /* ================= 1. Open-Meteo 实时天气配置与离线兜底（含降水量 + 降水持续时间与时段） ================= */
+    const WEATHER_API = 'https://api.open-meteo.com/v1/forecast?latitude=34.666,34.685,34.987,34.679,34.434&longitude=135.502,135.843,135.742,135.186,135.244&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,precipitation_hours&hourly=precipitation&current=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=16';
     const CITY_KEYS = ['osaka', 'nara', 'kyoto', 'kobe', 'kix'];
     const CITY_NAMES = { osaka: '大阪', nara: '奈良', kyoto: '京都', kobe: '神户', kix: '关西机场' };
-    const WEATHER_CACHE_KEY = 'kansai_2026_weather_cache_v1';
+    const WEATHER_CACHE_KEY = 'kansai_2026_weather_cache_v3';
     const CACHE_TTL_MS = 30 * 60 * 1000;
 
     const FALLBACK_WEATHER = {
       isLive: false,
       updatedText: '离线参考',
       cities: {
-        osaka: { currentTemp: 14, currentCode: 2, daily: { '2026-12-18': { code: 61, max: 16, min: 9, pop: 60 }, '2026-12-19': { code: 61, max: 14, min: 7, pop: 70 }, '2026-12-22': { code: 1, max: 13, min: 6, pop: 40 }, '2026-12-23': { code: 1, max: 13, min: 5, pop: 30 } } },
-        nara:  { currentTemp: 13, currentCode: 2, daily: { '2026-12-19': { code: 61, max: 14, min: 7, pop: 70 }, '2026-12-23': { code: 1, max: 13, min: 5, pop: 30 } } },
-        kyoto: { currentTemp: 12, currentCode: 3, daily: { '2026-12-20': { code: 61, max: 13, min: 7, pop: 80 } } },
-        kobe:  { currentTemp: 13, currentCode: 2, daily: { '2026-12-21': { code: 80, max: 13, min: 7, pop: 60 } } },
-        kix:   { currentTemp: 12, currentCode: 1, daily: { '2026-12-24': { code: 1, max: 12, min: 6, pop: 20 } } }
+        osaka: {
+          currentTemp: 13, currentCode: 2,
+          daily: {
+            '2026-12-18': { code: 61, max: 15, min: 8, pop: 60, rainMm: 3.2, rainHrs: 3, rainSpan: '14点–17点' },
+            '2026-12-19': { code: 61, max: 14, min: 7, pop: 75, rainMm: 6.8, rainHrs: 5, rainSpan: '10点–15点' },
+            '2026-12-20': { code: 3,  max: 13, min: 6, pop: 35, rainMm: 0.6, rainHrs: 1, rainSpan: '15点–16点' },
+            '2026-12-21': { code: 80, max: 13, min: 6, pop: 55, rainMm: 2.8, rainHrs: 2, rainSpan: '12点–14点' },
+            '2026-12-22': { code: 1,  max: 12, min: 5, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-23': { code: 0,  max: 13, min: 5, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-24': { code: 1,  max: 12, min: 5, pop: 20, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+          }
+        },
+        nara: {
+          currentTemp: 12, currentCode: 2,
+          daily: {
+            '2026-12-18': { code: 61, max: 14, min: 7, pop: 65, rainMm: 3.6, rainHrs: 3, rainSpan: '14点–17点' },
+            '2026-12-19': { code: 61, max: 13, min: 6, pop: 80, rainMm: 7.4, rainHrs: 6, rainSpan: '10点–16点' },
+            '2026-12-20': { code: 2,  max: 12, min: 5, pop: 30, rainMm: 0.4, rainHrs: 1, rainSpan: '15点–16点' },
+            '2026-12-21': { code: 80, max: 12, min: 5, pop: 55, rainMm: 2.5, rainHrs: 2, rainSpan: '12点–14点' },
+            '2026-12-22': { code: 1,  max: 11, min: 4, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-23': { code: 0,  max: 12, min: 4, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-24': { code: 1,  max: 11, min: 4, pop: 20, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+          }
+        },
+        kyoto: {
+          currentTemp: 11, currentCode: 3,
+          daily: {
+            '2026-12-18': { code: 61, max: 14, min: 7, pop: 65, rainMm: 4.0, rainHrs: 4, rainSpan: '13点–17点' },
+            '2026-12-19': { code: 61, max: 13, min: 6, pop: 80, rainMm: 8.2, rainHrs: 6, rainSpan: '9点–15点' },
+            '2026-12-20': { code: 61, max: 12, min: 6, pop: 65, rainMm: 3.5, rainHrs: 3, rainSpan: '13点–16点' },
+            '2026-12-21': { code: 3,  max: 12, min: 5, pop: 45, rainMm: 1.4, rainHrs: 2, rainSpan: '11点–13点' },
+            '2026-12-22': { code: 1,  max: 11, min: 4, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-23': { code: 0,  max: 12, min: 4, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-24': { code: 1,  max: 11, min: 4, pop: 20, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+          }
+        },
+        kobe: {
+          currentTemp: 13, currentCode: 2,
+          daily: {
+            '2026-12-18': { code: 61, max: 15, min: 8, pop: 60, rainMm: 3.0, rainHrs: 3, rainSpan: '14点–17点' },
+            '2026-12-19': { code: 61, max: 14, min: 7, pop: 70, rainMm: 6.0, rainHrs: 5, rainSpan: '10点–15点' },
+            '2026-12-20': { code: 3,  max: 13, min: 6, pop: 40, rainMm: 0.8, rainHrs: 1, rainSpan: '14点–15点' },
+            '2026-12-21': { code: 80, max: 13, min: 7, pop: 60, rainMm: 3.2, rainHrs: 3, rainSpan: '11点–14点' },
+            '2026-12-22': { code: 1,  max: 12, min: 6, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-23': { code: 0,  max: 13, min: 6, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-24': { code: 1,  max: 12, min: 6, pop: 20, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+          }
+        },
+        kix: {
+          currentTemp: 13, currentCode: 1,
+          daily: {
+            '2026-12-18': { code: 61, max: 15, min: 9, pop: 55, rainMm: 2.5, rainHrs: 2, rainSpan: '15点–17点' },
+            '2026-12-19': { code: 61, max: 14, min: 8, pop: 70, rainMm: 5.5, rainHrs: 4, rainSpan: '11点–15点' },
+            '2026-12-20': { code: 2,  max: 13, min: 7, pop: 30, rainMm: 0.4, rainHrs: 1, rainSpan: '14点–15点' },
+            '2026-12-21': { code: 80, max: 13, min: 7, pop: 50, rainMm: 2.0, rainHrs: 2, rainSpan: '12点–14点' },
+            '2026-12-22': { code: 1,  max: 12, min: 6, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-23': { code: 0,  max: 13, min: 6, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
+            '2026-12-24': { code: 1,  max: 12, min: 6, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+          }
+        }
       }
     };
 
     let weatherStore = JSON.parse(JSON.stringify(FALLBACK_WEATHER));
+
+    function formatRainMm(mm) {
+      const n = Number(mm) || 0;
+      if (n <= 0.05) return '0 mm';
+      return (n >= 10 ? n.toFixed(0) : n.toFixed(1)) + ' mm';
+    }
+
+    function formatRainHrs(hrs) {
+      const n = Number(hrs) || 0;
+      if (n <= 0.05) return '0 小时';
+      const rounded = Math.round(n * 2) / 2;
+      return `约 ${rounded} 小时`;
+    }
+
+    function computeRainSpan(wetHours) {
+      if (!wetHours || !wetHours.length) return '';
+      const sorted = Array.from(new Set(wetHours)).sort((a, b) => a - b);
+      // 合并相邻或仅隔1小时的降水时段，避免显示零碎片段
+      const ranges = [];
+      let s = sorted[0], e = sorted[0];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] <= e + 2) {
+          e = sorted[i];
+        } else {
+          ranges.push([s, e + 1]);
+          s = e = sorted[i];
+        }
+      }
+      ranges.push([s, e + 1]);
+      if (ranges.length <= 2) {
+        return ranges.map(([a, b]) => `${a}点–${b}点`).join('、');
+      }
+      return `断续 ${ranges[0][0]}点–${ranges[ranges.length - 1][1]}点`;
+    }
 
     function decodeWMO(code) {
       if (code === 0) return { icon: '☀️', text: '晴' };
@@ -2151,6 +2485,8 @@
         const cached = loadWeatherCache();
         if (cached) {
           weatherStore = cached;
+          if (!scheduleIsUserCustom) daySchedule = solveOptimalSchedule();
+          renderDayTabs();
           renderDayContent(false);
           return;
         }
@@ -2172,14 +2508,36 @@
         CITY_KEYS.forEach((key, idx) => {
           const item = list[idx];
           if (!item) return;
+
+          // 汇总逐小时降水量，提取每天的降水起止时段
+          const wetHoursByDate = {};
+          const hTimes = (item.hourly && item.hourly.time) || [];
+          const hPrec = (item.hourly && item.hourly.precipitation) || [];
+          hTimes.forEach((tStr, hi) => {
+            const pVal = Number(hPrec[hi]) || 0;
+            if (pVal >= 0.1) {
+              const dPart = tStr.slice(0, 10);
+              const hPart = parseInt(tStr.slice(11, 13), 10);
+              if (!isNaN(hPart)) {
+                if (!wetHoursByDate[dPart]) wetHoursByDate[dPart] = [];
+                wetHoursByDate[dPart].push(hPart);
+              }
+            }
+          });
+
           const dailyMap = {};
           const times = (item.daily && item.daily.time) || [];
           times.forEach((dateStr, i) => {
+            const rawMm = item.daily.precipitation_sum ? item.daily.precipitation_sum[i] : 0;
+            const rawHrs = item.daily.precipitation_hours ? item.daily.precipitation_hours[i] : 0;
             dailyMap[dateStr] = {
               code: item.daily.weather_code[i],
               max: Math.round(item.daily.temperature_2m_max[i]),
               min: Math.round(item.daily.temperature_2m_min[i]),
-              pop: item.daily.precipitation_probability_max[i] ?? 0
+              pop: item.daily.precipitation_probability_max[i] ?? 0,
+              rainMm: Math.round((Number(rawMm) || 0) * 10) / 10,
+              rainHrs: Math.round((Number(rawHrs) || 0) * 2) / 2,
+              rainSpan: computeRainSpan(wetHoursByDate[dateStr])
             };
           });
           nextData.cities[key] = {
@@ -2191,8 +2549,15 @@
 
         weatherStore = nextData;
         saveWeatherCache(nextData);
+        if (!scheduleIsUserCustom) {
+          daySchedule = solveOptimalSchedule();
+        }
+        renderDayTabs();
         renderDayContent(false);
-        if (force) showToast('✓ 实时天气预报已更新');
+        if (document.getElementById('schedule-modal').classList.contains('open')) {
+          renderScheduleModalBody();
+        }
+        if (force) showToast('✓ 实时天气与降水时段已更新');
       } catch (err) {
         renderDayContent(false);
         if (force) showToast('⚠️ 当前离线/网络异常，显示缓存或参考天气');
@@ -2205,17 +2570,21 @@
       const liveCity = weatherStore.cities && weatherStore.cities[cityKey];
       const fbCity = FALLBACK_WEATHER.cities[cityKey];
       const liveDay = liveCity && liveCity.daily && liveCity.daily[dateStr];
-      const d = liveDay || (fbCity && fbCity.daily && fbCity.daily[dateStr]) || { code: 1, max: 13, min: 6, pop: 20 };
+      const d = liveDay || (fbCity && fbCity.daily && fbCity.daily[dateStr]) || { code: 1, max: 13, min: 6, pop: 20, rainMm: 0, rainHrs: 0, rainSpan: '' };
       const curTemp = (liveCity && liveCity.currentTemp !== null && liveCity.currentTemp !== undefined)
         ? liveCity.currentTemp
         : (fbCity ? fbCity.currentTemp : 13);
       const dayIsLive = Boolean(weatherStore.isLive && liveDay);
       return {
         cityName: CITY_NAMES[cityKey] || '大阪',
+        code: d.code,
         wmo: decodeWMO(d.code),
         max: d.max,
         min: d.min,
-        pop: d.pop,
+        pop: d.pop ?? 0,
+        rainMm: d.rainMm ?? 0,
+        rainHrs: d.rainHrs ?? 0,
+        rainSpan: d.rainSpan || '',
         currentTemp: curTemp,
         isLive: dayIsLive,
         updatedText: dayIsLive ? weatherStore.updatedText : '离线参考'
@@ -2241,15 +2610,19 @@
       daimaru:     { cn: '大丸心斋桥店', jp: '大丸心斎橋店', addr: '大阪市中央区心斎橋筋1-7-1', tel: '050-1781-0000', ref: '约 6–8 分钟 / 约 ¥1,000（10:00–20:00）', mapQuery: '大丸心斎橋店 大阪市中央区心斎橋筋1-7-1' },
       honmachi:    { cn: '阿卡佳大阪本町店（距酒店近）', jp: 'アカチャンホンポ 大阪本町店', addr: '〒541-0054 大阪市中央区南本町3-3-21', tel: '06-6258-7300', ref: '酒店北上打车约 10 分钟 / ¥1,500（10:00–20:00）', mapQuery: 'アカチャンホンポ 大阪本町店 大阪市中央区南本町3-3-21' },
       hankyu:      { cn: '阪急梅田本店（购物）', jp: '阪急うめだ本店', addr: '大阪市北区角田町8-7', tel: '06-6361-1381', ref: '约 15–18 分钟 / 约 ¥2,500–¥3,000', mapQuery: '阪急うめだ本店 大阪市北区角田町8-7' },
-      links:       { cn: 'LINKS UMEDA（梅田大型商场）', jp: 'リンクス梅田（ヨドバシ梅田）', addr: '大阪市北区大深町1-1', tel: '06-6486-2225', ref: '约 16–20 分钟 / 约 ¥2,600–¥3,200（09:30–22:00）', mapQuery: 'LINKS UMEDA 大阪市北区大深町1-1' }
+      links:       { cn: 'LINKS UMEDA（梅田大型商场）', jp: 'リンクス梅田（ヨドバシ梅田）', addr: '大阪市北区大深町1-1', tel: '06-6486-2225', ref: '约 16–20 分钟 / 约 ¥2,600–¥3,200（09:30–22:00）', mapQuery: 'LINKS UMEDA 大阪市北区大深町1-1' },
+      kyoto_isetan:{ cn: 'JR 京都伊势丹（京都站大楼）', jp: 'ジェイアール京都伊勢丹（京都駅ビル）', addr: '京都市下京区烏丸通塩小路下ル東塩小路町', tel: '075-352-1111', ref: '京都站直结 / 10:00–20:00', mapQuery: 'ジェイアール京都伊勢丹 京都市下京区' },
+      daimaru_kobe:{ cn: '大丸神户店（旧居留地）', jp: '大丸神戸店', addr: '神戸市中央区明石町40', tel: '050-1781-5000', ref: 'JR三宫站步行或起步价打车 / 10:00–20:00', mapQuery: '大丸神戸店 神戸市中央区明石町40' },
+      umie:        { cn: '神户 Harborland umie', jp: '神戸ハーバーランドumie', addr: '神戸市中央区東川崎町1-7-2', tel: '078-382-7100', ref: '与面包超人馆室内连通 / 含宝宝反斗城与餐饮', mapQuery: '神戸ハーバーランドumie 神戸市中央区東川崎町1-7-2' }
     };
 
-    /* ================= 2B. 重构【景点】页签数据（全部 / 购物 / 母婴超市 / 景点） ================= */
+    /* ================= 2B. 重构【景点】页签数据（全部 / 购物 / 母婴超市 / 观光 / 餐厅） ================= */
     const PLACES_TABS = [
       { key: 'all',    label: '全部' },
       { key: 'shop',   label: '购物' },
       { key: 'market', label: '母婴/超市' },
-      { key: 'spot',   label: '景点' }
+      { key: 'spot',   label: '观光' },
+      { key: 'food',   label: '餐厅' }
     ];
 
     const PLACES_DATA = [
@@ -3113,6 +3486,348 @@
         highlight: '全室内恒温乐高乐园，专为 2–5 岁设得宝大颗粒软积木区与亲子卫生间。',
         mapQuery: 'レゴランド・ディスカバリー・センター大阪 天保山',
         oneLine: '紧邻海游馆的全室内乐高主题乐园，设有专为低龄宝宝打造的得宝软积木区和迷你大阪积木城，遇寒流或雨天可与海游馆一站连玩。'
+      },
+
+      /* ---------- 四、餐厅（四城 3岁儿童母婴友好 · 空间大 · 必有儿童餐椅 · 家庭餐厅类型） ---------- */
+      {
+        id: 'food_702_namba',
+        cat: 'food',
+        cityGroup: 'osaka',
+        area: '大阪难波',
+        status: 'in',
+        statusLabel: '酒店步行6分 · 难波Parks',
+        name: '#702 CAFE&DINER（难波 Parks 7F）',
+        jp: '#702 CAFE&DINER なんばパークス店',
+        addr: '〒556-0011 大阪市浪速区難波中2-10-70 なんばパークス7F',
+        tel: '06-6643-9233',
+        hours: '11:00–23:00（L.O. 22:00）· 距酒店步行约6分钟',
+        highlight: '大空间沙发卡座家庭式餐厅 · 推车直接入座，备儿童餐椅/Bumbo椅与儿童餐具，同层即母婴室。',
+        mapQuery: '702 CAFE&DINER なんばパークス',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '提供儿童套餐（お子様プレート：意面/汉堡肉/薯条/果汁），配儿童餐椅、低龄宝宝椅与塑料餐具' },
+          { tag: '🍽️ 家庭主食', desc: '洋食盖饭、奶油意面、芝士汉堡排与松软松饼，清淡顺口适合全家分享' },
+          { tag: '📍 顺路提示', desc: '就在酒店步行圈的难波 Parks 7F，同层配有独立哺乳室与尿布台，首晚或难波逛街吃晚饭极省心' }
+        ]
+      },
+      {
+        id: 'food_donkey_namba',
+        cat: 'food',
+        cityGroup: 'osaka',
+        area: '大阪难波',
+        status: 'in',
+        statusLabel: '酒店步行6分 · 国民家庭餐厅',
+        name: 'びっくりドンキー 千日前アムザ店（惊奇驴汉堡排）',
+        jp: 'びっくりドンキー 千日前アムザ店',
+        addr: '〒542-0074 大阪市中央区千日前2-9-17 アムザ1000 2F',
+        tel: '06-4396-4865',
+        hours: '08:00–23:00（L.O. 22:00）· 早中晚随时可吃',
+        highlight: '日本国民级大卡座家庭餐厅 · 宽大木桌沙发卡座，标配儿童餐椅与儿童餐具，官方允许自带宝宝辅食。',
+        mapQuery: 'びっくりドンキー 千日前アムザ店',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '招牌儿童木盘餐（キッズディッシュ：小汉堡排+米饭+沙拉+果冻），必配儿童餐椅，另可单点儿童乌冬/薯条' },
+          { tag: '🍽️ 家庭主食', desc: '起司/萝卜泥和风汉堡排套餐、奶油意面、味噌汤与北海道软冰淇淋，口味大众绝不踩雷' },
+          { tag: '📍 顺路提示', desc: '离馨乐庭酒店极近且营业时间长，早上就能吃西式早餐，傍晚不想等位时的稳妥兜底' }
+        ]
+      },
+      {
+        id: 'food_saizeriya_ocat',
+        cat: 'food',
+        cityGroup: 'osaka',
+        area: '大阪难波',
+        status: 'opt',
+        statusLabel: '难波打车5分 · 超宽敞',
+        name: '萨莉亚 难波 OCAT 店（经典大型意式家庭餐厅）',
+        jp: 'サイゼリヤ なんばOCAT店',
+        addr: '〒556-0017 大阪市浪速区湊町1-4-1 OCATモール B1F',
+        tel: '06-4396-9811',
+        hours: '10:00–23:00 · 紧邻 LIFE Central Square 大超市',
+        highlight: '超大空间国民家庭餐厅 · 通道宽敞推车极好停，配儿童餐椅与塑料餐具，3岁以下饮料吧免费。',
+        mapQuery: 'サイゼリヤ なんばOCAT店',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '配多款儿童餐椅，玉米浓汤、芝士焗饭、肉酱意面和温牛奶都是3岁宝宝零抵抗力的安心选择' },
+          { tag: '🍽️ 家庭主食', desc: '米兰风味肉酱焗饭、薄脆玛格丽特披萨、蒜香烤鸡翅、各类意面与汉堡排，上菜快不怕娃等饿' },
+          { tag: '📍 顺路提示', desc: '和难波最大旗舰超市 LIFE Central Square 就在同一片区，买完生活补给顺路吃一顿极轻松' }
+        ]
+      },
+      {
+        id: 'food_royalhost_osaka',
+        cat: 'food',
+        cityGroup: 'osaka',
+        area: '大阪难波西',
+        status: 'opt',
+        statusLabel: '打车5分 · 顶配家庭餐厅',
+        name: 'Royal Host 樱川店（老牌高配日式家庭餐厅）',
+        jp: 'ロイヤルホスト 桜川店',
+        addr: '〒556-0022 大阪市浪速区桜川2-3-25',
+        tel: '06-6567-1371',
+        hours: '08:00–23:30 · 距难波酒店打车约5分钟',
+        highlight: '日本口碑天花板家庭餐厅 · 空间大卡座舒服，标配儿童餐椅/围兜/儿童餐具，环境安静不嘈杂。',
+        mapQuery: 'ロイヤルホスト 桜川店 大阪市浪速区桜川2-3-25',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '独立儿童菜单（蛋包饭/汉堡排/松饼套餐、附送可爱小玩具，另有低敏选项），标配稳固儿童餐椅' },
+          { tag: '🍽️ 家庭主食', desc: '黑安格斯汉堡排、招牌法式洋葱汤、日式咖喱、意面与水果圣代，在家庭餐厅里出品最稳' },
+          { tag: '📍 顺路提示', desc: '适合从 USJ 或神户回到难波周边想找一家空间宽敞、不用排队的正经家庭餐厅踏实吃晚饭' }
+        ]
+      },
+      {
+        id: 'food_baqet_umeda',
+        cat: 'food',
+        cityGroup: 'osaka',
+        area: '大阪梅田',
+        status: 'pass',
+        statusLabel: '梅田逛街必经 · 8F',
+        name: 'BAQET LINKS UMEDA 店（现烤面包任吃家庭餐厅）',
+        jp: 'BAQET（バケット）リンクス梅田店',
+        addr: '〒530-0011 大阪市北区大深町1-1 リンクス梅田8F',
+        tel: '06-6486-3309',
+        hours: '11:00–23:00（L.O. 22:00）· JR大阪站旁',
+        highlight: '敞亮洋食家庭餐厅 · 桌距宽好推婴儿车，配儿童餐椅与儿童餐具，现烤松软小面包宝宝爱啃不闹腾！',
+        mapQuery: 'BAQET リンクス梅田店',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '儿童套餐（お子様プレート：汉堡排/意面/焗饭）配现烤迷你面包自助（3岁以下面包免费），备儿童餐椅' },
+          { tag: '🍽️ 家庭主食', desc: '芝士焗鸡、嫩煎汉堡排、奶油炖菜与10余种现烤热软面包无限续，大人小孩都吃得满足' },
+          { tag: '📍 顺路提示', desc: '逛阪急梅田 / LUCUA / GRAND FRONT 时就近吃午饭或晚饭极方便，楼内 5F/8F 均设宽敞母婴室' }
+        ]
+      },
+      {
+        id: 'food_snoopy_usj',
+        cat: 'food',
+        cityGroup: 'osaka',
+        area: '大阪 USJ',
+        status: 'in',
+        statusLabel: 'USJ园内 · 环球奇境旁',
+        name: 'Snoopy\'s Backlot Cafe（USJ 史努比室内餐厅）',
+        jp: 'スヌーピー・バックロット・カフェ（USJ内）',
+        addr: '〒554-0031 大阪市此花区桜島2-1-33（环球奇境内）',
+        tel: '0570-20-0606',
+        hours: '随 USJ 开闭园营业 · 建议错峰提前入座',
+        highlight: '全室内暖气超大座位厅 · 推车直接推进桌边，备大量儿童餐椅，就在低龄游乐区与母婴室旁。',
+        mapQuery: 'スヌーピー・バックロット・カフェ USJ',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '史努比造型儿童套餐（小汉堡/薯条/饮品）与热玉米汤，园内少有的全室内高容量儿童餐椅餐厅' },
+          { tag: '🍽️ 家庭主食', desc: '照烧鸡肉汉堡、肉酱/培根奶油意面、炸鸡块与热饮，简单管饱不踩雷' },
+          { tag: '📍 顺路提示', desc: 'USJ 游园日无需走远，就在环球奇境低龄区内，吃完步行几步即进室内艾摩球池避寒放电' }
+        ]
+      },
+      {
+        id: 'food_olivehill_kix',
+        cat: 'food',
+        cityGroup: 'osaka',
+        area: '关西机场',
+        status: 'in',
+        statusLabel: '23号晚日航直连 · 3F',
+        name: 'Olive Hill 关西机场 Aeroplaza 店（大型意式家庭餐厅）',
+        jp: 'オリーブの丘 関西国際空港店（エアロプラザ3F）',
+        addr: '〒549-0001 大阪府泉佐野市泉州空港北1 エアロプラザ3F',
+        tel: '072-447-5312',
+        hours: '07:00–23:00（参考）· 日航酒店室内连廊直达',
+        highlight: '大型连锁意式家庭餐厅 · 紧邻关西机场日航酒店，宽敞沙发卡座、标配儿童餐椅，平板自助点餐。',
+        mapQuery: 'オリーブの丘 関西国際空港店 エアロプラザ',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '专属儿童餐（キッズプレート：小意面/披萨/饮品），配儿童餐椅与儿童餐具，全室内暖气免吹海风' },
+          { tag: '🍽️ 家庭主食', desc: '薄脆披萨、多种奶油/番茄意面、焗饭、鸡排与自助饮料吧，价格亲民且出餐快' },
+          { tag: '📍 顺路提示', desc: '12/23 晚办理完日航酒店 Check-in 后，走室内连廊几步即达，是返程前一晚最省心的热乎晚饭' }
+        ]
+      },
+      {
+        id: 'food_gusto_nara',
+        cat: 'food',
+        cityGroup: 'nara',
+        area: '奈良',
+        status: 'in',
+        statusLabel: '近铁奈良步行6分 · 国民家庭餐厅',
+        name: 'Gusto 奈良三条店（大型连锁家庭餐厅）',
+        jp: 'ガスト 奈良三条店',
+        addr: '〒630-8236 奈良市下三条町31-1',
+        tel: '0570-011-858',
+        hours: '平日 07:00–23:30 / 周末 06:30–23:30',
+        highlight: '日本第一大连锁家庭餐厅 · 空间极大卡座宽裕，必配儿童餐椅、备成品婴儿辅食，猫猫机器人送餐宝宝超爱！',
+        mapQuery: 'ガスト 奈良三条店 奈良市下三条町31-1',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '面包超人联名儿童餐（热乌冬/汉堡排/咖喱饭，附赠玩具贴纸），配稳固儿童餐椅、围兜与低龄辅食' },
+          { tag: '🍽️ 家庭主食', desc: '芝士夹心汉堡排、蛋包饭、和风乌冬面、炸鸡套餐与畅饮饮料吧，平板中文菜单点餐零障碍' },
+          { tag: '📍 顺路提示', desc: '从近铁奈良站或东向商店街平路步行几分钟即达，带3岁娃喂完鹿来吃顿松弛热饭再回大阪' }
+        ]
+      },
+      {
+        id: 'food_saizeriya_nara',
+        cat: 'food',
+        cityGroup: 'nara',
+        area: '奈良',
+        status: 'in',
+        statusLabel: '近铁奈良站直结 · 3F',
+        name: '萨莉亚 近铁奈良站大楼店（出站直达家庭餐厅）',
+        jp: 'サイゼリヤ 近鉄奈良駅ビル店',
+        addr: '〒630-8215 奈良市東向中町28 奈良近鉄ビル3F',
+        tel: '0742-20-0365',
+        hours: '10:00–23:00 · 近铁奈良站电梯直达',
+        highlight: '站大楼直结零步行 · 宽敞卡座家庭餐厅，备儿童餐椅与儿童餐具，雨天或娃累时下车即吃。',
+        mapQuery: 'サイゼリヤ 近鉄奈良駅ビル店',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '备儿童餐椅与儿童餐具，玉米浓汤、芝士焗饭、肉酱意面和烤鸡软嫩好入口，3岁娃最容易光盘' },
+          { tag: '🍽️ 家庭主食', desc: '各类经典意面、薄披萨、焗饭与汉堡排，上菜神速、全家轻松吃饱不排长队' },
+          { tag: '📍 顺路提示', desc: '就在近铁奈良站楼上3F，逛完奈良公园搭车返难波前顺手解决午餐，推车全程走电梯' }
+        ]
+      },
+      {
+        id: 'food_loca_nara',
+        cat: 'food',
+        cityGroup: 'nara',
+        area: '奈良公园',
+        status: 'pass',
+        statusLabel: '喂鹿顺路 · 公园巴士总站',
+        name: 'Lunch & Cafe 鹿珈 LOCA（奈良公园宽敞亲子餐厅）',
+        jp: 'Lunch & Cafe 鹿珈（奈良公園バスターミナル西棟1F）',
+        addr: '〒630-8213 奈良市登大路町76 奈良公園バスターミナル西棟1F',
+        tel: '0742-23-7530',
+        hours: '10:00–18:00（周五仅至 14:00）',
+        highlight: '落地玻璃超大明亮厅 · 推车通行毫无压力，配儿童餐椅，同馆设全新干净尿布台与多功能亲子洗手间。',
+        mapQuery: 'Lunch & Cafe 鹿珈 奈良公園バスターミナル',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '提供儿童午餐拼盘（お子様ランチ）与儿童果汁，配儿童餐椅，宽敞靠窗位可边吃边看公园绿地' },
+          { tag: '🍽️ 家庭主食', desc: '奈良大和鸡汉堡排、温和咖喱饭、简餐意面与松饼甜点，食材清淡爽口' },
+          { tag: '📍 顺路提示', desc: '就在去春日野草坪喂鹿的沿线，如果宝宝还没走到车站就饿了，直接拐进来吃饭换尿布超舒服' }
+        ]
+      },
+      {
+        id: 'food_kyotorail_cafe',
+        cat: 'food',
+        cityGroup: 'kyoto',
+        area: '京都梅小路',
+        status: 'in',
+        statusLabel: '铁道馆2F · 边吃边看新干线',
+        name: '京都铁道博物馆 2F 列车景观家庭餐厅',
+        jp: '京都鉄道博物館 2F レストラン',
+        addr: '〒600-8835 京都市下京区観喜寺町（京都鉄道博物館 本館2F）',
+        tel: '0570-080-462',
+        hours: '10:00–16:30（周三休馆）· 馆内免出园',
+        highlight: '数百座位超大宽敞食堂 · 推车直接推到桌旁，大量儿童餐椅齐备，同层有母婴室，落地窗正对真新干线疾驰！',
+        mapQuery: '京都鉄道博物館 京都市下京区観喜寺町',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '新干线 / SL 蒸汽火车造型儿童餐（お子様ランチ），标配充足儿童餐椅与儿童餐具，娃边看真火车边乖乖吃饭' },
+          { tag: '🍽️ 家庭主食', desc: '热乌冬面、炸猪排咖喱饭、蛋包饭与汉堡排定食，另有 1F 复古车厢可吃造型列车便当' },
+          { tag: '📍 顺路提示', desc: '京都日最无脑的午餐首选，完全不用离开恒温展馆，吃饱继续玩 2F 轨道区和模型秀' }
+        ]
+      },
+      {
+        id: 'food_breadgarden_kyoto',
+        cat: 'food',
+        cityGroup: 'kyoto',
+        area: '京都站',
+        status: 'pass',
+        statusLabel: '京都站步行5分 · AEON 1F',
+        name: 'Bread Garden AEON MALL KYOTO 店（面包自助家庭餐厅）',
+        jp: 'ブレッドガーデン イオンモールKYOTO店',
+        addr: '〒601-8417 京都市南区西九条鳥居口町1 イオンモールKYOTO 1F',
+        tel: '075-693-3309',
+        hours: '11:00–22:00 · 京都站八条口步行约5分钟',
+        highlight: '大商场家庭洋食餐厅 · 宽敞好停推车，配儿童餐椅、免费提供冲奶热水并允许自带辅食，同馆配多处母婴室。',
+        mapQuery: 'ブレッドガーデン イオンモールKYOTO店',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '丰富儿童套餐（汉堡排/咖喱/意面）+ 现烤松软迷你面包任吃，儿童餐椅与塑料餐具一应俱全' },
+          { tag: '🍽️ 家庭主食', desc: '嫩烤鸡排、奶酪焗菜、汉堡排与十余种热腾腾现烤面包自助，全家都吃得饱' },
+          { tag: '📍 顺路提示', desc: '和京都站旁宝宝反斗城、KOHYO 大超市在同一商场内，下午逛完铁道馆回京都站吃晚饭极顺路' }
+        ]
+      },
+      {
+        id: 'food_umekoji_kyoyasai',
+        cat: 'food',
+        cityGroup: 'kyoto',
+        area: '京都梅小路',
+        status: 'opt',
+        statusLabel: '铁道馆步行3分 · 公园玻璃厅',
+        name: '京野菜餐厅 梅小路公园（挑高大空间亲子餐厅）',
+        jp: '京野菜レストラン 梅小路公園（緑の館内）',
+        addr: '〒600-8835 京都市下京区観喜寺町56-3 梅小路公園 緑の館内',
+        tel: '075-352-7111',
+        hours: '09:00–22:00（午市 11:00–15:00 / 晚市 17:00–22:00）',
+        highlight: '独栋挑高玻璃房大空间 · 桌距极宽方便停推车，标配儿童餐椅与儿童餐，就在铁道馆与水族馆之间。',
+        mapQuery: '京野菜レストラン 梅小路公園',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '提供儿童拼盘（キッズプレート：汉堡排/蛋包饭/果汁），配儿童餐椅，窗外即公园庭院视野开阔' },
+          { tag: '🍽️ 家庭主食', desc: '京都时蔬配嫩煎鸡肉/汉堡排洋食套餐、意面与温暖浓汤，少油清淡很适合带娃家庭' },
+          { tag: '📍 顺路提示', desc: '若铁道馆 2F 餐厅午高峰人多，步行 3 分钟出来吃这家空间更大更安静，吃完可顺游京都水族馆' }
+        ]
+      },
+      {
+        id: 'food_donkey_kobe',
+        cat: 'food',
+        cityGroup: 'kobe',
+        area: '神户港湾',
+        status: 'in',
+        statusLabel: '面包超人馆隔壁 · 海景大卡座',
+        name: 'びっくりドンキー 神户港湾 MOSAIC 店（惊奇驴家庭餐厅）',
+        jp: 'びっくりドンキー 神戸ハーバーランド店',
+        addr: '〒650-0044 神戸市中央区東川崎町1-6-1 umie モザイク2F',
+        tel: '078-366-6808',
+        hours: '10:00–22:00 · 与面包超人馆无缝相邻',
+        highlight: '神户港海景大木卡座家庭餐厅 · 过道宽敞，标配儿童餐椅、允许自带辅食，同层即 umie 宽敞母婴室。',
+        mapQuery: 'びっくりドンキー 神戸ハーバーランド店',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '经典儿童汉堡排木盘套餐（キッズディッシュ）、儿童薯条与果汁，标配儿童餐椅与宝宝餐具' },
+          { tag: '🍽️ 家庭主食', desc: '招牌起司/咖喱/和风汉堡排盘餐、意面与软冰淇淋，大人小孩百吃不厌' },
+          { tag: '📍 顺路提示', desc: '选面包超人馆方案时走路两分钟直达，部分靠窗卡座还能直望神户港夜景与摩天轮' }
+        ]
+      },
+      {
+        id: 'food_eggs_kobe',
+        cat: 'food',
+        cityGroup: 'kobe',
+        area: '神户港湾',
+        status: 'in',
+        statusLabel: '面包超人馆旁 · 200㎡+大空间',
+        name: 'Eggs \'n Things 神户港湾店（敞亮家庭早午餐餐厅）',
+        jp: 'Eggs \'n Things 神戸ハーバーランド店',
+        addr: '〒650-0044 神戸市中央区東川崎町1-6-1 umie モザイク2F',
+        tel: '078-351-2661',
+        hours: '09:00–22:00（L.O. 21:00）· 港湾 MOSAIC 2F',
+        highlight: '200㎡以上超大宽敞大厅 · 推车直接推进座位，备带安全带婴儿椅与儿童餐椅，接待3岁娃极其熟练。',
+        mapQuery: 'Eggs n Things 神戸ハーバーランド店',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '专属儿童餐（Keiki Menu：现煎松软松饼/炒蛋/培根/果汁），配安全带宝宝椅与儿童餐椅' },
+          { tag: '🍽️ 家庭主食', desc: '夏威夷汉堡肉煎蛋饭（Loco Moco）、欧姆蛋卷、热松饼与三明治，全天供应早午晚餐' },
+          { tag: '📍 顺路提示', desc: '就在面包超人馆与 umie 宝宝反斗城旁边，空间通透不压抑，同层配有完善母婴室' }
+        ]
+      },
+      {
+        id: 'food_saizeriya_sannomiya',
+        cat: 'food',
+        cityGroup: 'kobe',
+        area: '神户三宫',
+        status: 'pass',
+        statusLabel: '动物王国换乘必经 · 三宫东口',
+        name: '萨莉亚 JR 三宫站东口店（换乘顺路家庭餐厅）',
+        jp: 'サイゼリヤ JR三ノ宮駅東口店',
+        addr: '〒651-0094 神戸市中央区琴ノ緒町5-3-2 三宮駅前平和ビル2F',
+        tel: '078-230-3448',
+        hours: '10:00–23:00（参考）· JR三宫站/Port Liner 旁',
+        highlight: '三宫枢纽大空间家庭餐厅 · 卡座多出餐快，标配儿童餐椅与儿童餐具，换乘去动物王国顺路极省时。',
+        mapQuery: 'サイゼリヤ JR三ノ宮駅東口店',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '备儿童餐椅与儿童餐具，玉米浓汤、芝士焗饭、软嫩肉酱意面和温牛奶对3岁娃极友好' },
+          { tag: '🍽️ 家庭主食', desc: '各类意面、披萨、焗饭、烤鸡排与自助饮料吧，不用等位、全家踏实吃饱再乘新快速回大阪' },
+          { tag: '📍 顺路提示', desc: '选神户动物王国方案时必在三宫站换乘，逛完神户阪急/动物王国回大阪前吃顿轻松晚饭刚刚好' }
+        ]
+      },
+      {
+        id: 'food_royalhost_kobe',
+        cat: 'food',
+        cityGroup: 'kobe',
+        area: '神户三宫/元町',
+        status: 'opt',
+        statusLabel: '大丸神户顺路 · 宽敞老牌家庭餐厅',
+        name: 'Royal Host 神户下山手店（老牌高配家庭餐厅）',
+        jp: 'ロイヤルホスト 下山手店',
+        addr: '〒650-0011 神戸市中央区下山手通6-1-1',
+        tel: '078-341-7811',
+        hours: '08:00–23:00 · 距大丸神户/元町打车约3–5分钟',
+        highlight: '宽敞沙发卡座老牌家庭餐厅 · 空间大推车好放，标配儿童餐椅、儿童围兜与玩具儿童餐，环境舒适。',
+        mapQuery: 'ロイヤルホスト 下山手店 神戸市中央区下山手通6-1-1',
+        menuRows: [
+          { tag: '👶 儿童餐/椅', desc: '丰富儿童菜单（蛋包饭/汉堡排/松饼套餐、附小玩具，支持低敏菜单），标配稳固儿童餐椅' },
+          { tag: '🍽️ 家庭主食', desc: '黑安格斯汉堡排、招牌洋葱汤、洋食炖牛肉、意面与甜品圣代，大人小孩都吃得惬意' },
+          { tag: '📍 顺路提示', desc: '逛完大丸神户店旧居留地或神户港后，打车起步价即达，轻松告别排队烦恼' }
+        ]
       }
     ];
 
@@ -3166,167 +3881,171 @@
       }
     }
 
-    /* ================= 3. 7天完整行程数据 ================= */
+    /* ================= 3. 7天灵活排期数据（D1/D7固定，D2-D6打散互斥配置，D6晚固定机场日航Check-in） ================= */
     const DAYS_META = [
-      { day: 1, pill: '18五', dateStr: '2026-12-18', fullDate: '12月18日（周五）', swappable: false },
-      { day: 2, pill: '19六', dateStr: '2026-12-19', fullDate: '12月19日（周六）', swappable: true },
-      { day: 3, pill: '20日', dateStr: '2026-12-20', fullDate: '12月20日（周日）', swappable: false },
-      { day: 4, pill: '21一', dateStr: '2026-12-21', fullDate: '12月21日（周一）', swappable: false },
-      { day: 5, pill: '22二', dateStr: '2026-12-22', fullDate: '12月22日（周二）', swappable: false },
-      { day: 6, pill: '23三', dateStr: '2026-12-23', fullDate: '12月23日（周三）', swappable: true },
-      { day: 7, pill: '24四', dateStr: '2026-12-24', fullDate: '12月24日（周四）', swappable: false }
+      { day: 1, pill: '18五', shortDate: '12/18(五)', dateStr: '2026-12-18', fullDate: '12月18日（周五）', fixed: true,  fixedLabel: '入境', hotel: '馨乐庭难波' },
+      { day: 2, pill: '19六', shortDate: '12/19(六)', dateStr: '2026-12-19', fullDate: '12月19日（周六）', fixed: false, weekend: true,  hotel: '馨乐庭难波' },
+      { day: 3, pill: '20日', shortDate: '12/20(日)', dateStr: '2026-12-20', fullDate: '12月20日（周日）', fixed: false, weekend: true,  hotel: '馨乐庭难波' },
+      { day: 4, pill: '21一', shortDate: '12/21(一)', dateStr: '2026-12-21', fullDate: '12月21日（周一）', fixed: false, weekend: false, hotel: '馨乐庭难波' },
+      { day: 5, pill: '22二', shortDate: '12/22(二)', dateStr: '2026-12-22', fullDate: '12月22日（周二）', fixed: false, weekend: false, hotel: '馨乐庭难波' },
+      { day: 6, pill: '23三', shortDate: '12/23(三)', dateStr: '2026-12-23', fullDate: '12月23日（周三）', fixed: false, weekend: false, airportCheckin: true, hotel: '关西机场日航' },
+      { day: 7, pill: '24四', shortDate: '12/24(四)', dateStr: '2026-12-24', fullDate: '12月24日（周四）', fixed: true,  fixedLabel: '返港', hotel: '温暖的家' }
     ];
 
-    const ITINERARY = {
+    const FIXED_DAYS = {
       1: {
         city: 'osaka',
         title: '入境安顿 · 轻松直达难波',
-        hotel: '馨乐庭难波',
-        strategy: '全天仅坐飞机入境一件事，轻松不赶：Rapi:t 特急（34分钟，每30分钟一班）至南海难波 ＋ 打车 3 分钟到酒店。',
+        strategy: '全天只做一件事：香港飞关西（HX618）→ 南海特急 Rapi:t 一车直达难波 → 站前短途打车入住酒店，零多余转场。',
         timeline: [
-          { time: '11:25 – 16:00', tag: 'rail', tagText: '✈️ 航班', desc: '香港 T2 起飞（HX618）→ 16:00 抵关西 KIX T1，办理入境及取行李（圣诞前周五排队可能 50–75 分钟，心态放宽）。' },
-          { time: '17:15 或 17:45', tag: 'rail', tagText: '🚄 特急', desc: '乘南海特急 Rapi:t（34分钟，全车指定席、有大件行李架）直达南海难波站；若入境排队较久，发车前 5 分钟以外可随时改下一班。' },
-          { time: '18:00 左右', tag: 'taxi', tagText: '🚕 打车', desc: '拎行李站前打车 3 分钟（约 ¥800）直达馨乐庭难波办理入住，让宝宝先在房间放松。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' },
-          { time: '晚间', tag: 'food', tagText: '🛒 补给', desc: '晚餐后步行约 7 分钟去附近 LIFE 下寺店超市（1F 营业至 24:00）备好鲜奶、草莓与次日早餐，存进双门大冰箱。', taxiKey: 'life', taxiLabel: 'LIFE 下寺店超市' }
+          { time: '中午 – 下午', tag: 'rail', tagText: '✈️ 航班抵达', desc: '搭乘香港航空 HX618 由香港飞抵关西机场 T1，从容办理入境并提取托运行李。' },
+          { time: '傍晚', tag: 'rail', tagText: '🚄 一车进城', desc: '机场站乘南海特急 Rapi:t（全车指定席、带大件行李架）直达南海难波站，站前短途打车直抵馨乐庭难波办理入住，先让宝宝在房间舒展放松。', taxiKey: 'hotel', taxiLabel: '馨乐庭难波酒店' },
+          { time: '晚间', tag: 'food', tagText: '🛒 晚餐补给', desc: '就在酒店步行圈内吃热乎晚饭，顺路逛附近 LIFE 下寺店超市（食品区开至深夜）备好鲜奶、草莓与次日早餐，早些休息。', taxiKey: 'life', taxiLabel: 'LIFE 下寺店超市' }
         ],
-        meal: '大阪高岛屋 7–9F 美食街 / 难波 Parks 6–7F（步行 5 分钟，推车直入、有儿童椅）；累了也可直接在 LIFE 超市买现做熟食和热牛奶回酒店吃。',
-        tips: '提前一天买好 Rapi:t 电子二维码（当天买无效）；0–5岁幼儿不单独占座免费，如需独立指定席座位须现场买儿童票。第一晚早睡，核心看明早奈良天气。'
-      },
-      2: {
-        original: {
-          city: 'nara',
-          title: '奈良公园暖阳喂鹿 ＋ 难波逛街',
-          hotel: '馨乐庭难波',
-          strategy: '步行 7 分钟（或打车 2 分钟）至近铁日本桥 → 近铁快速急行 35 分钟直达奈良 → 打车 5 分钟进草坪。',
-          timeline: [
-            { time: '10:00', tag: 'rail', tagText: '🚃 近铁', desc: '步行约 7 分钟平路或门口打车 2 分钟（堺筋北向顺路）至近铁日本桥站，乘近铁快速急行（35分钟）至近铁奈良站。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
-            { time: '11:00 – 13:00', tag: 'baby', tagText: '🦌 喂小鹿', desc: '打车 5 分钟至春日野园地/浮见堂，避开主道公鹿，在开阔草坪喂温顺母鹿。', taxiKey: 'nara', taxiLabel: '奈良公园春日野' },
-            { time: '13:30 – 傍晚', tag: 'shop', tagText: '🛍️ 难波逛', desc: '近铁返难波，宝宝推车午睡期间逛大阪高岛屋/大丸心斋桥，结束后步行 5 分钟或打车回酒店。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
-          ],
-          meal: '若娃 12 点前就饿，在近铁奈良站旁「东向商店街」吃碗热乌冬/亲子丼；撑得住则 13:30 回难波直奔大阪高岛屋 7–9F 或大丸心斋桥 10F。',
-          tips: 'D2 唯一变量是天气：若确认周六奈良白天有雨且 12/23 更晴朗，点右上角切至「☔雨天预案」与 D6 对调，体验直接拉满。'
-        },
-        rainy: {
-          city: 'osaka',
-          title: '【雨天预案】Kids Plaza 室内放电 ＋ 难波逛街',
-          hotel: '馨乐庭难波',
-          strategy: '已与 23 日对调！全程打车直达全室内恒温场馆与百货，完全不淋雨，还能把晴天留给 23 日奈良。',
-          timeline: [
-            { time: '09:15', tag: 'taxi', tagText: '🚕 打车', desc: '门口打车约 15 分钟（堺筋一路向北直达）赴大阪儿童乐园，赶 09:30 开馆第一波错峰入馆。', taxiKey: 'kidsplaza', taxiLabel: 'Kids Plaza Osaka' },
-            { time: '09:30 – 11:45', tag: 'baby', tagText: '👶 室内玩', desc: '全室内恒温玩仿真超市扫码收银、小厨师过家家与巨型肥皂泡（2小时）。' },
-            { time: '12:00 – 傍晚', tag: 'shop', tagText: '🛍️ 难波逛', desc: '打车回难波高岛屋/大丸心斋桥室内午餐、宝宝推车午睡与大人购物，结束后步行或打车回酒店。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
-          ],
-          meal: 'Kids Plaza 旁即全顶棚「天神桥筋商店街」，或直接打车回大阪高岛屋 7–9F / 大丸心斋桥 10F 吃热乎午餐。',
-          tips: '周六 Kids Plaza 本地家庭较多，务必赶 09:30 开馆第一波入场，前 2 小时最舒畅。'
-        }
-      },
-      3: {
-        city: 'kyoto',
-        title: '京都铁道博物馆 ＋ 梅田主力采购',
-        hotel: '馨乐庭难波',
-        strategy: '打车 10–15 分至 JR 天王寺 → Haruka 特急 45–50 分至京都 → 站内转 JR 1 站直达铁道馆 → 下午乘 JR 新快速（29分）直达梅田大采购。',
-        timeline: [
-          { time: '09:00 – 10:25', tag: 'rail', tagText: '🚄 Haruka', desc: '酒店出发打车至 JR 天王寺站（门口堺筋北向单行，南下绕行约 10–15 分）→ 乘 Haruka 特急（约 45–50 分，每 30 分钟一班，指定席有座放推车）至京都站。', taxiKey: 'tennoji', taxiLabel: 'JR天王寺站' },
-          { time: '10:30 – 13:00', tag: 'baby', tagText: '🚂 铁道馆', desc: '京都站内直接换乘 JR 嵯峨野线 1 站（2分钟）到「梅小路京都西站」步行 2 分钟即达（比周日出站排打车更快，全程电梯）；10:30 入馆刚好衔接 11:00 首班室外 SL 蒸汽火车（现场买 ¥300/¥100 票），再玩 2F 模型秀 + Plarail 蓝色轨道区 + 平交道闸机。', taxiKey: 'kyoto_rail', taxiLabel: '京都铁道博物馆' },
-          { time: '13:30 – 傍晚', tag: 'shop', tagText: '🛍️ 梅田采购', desc: '京都站乘 JR 新快速（29分钟直达 JR 大阪站），趁宝宝推车午睡把阪急梅田与 LINKS UMEDA（5F 阿卡佳）的大头采购一次性买掉大半，替 D6 减负！结束后打车回酒店。', taxiKey: 'links', taxiLabel: 'LINKS 5F 阿卡佳', extraTaxiKey: 'hankyu', extraTaxiLabel: '阪急梅田' }
-        ],
-        meal: '强烈推荐铁道馆 2F 景观餐厅（落地窗正对新干线疾驰、有列车儿童餐）或 1F 复古餐车便当；下午梅田选阪急 12–13F 或 LINKS UMEDA 8F。',
-        tips: '90% 核心区域在恒温室内，抗雨极强；出发前先查一班准点的 Haruka（如 09:33），到天王寺少等风；下午顺路把梅田大宗母婴/百货买齐，D6 会轻松非常多。'
-      },
-      4: {
-        kobeOptions: {
-          anpanman: {
-            city: 'kobe',
-            title: '神户面包超人馆（暂定）＋ 港湾慢游',
-            hotel: '馨乐庭难波',
-            strategy: '错开周一 9:00 早高峰！09:15–09:30 出发打车至 JR 大阪站 → JR 新快速 25 分钟至 JR 神户站 → 步行/打车到馆。',
-            timeline: [
-              { time: '09:15 – 10:30', tag: 'rail', tagText: '🚄 错峰出发', desc: '避开周一 9 点最堵早高峰：打车约 20–25 分至 JR 大阪站 → 乘 JR 新快速（约 25 分钟）至 JR 神户站 → 步行 8 分钟或打车 3 分钟到馆。', taxiKey: 'osaka', taxiLabel: 'JR大阪站' },
-              { time: '10:30 – 13:00', tag: 'baby', tagText: '🍞 面包超人', desc: '⚠️ 2F 收费博物馆需提前网上预约「日期时段指定票」（建议买 10:30 或 11:00 场次）：看圣诞限定歌舞秀、玩彩虹滑梯与细菌人基地；1F 果酱叔叔买现烤造型面包。', taxiKey: 'anpanman', taxiLabel: '神户面包超人馆' },
-              { time: '13:00 – 傍晚', tag: 'shop', tagText: '🛍️ 港湾/Umie', desc: '推车午睡逛全室内连通的 Umie 商场（North Mall 4F 为玩具反斗城 / 宝宝反斗城，隔壁街区有西松屋；非阿卡佳），傍晚乘 JR 新快速返大阪打车回酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
-            ],
-            meal: '面包超人馆 1F 免费区就有亲子餐厅与现烤面包坊；紧邻的 Umie 商场 4F 美食广场和 MOSAIC 海景餐厅推车极友好，周一基本不排队。',
-            tips: '若临行决定去面包超人馆，务必提前在官网/Asoview 订好 10:30 或 11:00 时段票；如果娃对面包超人兴趣一般，点上方切换「🦌 备选：神户动物王国」，免预约且全室内看真驯鹿和水豚！'
-          },
-          kingdom: {
-            city: 'kobe',
-            title: '神户动物王国（备选·全室内温室）＋ 轻松返程',
-            hotel: '馨乐庭难波',
-            strategy: '全天候恒温玻璃花鸟园、周一正常开馆且免抢时段票！JR 大阪 → 新快速 21 分至三宫 → Port Liner 14 分直达门口。',
-            timeline: [
-              { time: '09:15 – 10:30', tag: 'rail', tagText: '🚝 三宫直达', desc: '错峰打车约 20–25 分至 JR 大阪站 → 乘 JR 新快速（21分钟）至 JR 三宫站 → 换乘无人驾驶 Port Liner（约 14 分钟）至「計算科学センター（神戸どうぶつ王国）」站出站即达（也可三宫打车约 15 分钟）。', taxiKey: 'osaka', taxiLabel: 'JR大阪站', extraTaxiKey: 'kobe_kingdom', extraTaxiLabel: '神户动物王国' },
-              { time: '10:30 – 14:00', tag: 'baby', tagText: '🦌 全室内看动物', desc: '3 岁娃公认封神！全室内暖气不怕冷不怕雨，平路无障碍推车超友好：零距离喂水豚、羊驼、企鹅、袋鼠，还有 12 月限定「圣诞真驯鹿见面会」与室内飞鸟秀！', taxiKey: 'kobe_kingdom', taxiLabel: '神户动物王国' },
-              { time: '14:00 – 傍晚', tag: 'shop', tagText: '🛍️ 返程/补货', desc: '宝宝推车午睡返三宫或直接回大阪难波休整；若需逛母婴可顺路去距酒店打车 10 分钟的「阿卡佳大阪本町店」（货极全）。', taxiKey: 'honmachi', taxiLabel: '阿卡佳本町店', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店' }
-            ],
-            meal: '动物王国园内即有花海自助/简餐厅与儿童餐，推车直入无需出园；下午回到三宫或难波高岛屋也有大把轻松选择。',
-            tips: '神户动物王国每周四休馆、12/21 周一正常开放（10:00–17:00）且无需抢时段票；零距离喂动物体验对 3 岁孩子来说完全不输面包超人馆，且大人也觉得超好玩！'
-          }
-        }
-      },
-      5: {
-        city: 'osaka',
-        title: 'USJ 日本环球影城（完整一整天）',
-        hotel: '馨乐庭难波',
-        strategy: '周二人流谷底！酒店门口全程打车走高速约 20 分钟（¥5,500–¥6,500）直达落客区，全天不赶场。',
-        timeline: [
-          { time: '08:30', tag: 'taxi', tagText: '🚕 直达', desc: '酒店门口推车直接上出租车，走阪神高速 20 分钟直达 USJ 落客区，往返零换乘。', taxiKey: 'usj', taxiLabel: 'USJ 环球影城' },
-          { time: '09:00 – 13:30', tag: 'baby', tagText: '🎡 环球奇境', desc: '主攻「环球奇境」低龄区：用官方 App 免费抢「预约乘坐」玩飞天史努比/大蛋糕杯；11:15 错峰进室内史努比餐厅午餐，饭后去全室内暖气芝麻街艾摩球池避寒放电。' },
-          { time: '14:00 – 14:40', tag: 'baby', tagText: '🎉 25周年巡游', desc: '观赏 2026 圣诞季「NO LIMIT! 花车巡游（14:00 开演，约 40 分钟）」，建议 13:45 在巡游路线占好推车前排！' },
-          { time: '14:45 – 17:15', tag: 'food', tagText: '😴 午睡/慢逛', desc: '巡游后宝宝推车小睡，大人喝热饮逛圣诞商店；娃醒后二刷环球奇境或与圣诞装扮角色合影。' },
-          { time: '17:30 – 18:10', tag: 'baby', tagText: '✨ 圣诞灯光秀', desc: '观看 2026 圣诞夜间秀「Light Up The Night（17:30 首场，约 30 分钟；USJ 已取消传统巨型圣诞树）」，散场约 18:10 直接打车回酒店（若天冷娃累也可 16:00 提前撤）。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
-        ],
-        meal: '午餐首选环球奇境内的「Snoopy\'s Backlot Cafe（史努比餐厅）」，全室内暖气、有汉堡/意面/儿童餐，11:15 前进去基本免排队；晚间回到难波再吃热乎晚饭。',
-        tips: '提前在 USJ 官方 App 绑定门票并复核当日 14:00 巡游与 17:30 夜间秀时刻；傍晚 16:45 天黑后降温明显，带好宝宝羽绒服与推车防风罩。'
-      },
-      6: {
-        original: {
-          city: 'osaka',
-          title: 'Kids Plaza / 放松 ＋ 难波补漏 ＋ 转场机场',
-          hotel: '关西机场日航',
-          strategy: '退房寄存行李 → 上午轻松放电 → 下午就近难波补漏（梅田大头已在 D3 买齐）→ 17:30 取箱乘 Rapi:t 赴机场。',
-          timeline: [
-            { time: '09:30 – 12:00', tag: 'baby', tagText: '👶 轻放电', desc: '退房免费寄存行李 → 打车去 Kids Plaza 玩仿真超市（或留酒店免费 Kids Playroom 放松）。', taxiKey: 'kidsplaza', taxiLabel: 'Kids Plaza Osaka' },
-            { time: '12:30 – 16:45', tag: 'shop', tagText: '🛍️ 难波补漏', desc: '趁推车午睡窗口，优先在酒店旁大阪高岛屋 / 大丸心斋桥 / 本町阿卡佳就近补货（若再去梅田务必 16:45 前返程避开周三晚高峰）。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'honmachi', extraTaxiLabel: '阿卡佳本町' },
-            { time: '17:30 – 19:00', tag: 'rail', tagText: '🚄 转场日航', desc: '回酒店取行李，打车 3 分钟至南海难波乘 Rapi:t 特急（34分钟）直达关西机场，入住日航酒店宽敞封箱。', taxiKey: 'nankai', taxiLabel: '南海难波站' }
-          ],
-          meal: '午餐在难波高岛屋 7–9F 轻松解决；抵达关西机场后在日航酒店 2F 餐厅或 Aeroplaza 美食区 + 24h 罗森吃晚饭。',
-          tips: '梅田采购已前置到 D3 下午，今天专心轻装收尾最从容；液体护肤品装入托运箱，次日机上水杯、零食与薄外套放随身包。'
-        },
-        rainy: {
-          city: 'nara',
-          title: '【雨天预案】奈良晴天喂鹿 ＋ 难波补漏 ＋ 转场机场',
-          hotel: '关西机场日航',
-          strategy: '已与 19 日对调！上午趁晴天快闪喂鹿，13:15 回难波就近高岛屋补货（不去梅田折腾），从容转场机场。',
-          timeline: [
-            { time: '09:30', tag: 'rail', tagText: '🚃 去奈良', desc: '退房寄存行李 → 步行 7 分钟或打车 2 分钟至近铁日本桥，乘近铁快速急行 35 分钟直达奈良。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
-            { time: '10:30 – 12:30', tag: 'baby', tagText: '🦌 晴日喂鹿', desc: '打车 5 分钟进春日野园地/浮见堂草坪喂温顺母鹿。', taxiKey: 'nara', taxiLabel: '奈良公园春日野' },
-            { time: '13:15 – 17:15', tag: 'shop', tagText: '🛍️ 难波补货', desc: '13:15 回到难波，宝宝推车午睡 + 大人专心在酒店旁大阪高岛屋 / 难波 Parks 补漏采买（不去梅田避开周三晚高峰堵车）。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店取箱' },
-            { time: '17:45 – 19:00', tag: 'rail', tagText: '🚄 转场日航', desc: '回酒店取行李，打车 3 分钟至南海难波乘 Rapi:t（34分钟）转场关西机场日航酒店宽敞封箱。', taxiKey: 'nankai', taxiLabel: '南海难波站' }
-          ],
-          meal: '13:15 回到难波直接在大阪高岛屋 7–9F 吃饭最省路程；晚上抵达关西机场后在 Aeroplaza 美食区或日航楼下罗森解决。',
-          tips: 'D3 下午已经买掉梅田大头，今天死守难波周边买完走路回酒店取箱，完全不怕 17:30 晚高峰，稳妥登车去机场。'
-        }
+        meal: '大阪高岛屋 7–9F 或难波 Parks 6–7F（步行即达、推车友好）；如果舟车劳顿，也可直接在 LIFE 超市买现做熟食和热牛奶回酒店吃。',
+        tips: '提前一天买好 Rapi:t 电子二维码；0–5岁幼儿不占座免费，如需独立座须现场买儿童票。第一晚早睡，可刷一下实时天气调整明起五天排期。'
       },
       7: {
         city: 'kix',
         title: '零赶路 · 轻松返港',
-        hotel: '温暖的家',
-        strategy: '日航酒店全封闭室内连廊步行 3–5 分钟直入 KIX T1 国际出发。',
+        strategy: '关西机场日航酒店退房后走全封闭恒温室内连廊步行几分钟直达 KIX T1 国际出发，轻松搭乘 HX617 返港。',
         timeline: [
-          { time: '07:15', tag: 'food', tagText: '☀️ 自然醒', desc: '全家自然醒洗漱整理，彻底告别早班机凌晨叫醒宝宝的焦虑。' },
-          { time: '07:45', tag: 'baby', tagText: '🚶 连廊步行', desc: '退房推婴儿车走全封闭恒温室内连廊，步行 3–5 分钟直入 KIX T1 国际出发办票安检。' },
-          { time: '09:50 – 13:40', tag: 'rail', tagText: '✈️ 返港', desc: '搭乘香港航空 HX617 起飞（4h50m）→ 13:40 平安抵港。' }
+          { time: '清晨', tag: 'baby', tagText: '🚶 连廊直达', desc: '睡到自然醒洗漱吃早餐，退房推婴儿车走全封闭恒温室内连廊，步行几分钟即入 KIX T1 国际出发办票安检，告别赶早班机焦虑。' },
+          { time: '上午 – 午后', tag: 'rail', tagText: '✈️ 平安返港', desc: '搭乘香港航空 HX617 飞返香港，婴儿推车可一路推至登机口托运，轻松圆满收官。' }
         ],
-        meal: '日航楼下罗森提前买好牛奶/三明治当早餐，或办完托运后在 KIX T1 2F/3F 及候机区咖啡简餐轻松垫肚子。',
-        tips: '12月24日平安夜清晨航站楼人流较多，建议 07:45 准时退房出发；婴儿推车可推至登机口托运。'
+        meal: '提前在日航楼下 24h 罗森备好牛奶/三明治当早餐，或办完托运后在 T1 候机区咖啡简餐轻松垫肚子。',
+        tips: '12月24日平安夜清晨航站楼人流较多，建议留足宽裕时间走连廊去办票；随身包放好宝宝水杯、小零食与薄外套。'
       }
+    };
+
+    const FLEX_MODULE_ORDER = ['nara', 'kyoto', 'kobe', 'usj', 'osaka'];
+
+    const FLEX_MODULES = {
+      nara: {
+        id: 'nara',
+        short: '奈良',
+        icon: '🦌',
+        label: '奈良公园喂鹿 + 难波逛吃',
+        city: 'nara',
+        indoorType: 'outdoor',
+        title: '奈良公园暖阳喂鹿 ＋ 难波就近慢逛',
+        strategy: '少换乘一车往返：近铁日本桥直达近铁奈良 → 公园草坪慢玩 → 午后近铁原路直回难波，就在酒店步行圈逛街吃晚饭，轻松早出晚归。',
+        timeline: [
+          { time: '上午出发', tag: 'rail', tagText: '🚃 一车直达', desc: '从容早餐后，酒店步行或短途打车至近铁日本桥站，乘近铁快速急行一路直达近铁奈良站，全程无需换乘。', taxiKey: 'nipponbashi', taxiLabel: '近铁日本桥站' },
+          { time: '上午 – 中午', tag: 'baby', tagText: '🦌 草坪喂鹿', desc: '出站打车几分钟直抵春日野园地/浮见堂开阔草坪，避开主道公鹿轻松喂温顺母鹿、晒太阳拍照；中午就近在近铁奈良站大楼萨莉亚、Gusto 或鹿珈吃亲子午餐。', taxiKey: 'nara', taxiLabel: '奈良公园春日野' },
+          { time: '下午', tag: 'shop', tagText: '🛍️ 难波慢逛', desc: '趁宝宝推车午睡乘近铁原路直返难波，不跨区奔波，就在酒店旁大阪高岛屋 / 难波 Parks 慢逛买女装与歇脚（母婴室近在咫尺）。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'daimaru', extraTaxiLabel: '大丸心斋桥' },
+          { time: '傍晚 – 晚间', tag: 'food', tagText: '🍽️ 晚餐归巢', desc: '在难波 Parks / 惊奇驴汉堡排 / 高岛屋享用推车友好晚餐，吃饱散步几分钟轻松回酒店休息。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+        ],
+        meal: '中午可选近铁奈良站直结「萨莉亚」、步行可达的「Gusto 奈良三条」或公园旁「鹿珈」；晚上回难波 Parks 7F #702 或惊奇驴家庭餐厅。',
+        tips: '全户外草坪喂鹿对天气最敏感，建议优先排在降水少、晴朗温和的那一天；给娃备好湿巾和便携小零食。'
+      },
+      kyoto: {
+        id: 'kyoto',
+        short: '京都',
+        icon: '🚂',
+        label: '京都铁道馆 + 京都站慢游',
+        city: 'kyoto',
+        indoorType: 'mostly_indoor',
+        title: '京都铁道博物馆 ＋ 京都站周边一站慢游',
+        strategy: '少转场不赶路：打车至 JR 天王寺乘 Haruka 指定席直达京都站，全天围绕梅小路 + 京都站大楼深度慢玩，傍晚一车直返大阪。',
+        timeline: [
+          { time: '上午出发', tag: 'rail', tagText: '🚄 特急直达', desc: '酒店打车至 JR 天王寺站，乘 Haruka 特急指定席（宽敞有座好放推车）直达京都站，站内直转 1 站即抵梅小路京都西站。', taxiKey: 'tennoji', taxiLabel: 'JR天王寺站' },
+          { time: '上午 – 中午', tag: 'baby', tagText: '🚂 铁道馆慢玩', desc: '深度畅玩京都铁道博物馆（90%恒温室内抗雨极强）：体验真 SL 蒸汽火车、看新干线巨型模型秀与 Plarail 蓝色轨道区；午餐就在馆内 2F 景观餐厅边看新干线疾驰边吃儿童餐。', taxiKey: 'kyoto_rail', taxiLabel: '京都铁道博物馆' },
+          { time: '下午', tag: 'shop', tagText: '🛍️ 京都站一站逛', desc: '不跨城折腾！若娃精力足可步行几分钟顺玩同园区的京都水族馆或梅小路草坪；娃午睡后回京都站大楼直结的 JR 京都伊势丹或八条口 AEON（宝宝反斗城）轻松逛买。', taxiKey: 'kyoto_isetan', taxiLabel: 'JR京都伊势丹' },
+          { time: '傍晚 – 晚间', tag: 'rail', tagText: '🚄 原路返程', desc: '在 AEON Bread Garden 或京都站大楼吃完热乎晚饭，乘 Haruka 特急或 JR 新快速一路返大阪，打车回到难波酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+        ],
+        meal: '午餐强推铁道馆 2F 列车景观餐厅或梅小路公园京野菜餐厅；晚餐选京都站旁 AEON 1F Bread Garden（现烤面包自助家庭餐厅）或站大楼美食层。',
+        tips: '⚠️ 京都铁道博物馆每周三（含 12/23）休馆，排期时请避开周三！该行程 90% 在全室内恒温区域，下雨天也非常省心。'
+      },
+      kobe: {
+        id: 'kobe',
+        short: '神户',
+        icon: '🦌',
+        label: '神户动物王国/面包超人 + 港湾三宫',
+        city: 'kobe',
+        indoorType: 'indoor',
+        kobeOptions: {
+          kingdom: {
+            title: '神户动物王国（全室内温室）＋ 三宫优雅慢逛',
+            strategy: '全室内恒温不怕雨且免预约：JR 大阪站乘新快速直达三宫 → Port Liner 直抵园门口；午后回三宫步行圈一站逛吃返程。',
+            timeline: [
+              { time: '上午出发', tag: 'rail', tagText: '🚝 直抵神户', desc: '酒店打车至 JR 大阪站，乘 JR 新快速直达 JR 三宫站，站内换乘无人驾驶 Port Liner 直抵神户动物王国正门（全程电梯无障碍）。', taxiKey: 'osaka', taxiLabel: 'JR大阪站', extraTaxiKey: 'kobe_kingdom', extraTaxiLabel: '神户动物王国' },
+              { time: '上午 – 下午', tag: 'baby', tagText: '🦌 全室内喂动物', desc: '全天候恒温玻璃花鸟温室平路推车直入：零距离喂水豚、羊驼、企鹅、袋鼠，看 12 月限定圣诞真驯鹿与室内飞鸟秀；午餐直接在园内花海餐厅吃，无需出园折腾。', taxiKey: 'kobe_kingdom', taxiLabel: '神户动物王国' },
+              { time: '下午 – 傍晚', tag: 'shop', tagText: '🛍️ 三宫慢逛', desc: '趁宝宝推车午睡返回三宫，就在车站步行圈逛「神户阪急」或「大丸神户店（旧居留地）」，氛围优雅且无需跨区转场。', taxiKey: 'daimaru_kobe', taxiLabel: '大丸神户店' },
+              { time: '晚间返程', tag: 'rail', tagText: '🚄 返大阪', desc: '在三宫东口萨莉亚或下山手 Royal Host 吃完宽敞亲子晚餐后，乘 JR 新快速一车返大阪，打车回难波酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+            ],
+            meal: '午餐直接在动物王国园内花海餐厅轻松解决；晚餐选三宫站旁萨莉亚、Royal Host 下山手店或百货家庭餐厅。',
+            tips: '神户动物王国仅周四休馆，12/19–23 五天全部正常开放且免抢预约票，全室内暖气是雨天/降温天的王牌之选！'
+          },
+          anpanman: {
+            title: '神户面包超人馆 ＋ 港湾 umie 一站慢游',
+            strategy: '零额外转场：JR 大阪站新快速直达 JR 神户站 → 步行直入港湾片区，面包超人馆、umie 商场、母婴采购与海景晚餐全在同一片区搞定。',
+            timeline: [
+              { time: '上午出发', tag: 'rail', tagText: '🚄 直达神户港', desc: '酒店打车至 JR 大阪站，乘 JR 新快速直达 JR 神户站，出站平路步行或起步价打车即达神户港湾面包超人馆。', taxiKey: 'osaka', taxiLabel: 'JR大阪站', extraTaxiKey: 'anpanman', extraTaxiLabel: '神户面包超人馆' },
+              { time: '上午 – 中午', tag: 'baby', tagText: '🍞 面包超人馆', desc: '⚠️ 2F 收费馆需提前网约日期时段票：看圣诞歌舞秀、玩彩虹滑梯与细菌人基地；中午直接在 1F 免费区亲子餐厅或隔壁 MOSAIC 惊奇驴/Eggs \'n Things 用餐。', taxiKey: 'anpanman', taxiLabel: '神户面包超人馆' },
+              { time: '下午', tag: 'shop', tagText: '🛍️ 港湾 umie', desc: '室内无缝连通 Harborland umie，宝宝推车午睡期间一站逛 4F 宝宝反斗城、隔壁街区西松屋与海港慢步（想逛女装也可短途打车赴大丸神户店）。', taxiKey: 'umie', taxiLabel: '港湾 umie 商场', extraTaxiKey: 'daimaru_kobe', extraTaxiLabel: '大丸神户店' },
+              { time: '傍晚 – 晚间', tag: 'food', tagText: '🌃 海景晚餐返程', desc: '在 MOSAIC 看神户港圣诞亮灯吃晚饭，饭后从 JR 神户站乘新快速一车直返大阪，打车回酒店。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+            ],
+            meal: '强推 MOSAIC 2F「びっくりドンキー」海景大卡座家庭餐厅或 200㎡ 宽敞「Eggs \'n Things」，儿童餐椅与母婴室就在同层。',
+            tips: '若确定选面包超人馆，务必确定排期后尽早在官网/Asoview 订好上午时段票；不想抢票可随时切上方「🦌 神户动物王国」。'
+          }
+        }
+      },
+      usj: {
+        id: 'usj',
+        short: 'USJ',
+        icon: '🎡',
+        label: 'USJ 日本环球影城（一整天）',
+        city: 'osaka',
+        indoorType: 'outdoor_park',
+        title: 'USJ 日本环球影城（一地慢玩一整天）',
+        strategy: '全程打车点对点零换乘：酒店门口走高速直达 USJ 落客区，全天园内不转场，傍晚看完圣诞秀直接打车回家。',
+        timeline: [
+          { time: '上午出发', tag: 'taxi', tagText: '🚕 直达入园', desc: '酒店门口推车直接上出租车，走阪神高速直达 USJ 落客区，往返零换乘省力到底。', taxiKey: 'usj', taxiLabel: 'USJ 环球影城' },
+          { time: '上午 – 中午', tag: 'baby', tagText: '🎡 环球奇境', desc: '主攻低龄「环球奇境」区：用官方 App 免费预约飞天史努比与旋转杯，中午错峰进室内暖气史努比餐厅吃儿童餐，饭后进全室内芝麻街艾摩球池避寒放电。' },
+          { time: '下午', tag: 'baby', tagText: '🎉 巡游与午睡', desc: '占好推车前排看圣诞季「NO LIMIT! 花车巡游」，巡游后宝宝推车小睡、大人喝热饮逛圣诞商店，娃醒后再悠闲二刷或与角色合影。' },
+          { time: '傍晚 – 晚间', tag: 'baby', tagText: '✨ 灯光秀返程', desc: '观赏圣诞夜间秀「Light Up The Night」（天冷娃累也可提前离园），散场直接打车回难波吃热乎晚饭休息。', taxiKey: 'hotel', taxiLabel: '回酒店：馨乐庭难波' }
+        ],
+        meal: '午餐首选环球奇境内全室内暖气的「Snoopy\'s Backlot Cafe（史努比餐厅）」，建议稍早错峰入座免排队；晚间回到难波吃暖胃家庭餐厅。',
+        tips: '半户外园区优先安排在无雨且非周末的平日，体验最舒适；傍晚降温快，务必带宝宝羽绒服与推车防风罩。'
+      },
+      osaka: {
+        id: 'osaka',
+        short: '大阪',
+        icon: '👶',
+        label: '大阪室内放电 + 梅田/难波扫货',
+        city: 'osaka',
+        indoorType: 'indoor',
+        title: '大阪室内亲子放电 ＋ 梅田/难波一站式采购',
+        strategy: '全城短途打车零电车换乘：上午室内恒温 Kids Plaza 放电，下午一站式集中搞定梅田女装百货与母婴采买，傍晚从容归巢。',
+        timeline: [
+          { time: '上午出发', tag: 'taxi', tagText: '🚕 打车直达', desc: '酒店门口直接打车北上直达大阪儿童乐园 Kids Plaza Osaka，零换乘错峰首批入馆。（⚠️ 若排在 12/21 第3周一休馆日，上午可原地替换为全室内「大阪海游馆 + 乐高探索中心」！）', taxiKey: 'kidsplaza', taxiLabel: 'Kids Plaza Osaka' },
+          { time: '上午 – 中午', tag: 'baby', tagText: '👶 室内恒温玩', desc: '全室内畅玩仿真超市扫码收银、小厨师过家家与巨型肥皂泡；中午就在紧邻的全顶棚天神桥筋商店街，或直接打车到梅田 LINKS 8F BAQET 吃午饭。' },
+          { time: '下午', tag: 'shop', tagText: '🛍️ 梅田/母婴采购', desc: '趁宝宝推车午睡窗口，一站逛齐梅田主力女装百货（阪急梅田本店 / LUCUA / GRAND FRONT），或顺路去距酒店仅 10 分钟车程的「阿卡佳大阪本町店」一次性买齐母婴大头。', taxiKey: 'hankyu', taxiLabel: '阪急梅田本店', extraTaxiKey: 'honmachi', extraTaxiLabel: '阿卡佳本町店' },
+          { time: '傍晚 – 晚间', tag: 'food', tagText: '🍽️ 晚餐回酒店', desc: '在梅田或回到难波 Parks / 惊奇驴 / Royal Host 享用推车友好晚餐，轻松回酒店整理战利品。', taxiKey: 'takashimaya', taxiLabel: '大阪高岛屋', extraTaxiKey: 'hotel', extraTaxiLabel: '回酒店：馨乐庭难波' }
+        ],
+        meal: '中午推梅田 LINKS 8F「BAQET」现烤面包家庭餐厅或阪急 12–13F；晚餐回难波 #702、惊奇驴或 Royal Host 樱川店，均空间大配儿童餐椅。',
+        tips: '全室内零换乘、离酒店最近，既是最强雨天救星，也是排在 12/23（周三）衔接晚间转场机场日航酒店最轻松的选择！（注意 12/21 第3周一 Kids Plaza 休馆）'
+      }
+    };
+
+    const DAY6_CHECKIN_STEP = {
+      time: '傍晚 – 晚间（固定 Check-in）',
+      tag: 'rail',
+      tagText: '🏨 机场日航入住',
+      fixedEnd: true,
+      desc: '结束当天游玩回馨乐庭难波取回寄存行李 → 站前短途打车至南海难波站 → 乘南海特急 Rapi:t 直达关西机场，办理「关西机场日航酒店」Check-in 并宽敞打包封箱；晚饭直走室内连廊去 Aeroplaza 3F「Olive Hill」大型意式家庭餐厅或楼下 24h 罗森轻松解决。',
+      taxiKey: 'nankai',
+      taxiLabel: '南海难波站',
+      extraTaxiKey: 'nikko',
+      extraTaxiLabel: '关西机场日航酒店'
     };
 
     /* ================= 4. 行前清单默认项（无分类平铺，全部支持删除） ================= */
     const DEFAULT_CHECKLIST_ITEMS = [
       { id: 'c1',  text: '购买 USJ 门票并绑定 USJ 官方 App' },
       { id: 'c2',  text: '预订往返南海特急 Rapi:t 电子二维码（至少提前一天）' },
-      { id: 'c16', text: '若 D4 去神户面包超人馆，提前网约 10:30/11:00 时段票（选动物王国免预约）' },
+      { id: 'c16', text: '若神户日选面包超人馆，提前网约上午时段票（选动物王国免预约）' },
       { id: 'c3',  text: '安装并配置 Uber / GO 打车 App' },
       { id: 'c5',  text: '填写 Visit Japan Web 并保存入境二维码' },
       { id: 'c6',  text: '婴儿车专用防雨防风罩（必带）' },
@@ -3340,8 +4059,8 @@
       { id: 'c15', text: '纸巾、湿巾与便携小零食' }
     ];
 
-    /* ================= 5. 状态管理与交互 ================= */
-    const PLAN_STORAGE_KEY = 'kansai_2026_plan_v2';
+    /* ================= 5. 状态管理与灵活排期引擎（严格互斥 + 天气推荐排序） ================= */
+    const SCHEDULE_STORAGE_KEY = 'kansai_2026_flex_schedule_v1';
     const KOBE_STORAGE_KEY = 'kansai_2026_kobe_v2';
     const LAST_DAY_STORAGE_KEY = 'kansai_2026_last_day_v2';
     const CHECK_STORAGE_KEY = 'kansai_2026_checklist_v2';
@@ -3349,13 +4068,14 @@
     const CUSTOM_CHECK_KEY = 'kansai_2026_custom_checks_v2';
     const PLACE_FAV_KEY = 'kansai_2026_place_favs_v1';
     const PRIVATE_NOTE_KEY = 'kansai_2026_private_notes_v2';
-    const CANCEL_WARN_KEY = 'kansai_2026_cancel_ack_v2';
     const FX_STORAGE_KEY = 'kansai_2026_fx_v2';
 
     let currentTab = 'itinerary';
     let currentDay = 1;
-    let currentPlan = 'original';
-    let currentKobePlan = 'anpanman';
+    let daySchedule = { 2: null, 3: null, 4: null, 5: null, 6: null };
+    let scheduleIsUserCustom = false;
+    let pickerExpanded = false;
+    let currentKobePlan = 'kingdom';
     let currentPlaceTab = 'all';
     let onlyFavPlaces = false;
     let currentModalCard = null;
@@ -3364,30 +4084,107 @@
     let todayTokyoStr = getTokyoDateStr();
     let fxRates = { CNY: 0.0414, HKD: 0.0486, updated: '参考汇率' };
 
+    function sanitizeSchedule(raw) {
+      const clean = { 2: null, 3: null, 4: null, 5: null, 6: null };
+      const used = new Set();
+      [2, 3, 4, 5, 6].forEach(d => {
+        const val = raw && (raw[d] ?? raw[String(d)]);
+        if (val && FLEX_MODULES[val] && !used.has(val)) {
+          clean[d] = val;
+          used.add(val);
+        }
+      });
+      return clean;
+    }
+
+    function saveSchedule() {
+      try { localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(daySchedule)); } catch (e) {}
+    }
+
+    function getAssignedDayOf(modId) {
+      for (const d of [2, 3, 4, 5, 6]) {
+        if (daySchedule[d] === modId) return d;
+      }
+      return null;
+    }
+
+    function solveOptimalSchedule() {
+      const days = [2, 3, 4, 5, 6];
+      const mods = [...FLEX_MODULE_ORDER];
+      let bestScore = -1;
+      let bestPerm = null;
+
+      function permute(idx, used, cur, sum) {
+        if (idx === days.length) {
+          if (sum > bestScore) {
+            bestScore = sum;
+            bestPerm = [...cur];
+          }
+          return;
+        }
+        const d = days[idx];
+        for (let i = 0; i < mods.length; i++) {
+          if (used[i]) continue;
+          used[i] = true;
+          const ev = evaluateModuleForDay(mods[i], d);
+          cur.push(mods[i]);
+          permute(idx + 1, used, cur, sum + ev.score);
+          cur.pop();
+          used[i] = false;
+        }
+      }
+      permute(0, Array(mods.length).fill(false), [], 0);
+
+      const res = { 2: null, 3: null, 4: null, 5: null, 6: null };
+      if (bestPerm) days.forEach((d, i) => { res[d] = bestPerm[i]; });
+      return res;
+    }
+
     function initStateFromUrlAndStorage() {
       const params = new URLSearchParams(window.location.search);
-      const urlPlan = params.get('plan');
+      const urlSched = params.get('s');
       const urlKobe = params.get('kobe');
       const urlDay = parseInt(params.get('day'), 10);
 
-      // 1. 恢复雨天方案（URL 优先，其次 localStorage）
-      let savedPlan = 'original';
-      try { savedPlan = localStorage.getItem(PLAN_STORAGE_KEY) || 'original'; } catch (e) {}
-      if (urlPlan === 'rainy' || urlPlan === 'original') {
-        currentPlan = urlPlan;
-        try { localStorage.setItem(PLAN_STORAGE_KEY, currentPlan); } catch (e) {}
+      // 先尝试同步载入本地天气缓存，便于首次打开即按最新天气算最优默认排期
+      const cachedW = loadWeatherCache();
+      if (cachedW) weatherStore = cachedW;
+
+      // 1. 恢复 5 天灵活排期（URL > 用户本机保存 > 首次按当前天气自动最优排期）
+      if (urlSched) {
+        const parts = urlSched.split(',');
+        const parsed = {};
+        [2, 3, 4, 5, 6].forEach((d, idx) => {
+          const v = (parts[idx] || '').trim();
+          parsed[d] = (v && v !== '-' && FLEX_MODULES[v]) ? v : null;
+        });
+        daySchedule = sanitizeSchedule(parsed);
+        scheduleIsUserCustom = true;
+        saveSchedule();
       } else {
-        currentPlan = (savedPlan === 'rainy') ? 'rainy' : 'original';
+        let loaded = false;
+        try {
+          const raw = localStorage.getItem(SCHEDULE_STORAGE_KEY);
+          if (raw) {
+            daySchedule = sanitizeSchedule(JSON.parse(raw));
+            scheduleIsUserCustom = true;
+            loaded = true;
+          }
+        } catch (e) {}
+        if (!loaded) {
+          daySchedule = solveOptimalSchedule();
+          scheduleIsUserCustom = false;
+        }
       }
 
-      // 1b. 恢复 D4 神户选项（面包超人 / 动物王国）
-      let savedKobe = 'anpanman';
-      try { savedKobe = localStorage.getItem(KOBE_STORAGE_KEY) || 'anpanman'; } catch (e) {}
+      // 1b. 恢复神户双方案（动物王国 / 面包超人馆）
+      let savedKobe = 'kingdom';
+      try { savedKobe = localStorage.getItem(KOBE_STORAGE_KEY) || 'kingdom'; } catch (e) {}
       if (urlKobe === 'anpanman' || urlKobe === 'kingdom') {
         currentKobePlan = urlKobe;
         try { localStorage.setItem(KOBE_STORAGE_KEY, currentKobePlan); } catch (e) {}
       } else {
-        currentKobePlan = (savedKobe === 'kingdom') ? 'kingdom' : 'anpanman';
+        currentKobePlan = (savedKobe === 'anpanman') ? 'anpanman' : 'kingdom';
       }
 
       // 2. 自动定位日期：URL 参数 > 行程期间的“日本今天” > 上次查看日期 > Day 1
@@ -3403,13 +4200,6 @@
           if (last >= 1 && last <= 7) currentDay = last;
         } catch (e) {}
       }
-
-      syncPlanButtons();
-    }
-
-    function syncPlanButtons() {
-      document.getElementById('sw-orig').className = 'plan-btn' + (currentPlan === 'original' ? ' active' : '');
-      document.getElementById('sw-rain').className = 'plan-btn' + (currentPlan === 'rainy' ? ' active rainy' : '');
     }
 
     function switchTab(tab) {
@@ -3426,26 +4216,155 @@
       document.getElementById('main-viewport').scrollTo({ top: 0 });
     }
 
-    function setPlan(mode, fromUser = false) {
-      if (mode !== 'original' && mode !== 'rainy') return;
-      currentPlan = mode;
-      try { localStorage.setItem(PLAN_STORAGE_KEY, mode); } catch (e) {}
-      syncPlanButtons();
-      renderDayTabs();
-      renderDayContent(false);
+    /* ---------- 基于实时降水概率 + 降水量 + 降水时长 + 休馆日的每日推荐度评估 ---------- */
+    function evaluateModuleForDay(modId, dayNum) {
+      const mod = FLEX_MODULES[modId];
+      const meta = DAYS_META[dayNum - 1];
+      const w = getDayWeather(mod.city, meta.dateStr);
 
-      if (fromUser) {
-        const meta = DAYS_META[currentDay - 1];
-        if (!meta.swappable) {
-          showToast(mode === 'rainy'
-            ? '☔ 已开启雨天预案（仅对调 12/19 与 12/23，当天不变）'
-            : '☀️ 已切回原计划（12/19 奈良、12/23 市内）');
+      const isRainCode = (w.code >= 51 && w.code <= 99);
+      const mmScore = Math.min(45, (Number(w.rainMm) || 0) * 4.2);
+      const hrsScore = Math.min(35, (Number(w.rainHrs) || 0) * 4.5);
+      const popScore = Math.max(0, ((Number(w.pop) || 0) - 15) * 0.30);
+      const rainSeverity = Math.min(100, Math.round(mmScore + hrsScore + popScore + (isRainCode && w.rainMm < 0.2 ? 6 : 0)));
+
+      let score = 75;
+      let reason = '';
+      let warning = '';
+
+      const isSunny = (w.code <= 1);
+      const dryLabel = isSunny ? '晴朗无雨' : '无雨干爽';
+
+      if (mod.indoorType === 'outdoor') {
+        // 奈良：纯户外草坪喂鹿，晴朗干燥体验满分，有雨大幅降分
+        score = Math.round(95 - rainSeverity * 0.85);
+        if (rainSeverity <= 15) reason = `${dryLabel}，户外草坪喂鹿与拍照体验最佳`;
+        else if (rainSeverity <= 38) reason = '偶有短时阵雨，带推车雨罩可灵活逛';
+        else reason = '降雨较明显，户外草坪推车喂鹿体验受阻';
+      } else if (mod.indoorType === 'outdoor_park') {
+        // USJ：半户外大型乐园，晴天/无雨 + 非周末最佳；D6 晚要赶机场略扣分
+        score = Math.round(93 - rainSeverity * 0.78);
+        if (!meta.weekend && !meta.airportCheckin) score += 4;
+        if (meta.weekend) score -= 5;
+        if (meta.airportCheckin) {
+          score -= 10;
+          warning = '今晚须转场机场日航，无法看晚间灯光秀';
+        }
+        if (rainSeverity <= 15) reason = meta.weekend ? `${dryLabel}适宜入园（周末人流稍多）` : `${dryLabel} + 平日人流更舒适，强烈推荐`;
+        else if (rainSeverity <= 38) reason = '短时阵雨，主攻室内环球奇境仍可玩';
+        else reason = '降雨时间长，室外项目与花车巡游体验打折';
+      } else if (mod.indoorType === 'mostly_indoor') {
+        // 京都铁道馆：90%室内抗雨极强，但 12/23 周三休馆
+        score = Math.round(74 + rainSeverity * 0.22);
+        if (meta.dateStr === '2026-12-23') {
+          score = Math.max(15, score - 58);
+          warning = '⚠️ 12/23(周三)京都铁道博物馆休馆，请避开当天';
+          reason = '周三例行休馆，建议排在 12/19–22';
+        } else if (rainSeverity >= 40) {
+          reason = '90%全室内恒温抗雨极强，雨天首选之一';
+        } else if (rainSeverity >= 16) {
+          reason = '基本全室内不受阵雨影响，梅小路一站直达';
         } else {
-          showToast(mode === 'rainy'
-            ? '☔ 已切换为雨天预案（12/19 与 12/23 已对调）'
-            : '☀️ 已切回原计划');
+          reason = '晴雨皆宜（无雨好天可优先留给奈良 / USJ）';
+        }
+      } else {
+        // 全室内（神户 / 大阪市内）：下雨越强推荐度越高
+        score = Math.round(73 + rainSeverity * 0.25);
+        if (modId === 'osaka') {
+          if (meta.dateStr === '2026-12-21') {
+            score = Math.max(28, score - 36);
+            warning = '⚠️ 12/21(第3周一)Kids Plaza休馆，若选请改海游馆/乐高';
+            reason = 'Kids Plaza 休馆日，可改室内海游馆+百货';
+          } else if (meta.airportCheckin) {
+            score += 8;
+            reason = rainSeverity >= 40 ? '全室内零换乘 + 晚间取行李去机场最从容' : '离酒店最近且零换乘，衔接23号晚机场日航最省心';
+          } else if (rainSeverity >= 40) {
+            reason = '全室内打车直达零淋雨，雨天最省心首选';
+          } else {
+            reason = '全室内逛买轻松（无雨日可先安排户外行程）';
+          }
+        } else {
+          // 神户（动物王国/面包超人馆，D2–D6 均开放）
+          if (rainSeverity >= 40) reason = '全室内恒温温室/连廊商场，雨天完全不受影响';
+          else if (rainSeverity >= 16) reason = '室内场馆抗雨稳妥，D2–D6 天天开馆';
+          else reason = '全室内恒温体验好（无雨好天可先排奈良/USJ）';
         }
       }
+
+      score = Math.max(10, Math.min(99, score));
+      let tier = 'tier-ok', tierText = '★★★☆☆ 可选';
+      if (score >= 86) { tier = 'tier-best'; tierText = '★★★★★ 极力推荐'; }
+      else if (score >= 74) { tier = 'tier-good'; tierText = '★★★★☆ 推荐'; }
+      else if (score < 58) { tier = 'tier-low'; tierText = '★★☆☆☆ 不建议'; }
+
+      return { modId, mod, w, score, rainSeverity, tier, tierText, reason, warning };
+    }
+
+    function getRankedModulesForDay(dayNum) {
+      return FLEX_MODULE_ORDER
+        .map(id => evaluateModuleForDay(id, dayNum))
+        .sort((a, b) => b.score - a.score);
+    }
+
+    function assignDayModule(dayNum, modId) {
+      if (dayNum < 2 || dayNum > 6 || !FLEX_MODULES[modId]) return;
+      const occupiedDay = getAssignedDayOf(modId);
+      if (occupiedDay !== null && occupiedDay !== dayNum) {
+        const occMeta = DAYS_META[occupiedDay - 1];
+        showToast(`🔒 「${FLEX_MODULES[modId].short}」已排在 ${occMeta.shortDate}，行程严格互斥，请先取消该日安排`);
+        return;
+      }
+      daySchedule[dayNum] = modId;
+      scheduleIsUserCustom = true;
+      pickerExpanded = false;
+      saveSchedule();
+      renderDayTabs();
+      renderDayContent(false);
+      showToast(`✓ ${DAYS_META[dayNum - 1].shortDate} 已配置为：${FLEX_MODULES[modId].icon} ${FLEX_MODULES[modId].short}`);
+    }
+
+    function clearDayModule(dayNum) {
+      if (dayNum < 2 || dayNum > 6) return;
+      const old = daySchedule[dayNum];
+      if (!old) return;
+      daySchedule[dayNum] = null;
+      scheduleIsUserCustom = true;
+      pickerExpanded = true;
+      saveSchedule();
+      renderDayTabs();
+      renderDayContent(false);
+      showToast(`已取消 ${DAYS_META[dayNum - 1].shortDate} 的「${FLEX_MODULES[old].short}」，现可供其他日期选择`);
+    }
+
+    function clearAllFlexibleDays() {
+      daySchedule = { 2: null, 3: null, 4: null, 5: null, 6: null };
+      scheduleIsUserCustom = true;
+      pickerExpanded = true;
+      saveSchedule();
+      renderDayTabs();
+      renderDayContent(false);
+      if (document.getElementById('schedule-modal').classList.contains('open')) {
+        renderScheduleModalBody();
+      }
+      showToast('🧹 已清空 D2–D6 排期，可按天气逐日自由选择');
+    }
+
+    function autoArrangeByWeather() {
+      daySchedule = solveOptimalSchedule();
+      scheduleIsUserCustom = true;
+      pickerExpanded = false;
+      saveSchedule();
+      renderDayTabs();
+      renderDayContent(false);
+      if (document.getElementById('schedule-modal').classList.contains('open')) {
+        renderScheduleModalBody();
+      }
+      showToast('✨ 已按5日实时天气与休馆日一键优化最优互斥排期');
+    }
+
+    function togglePickerExpanded() {
+      pickerExpanded = !pickerExpanded;
+      renderDayContent(false);
     }
 
     function setKobePlan(opt) {
@@ -3454,14 +4373,68 @@
       try { localStorage.setItem(KOBE_STORAGE_KEY, opt); } catch (e) {}
       renderDayContent(false);
       showToast(opt === 'kingdom'
-        ? '🦌 D4 已切至备选：神户动物王国（全室内免预约）'
-        : '🍞 D4 已切回暂定：神户面包超人馆（记得提前网约票）');
+        ? '🦌 神户已切至：神户动物王国（全室内免预约）'
+        : '🍞 神户已切至：神户面包超人馆（记得提前网约票）');
     }
 
-    function shareCurrentPlanLink(btnEl) {
+    function shareScheduleLink(btnEl) {
       const base = window.location.origin + window.location.pathname;
-      const shareUrl = `${base}?plan=${currentPlan}&day=${currentDay}&kobe=${currentKobePlan}`;
-      copyTextToClipboard(shareUrl, btnEl, '✓ 方案链接已复制，可直接发家庭群');
+      const s = [2, 3, 4, 5, 6].map(d => daySchedule[d] || '-').join(',');
+      const shareUrl = `${base}?s=${s}&day=${currentDay}&kobe=${currentKobePlan}`;
+      copyTextToClipboard(shareUrl, btnEl, '✓ 排期链接已复制，可直接发家庭群');
+    }
+
+    function openScheduleModal() {
+      renderScheduleModalBody();
+      document.getElementById('schedule-modal').classList.add('open');
+    }
+
+    function closeScheduleModal() {
+      document.getElementById('schedule-modal').classList.remove('open');
+    }
+
+    function jumpToDayFromModal(dayNum) {
+      closeScheduleModal();
+      selectDay(dayNum, true);
+    }
+
+    function renderScheduleModalBody() {
+      const box = document.getElementById('schedule-modal-body');
+      if (!box) return;
+      const rows = DAYS_META.map(m => {
+        let title = '';
+        let sub = '';
+        if (m.fixed) {
+          const fd = FIXED_DAYS[m.day];
+          const w = getDayWeather(fd.city, m.dateStr);
+          title = `🔒 ${fd.title}`;
+          sub = `${w.wmo.icon} ${w.cityName} ${w.min}~${w.max}°C · 降水 ${w.pop}% · ${formatRainMm(w.rainMm)} / ${formatRainHrs(w.rainHrs)}`;
+        } else {
+          const modId = daySchedule[m.day];
+          if (modId && FLEX_MODULES[modId]) {
+            const ev = evaluateModuleForDay(modId, m.day);
+            title = `${ev.mod.icon} ${ev.mod.short} · ${ev.tierText.split(' ')[1]}`;
+            sub = `${ev.w.wmo.icon} ${ev.w.cityName} ${ev.w.min}~${ev.w.max}°C · ${formatRainMm(ev.w.rainMm)} / ${formatRainHrs(ev.w.rainHrs)}${m.airportCheckin ? ' · 晚住机场日航' : ''}`;
+          } else {
+            const best = getRankedModulesForDay(m.day)[0];
+            title = `⬜ 待配置（当日最推：${best.mod.icon}${best.mod.short}）`;
+            sub = `${best.w.wmo.icon} 参考 ${best.w.cityName} ${formatRainMm(best.w.rainMm)} / ${formatRainHrs(best.w.rainHrs)}${m.airportCheckin ? ' · 晚固定住机场日航' : ''}`;
+          }
+        }
+        return `
+          <div class="sched-row ${m.day === currentDay ? 'is-cur' : ''}">
+            <div style="min-width:0;flex:1;">
+              <div class="sched-day">DAY ${m.day} · ${m.shortDate}${m.airportCheckin ? ' · 🏨 机场日航' : ''}</div>
+              <div class="sched-name">${escapeHtml(title)}</div>
+              <div class="sched-meta">${escapeHtml(sub)}</div>
+            </div>
+            <div class="sched-right">
+              <button type="button" class="sched-go-btn" onclick="jumpToDayFromModal(${m.day})">${m.fixed ? '查看 →' : '去配置 →'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.innerHTML = `<div class="sched-list">${rows}</div>`;
     }
 
     function selectDay(day, scrollTop = true) {
@@ -3477,12 +4450,17 @@
       bar.innerHTML = '';
       DAYS_META.forEach(m => {
         const isToday = (m.dateStr === todayTokyoStr);
+        const modId = m.fixed ? null : daySchedule[m.day];
+        const subText = m.fixed ? m.fixedLabel : (modId && FLEX_MODULES[modId] ? FLEX_MODULES[modId].short : '待定');
+        const subCls = m.fixed ? 'fixed' : (modId ? '' : 'empty');
+
         const btn = document.createElement('button');
         btn.className = 'day-pill'
           + (m.day === currentDay ? ' active' : '')
-          + (isToday ? ' today' : '');
+          + (isToday ? ' today' : '')
+          + (!m.fixed && !modId ? ' unassigned' : '');
         btn.onclick = () => selectDay(m.day, true);
-        btn.innerHTML = `${m.pill}${isToday ? '<span class="today-chip">今</span>' : ''}${m.swappable ? '<span class="swap-dot" title="支持雨天预案对调"></span>' : ''}`;
+        btn.innerHTML = `<span>${m.pill}</span>${isToday ? '<span class="today-chip">今</span>' : ''}<span class="day-pill-sub ${subCls}">${subText}</span>`;
         bar.appendChild(btn);
         if (m.day === currentDay) {
           requestAnimationFrame(() => btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }));
@@ -3490,53 +4468,22 @@
       });
     }
 
-    function renderDayContent(scrollTop) {
-      const meta = DAYS_META[currentDay - 1];
-      const raw = ITINERARY[currentDay];
-      const data = raw.original
-        ? raw[currentPlan]
-        : (raw.kobeOptions ? raw.kobeOptions[currentKobePlan] : raw);
-      const w = getDayWeather(data.city, meta.dateStr);
-      const isToday = (meta.dateStr === todayTokyoStr);
-
-      let rainSuggestHtml = '';
-      if (currentDay === 2 && currentPlan === 'original' && w.pop >= 50) {
-        const w6Nara = getDayWeather('nara', '2026-12-23');
-        const msg = (w6Nara.pop < w.pop)
-          ? `☔ 12/19 奈良降水 ${w.pop}%（12/23 仅 ${w6Nara.pop}%），建议对调`
-          : `☔ 12/19 奈良降水 ${w.pop}%（12/23 为 ${w6Nara.pop}%），可按临行预报酌情切换`;
-        rainSuggestHtml = `
-          <div class="rain-suggest">
-            <span>${msg}</span>
-            <button class="rain-suggest-btn" type="button" onclick="setPlan('rainy', true)">一键切换</button>
-          </div>
-        `;
-      }
-
-      const rainyBannerHtml = (currentPlan === 'rainy' && meta.swappable)
-        ? `<div class="rainy-banner">
-             <span>☔ 雨天预案已开启：12/19 与 12/23 已对调，天气同步为「${w.cityName}」。</span>
-             <button class="share-plan-btn" type="button" onclick="shareCurrentPlanLink(this)">📤 分享链接</button>
-           </div>`
-        : '';
-
-      const kobeSwitchHtml = raw.kobeOptions
-        ? `<div class="day-subswitch" role="tablist" aria-label="神户备选方案">
-             <button type="button" class="sub-opt ${currentKobePlan === 'anpanman' ? 'active' : ''}" onclick="setKobePlan('anpanman')">🍞 暂定：面包超人馆</button>
-             <button type="button" class="sub-opt ${currentKobePlan === 'kingdom' ? 'active' : ''}" onclick="setKobePlan('kingdom')">🦌 备选：神户动物王国</button>
-           </div>`
-        : '';
-
+    function renderWeatherCardHtml(cityKey, dateStr, isToday) {
+      const w = getDayWeather(cityKey, dateStr);
       const nowLabel = isToday ? `此刻 ${w.currentTemp}°C` : `${w.cityName}实时 ${w.currentTemp}°C`;
+      const popCls = w.pop >= 70 ? 'heavy' : (w.pop >= 45 ? 'wet' : '');
+      const mmCls = w.rainMm >= 5 ? 'heavy' : (w.rainMm >= 1 ? 'wet' : '');
+      const hrsCls = w.rainHrs >= 4 ? 'heavy' : (w.rainHrs >= 1.5 ? 'wet' : '');
+      const spanText = (w.rainHrs > 0.05 && w.rainSpan) ? w.rainSpan : (w.rainHrs <= 0.05 ? '全天无雨' : '');
 
-      const weatherCardHtml = `
+      return `
         <div class="weather-card">
           <div class="weather-row-1">
             <div class="weather-left">
               <div class="weather-icon">${w.wmo.icon}</div>
               <div>
                 <div class="weather-city-desc">${w.cityName} · ${w.wmo.text}</div>
-                <div class="weather-temp-range">${w.min}°C ~ ${w.max}°C · 降水 ${w.pop}%</div>
+                <div class="weather-temp-range">${w.min}°C ~ ${w.max}°C</div>
               </div>
             </div>
             <div class="weather-right">
@@ -3547,11 +4494,93 @@
               </div>
             </div>
           </div>
-          ${rainSuggestHtml}
+          <div class="weather-metrics">
+            <div class="wm-box ${popCls}">
+              <div class="wm-lbl">☔ 降水概率</div>
+              <div class="wm-val">${w.pop}%</div>
+            </div>
+            <div class="wm-box ${mmCls}">
+              <div class="wm-lbl">💧 预计降水量</div>
+              <div class="wm-val">${formatRainMm(w.rainMm)}</div>
+            </div>
+            <div class="wm-box ${hrsCls}">
+              <div class="wm-lbl">⏱️ 降水持续</div>
+              <div class="wm-val">${formatRainHrs(w.rainHrs)}</div>
+              ${spanText ? `<div class="wm-sub">${escapeHtml(spanText)}</div>` : ''}
+            </div>
+          </div>
         </div>
       `;
+    }
 
-      const timelineHtml = data.timeline.map(it => {
+    function renderFlexPickerHtml(dayNum, assignedModId) {
+      const ranked = getRankedModulesForDay(dayNum);
+      const isOpen = !assignedModId || pickerExpanded;
+      const curMod = assignedModId ? FLEX_MODULES[assignedModId] : null;
+
+      const rowsHtml = ranked.map((ev, idx) => {
+        const occDay = getAssignedDayOf(ev.modId);
+        const isSelf = (occDay === dayNum);
+        const isLocked = (occDay !== null && occDay !== dayNum);
+        const occMeta = isLocked ? DAYS_META[occDay - 1] : null;
+
+        let rightBtnHtml = '';
+        if (isSelf) {
+          rightBtnHtml = `<button type="button" class="fp-act-btn chosen" onclick="clearDayModule(${dayNum})">✓ 已选 · 取消</button>`;
+        } else if (isLocked) {
+          rightBtnHtml = `
+            <button type="button" class="fp-act-btn locked" disabled title="行程严格互斥，请先在 ${occMeta.shortDate} 取消">🔒 已排 ${occMeta.pill}</button>
+            <button type="button" class="fp-jump-link" onclick="selectDay(${occDay}, true)">去${occMeta.pill}取消 →</button>
+          `;
+        } else {
+          rightBtnHtml = `<button type="button" class="fp-act-btn pick" onclick="assignDayModule(${dayNum}, '${ev.modId}')">选这一天</button>`;
+        }
+
+        return `
+          <div class="fp-opt ${isSelf ? 'is-selected' : ''} ${isLocked ? 'is-locked' : ''}" data-mod="${ev.modId}">
+            <div class="fp-opt-left">
+              <div class="fp-opt-row1">
+                <span class="fp-rank ${idx === 0 && !isLocked ? 'top' : ''}">${idx + 1}</span>
+                <span class="fp-name">${ev.mod.icon} ${ev.mod.short}</span>
+                <span class="fp-tier ${ev.tier}">${ev.tierText}</span>
+              </div>
+              <div class="fp-opt-row2">
+                ${ev.w.wmo.icon} ${ev.w.cityName} ${ev.w.pop}% · ${formatRainMm(ev.w.rainMm)} · ${formatRainHrs(ev.w.rainHrs)}${(ev.w.rainHrs > 0.05 && ev.w.rainSpan) ? `（${escapeHtml(ev.w.rainSpan)}）` : ''}｜${escapeHtml(ev.reason)}
+                ${ev.warning ? `<div class="fp-warn-txt">${escapeHtml(ev.warning)}</div>` : ''}
+              </div>
+            </div>
+            <div class="fp-opt-right">${rightBtnHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex-picker-card">
+          <div class="fp-head ${isOpen ? '' : 'collapsed'}">
+            <div class="fp-title">
+              <span>🎯</span>
+              <span>${curMod ? `当日已选：${curMod.icon} ${curMod.short}` : '请选择当日行程（按天气推荐排序）'}</span>
+            </div>
+            <div class="fp-head-actions">
+              ${curMod ? `<button type="button" class="fp-mini-btn danger" onclick="clearDayModule(${dayNum})">移除</button>` : ''}
+              ${curMod ? `<button type="button" class="fp-mini-btn pri" onclick="togglePickerExpanded()">${isOpen ? '收起 ▴' : '更换 / 天气排序 ▾'}</button>` : ''}
+            </div>
+          </div>
+          ${isOpen ? `
+            <div class="fp-body">
+              <div class="fp-subhint">
+                <span>按当日各城市天气推荐度由高到低排列 · 5天严格互斥</span>
+                <button type="button" class="fp-mini-btn" onclick="autoArrangeByWeather()">✨ 智能排期</button>
+              </div>
+              ${rowsHtml}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderTimelineItemsHtml(items) {
+      return items.map(it => {
         const card = it.taxiKey ? TAXI_CARDS[it.taxiKey] : null;
         const extraCard = it.extraTaxiKey ? TAXI_CARDS[it.extraTaxiKey] : null;
         let actionsHtml = '';
@@ -3565,7 +4594,7 @@
           `;
         }
         return `
-          <div class="tl-item">
+          <div class="tl-item ${it.fixedEnd ? 'tl-fixed-end' : ''}">
             <div class="tl-head">
               <span class="tl-time">${it.time}</span>
               <span class="tl-tag tag-${it.tag}">${it.tagText}</span>
@@ -3575,30 +4604,109 @@
           </div>
         `;
       }).join('');
+    }
 
-      const mealHtml = data.meal
-        ? `<div class="meal-box"><strong>🍽️ 推车友好兜底餐：</strong>${data.meal}</div>`
-        : '';
+    function renderDayContent(scrollTop) {
+      const meta = DAYS_META[currentDay - 1];
+      const isToday = (meta.dateStr === todayTokyoStr);
+
+      let weatherCity = 'osaka';
+      let pickerHtml = '';
+      let bodyHtml = '';
+
+      if (meta.fixed) {
+        const data = FIXED_DAYS[currentDay];
+        weatherCity = data.city;
+        bodyHtml = `
+          <div class="day-head-card">
+            <div class="day-head-top">
+              <div class="day-head-badges">
+                <span class="day-badge">DAY ${currentDay} · ${meta.fullDate}</span>
+                <span class="fixed-badge">🔒 固定不可调</span>
+              </div>
+              <span class="hotel-mini">🏨 ${meta.hotel}</span>
+            </div>
+            <h2 class="day-title">${data.title}</h2>
+            <div class="strategy-line"><strong>动线：</strong>${data.strategy}</div>
+          </div>
+          <div class="timeline">${renderTimelineItemsHtml(data.timeline)}</div>
+          ${data.meal ? `<div class="meal-box"><strong>🍽️ 推车友好兜底餐：</strong>${data.meal}</div>` : ''}
+          <div class="tips-box"><strong>💡 3岁带娃要点：</strong>${data.tips}</div>
+        `;
+      } else {
+        const modId = daySchedule[currentDay];
+        pickerHtml = renderFlexPickerHtml(currentDay, modId);
+        const day6Banner = meta.airportCheckin
+          ? `<div class="day6-checkin-banner">🏨 23号晚固定安排：上午退房寄存行李于馨乐庭难波，傍晚须取箱乘 Rapi:t 赴关西机场日航酒店 Check-in。</div>`
+          : '';
+
+        if (modId && FLEX_MODULES[modId]) {
+          const mod = FLEX_MODULES[modId];
+          const data = mod.kobeOptions ? mod.kobeOptions[currentKobePlan] : mod;
+          weatherCity = mod.city;
+
+          const kobeSwitchHtml = mod.kobeOptions
+            ? `<div class="day-subswitch" role="tablist" aria-label="神户备选方案">
+                 <button type="button" class="sub-opt ${currentKobePlan === 'kingdom' ? 'active' : ''}" onclick="setKobePlan('kingdom')">🦌 神户动物王国（免预约）</button>
+                 <button type="button" class="sub-opt ${currentKobePlan === 'anpanman' ? 'active' : ''}" onclick="setKobePlan('anpanman')">🍞 面包超人馆（需网约票）</button>
+               </div>`
+            : '';
+
+          let tlItems = data.timeline.map(x => ({ ...x }));
+          if (meta.airportCheckin) {
+            if (tlItems.length) {
+              tlItems[0] = {
+                ...tlItems[0],
+                desc: '退房并将大件行李免费寄存于馨乐庭难波前台，轻装出发！' + tlItems[0].desc
+              };
+            }
+            // 将晚间返程段替换为固定转场关西机场日航酒店 Check-in
+            tlItems = [...tlItems.slice(0, -1), DAY6_CHECKIN_STEP];
+          }
+
+          const ev = evaluateModuleForDay(modId, currentDay);
+          const warnLine = ev.warning
+            ? `<div class="day6-checkin-banner" style="background:#FFF2F0;border-color:#FFCCC7;color:#A8071A;">${escapeHtml(ev.warning)}</div>`
+            : '';
+
+          bodyHtml = `
+            ${day6Banner}
+            ${warnLine}
+            <div class="day-head-card">
+              <div class="day-head-top">
+                <div class="day-head-badges">
+                  <span class="day-badge">DAY ${currentDay} · ${meta.fullDate}</span>
+                  <span class="flex-badge">🧩 可灵活调配</span>
+                  ${mod.kobeOptions ? '<span class="flex-badge">🔀 双方案</span>' : ''}
+                </div>
+                <span class="hotel-mini">🏨 ${meta.hotel}</span>
+              </div>
+              <h2 class="day-title">${data.title}</h2>
+              ${kobeSwitchHtml}
+              <div class="strategy-line"><strong>动线：</strong>${data.strategy}${meta.airportCheckin ? '（晚间收尾改回酒店取行李转场关西机场日航 Check-in）' : ''}</div>
+            </div>
+            <div class="timeline">${renderTimelineItemsHtml(tlItems)}</div>
+            ${data.meal ? `<div class="meal-box"><strong>🍽️ 推车友好兜底餐：</strong>${data.meal}${meta.airportCheckin ? '（晚间抵达关西机场后可在日航餐厅、Aeroplaza 或楼下罗森解决）' : ''}</div>` : ''}
+            <div class="tips-box"><strong>💡 3岁带娃要点：</strong>${data.tips}</div>
+          `;
+        } else {
+          const topRec = getRankedModulesForDay(currentDay)[0];
+          weatherCity = topRec ? topRec.mod.city : 'osaka';
+          bodyHtml = `
+            ${day6Banner}
+            <div class="unassigned-card">
+              <div class="unassigned-title">DAY ${currentDay} · ${meta.fullDate} 尚未配置行程</div>
+              <div class="unassigned-sub">请在上方按当日天气推荐度任选一个未占用的行程（已排在其他天的行程严格互斥不可重选）。</div>
+            </div>
+            ${meta.airportCheckin ? `<div class="timeline">${renderTimelineItemsHtml([DAY6_CHECKIN_STEP])}</div>` : ''}
+          `;
+        }
+      }
 
       document.getElementById('day-content').innerHTML = `
-        ${weatherCardHtml}
-        ${rainyBannerHtml}
-        <div class="day-head-card">
-          <div class="day-head-top">
-            <div class="day-head-badges">
-              <span class="day-badge">DAY ${currentDay} · ${meta.fullDate}</span>
-              ${meta.swappable ? '<span class="swap-badge">🔁 可对调</span>' : ''}
-              ${raw.kobeOptions ? '<span class="swap-badge">🔀 双方案</span>' : ''}
-            </div>
-            <span class="hotel-mini">🏨 ${data.hotel}</span>
-          </div>
-          <h2 class="day-title">${data.title}</h2>
-          ${kobeSwitchHtml}
-          <div class="strategy-line"><strong>动线：</strong>${data.strategy}</div>
-        </div>
-        <div class="timeline">${timelineHtml}</div>
-        ${mealHtml}
-        <div class="tips-box"><strong>💡 3岁带娃要点：</strong>${data.tips}</div>
+        ${renderWeatherCardHtml(weatherCity, meta.dateStr, isToday)}
+        ${pickerHtml}
+        ${bodyHtml}
         <div class="day-pager">
           <button class="pager-btn" type="button" ${currentDay === 1 ? 'disabled' : ''} onclick="selectDay(${currentDay - 1}, true)">← 上一天</button>
           <button class="pager-btn" type="button" ${currentDay === 7 ? 'disabled' : ''} onclick="selectDay(${currentDay + 1}, true)">下一天 →</button>
@@ -3798,10 +4906,27 @@
         `;
       }
 
+      if (p.cat === 'food') {
+        const rows = (p.menuRows || []).map(g =>
+          `<div class="goods-row"><span class="goods-tag">${escapeHtml(g.tag)}</span><span class="goods-desc">${escapeHtml(g.desc)}</span></div>`
+        ).join('');
+        return `
+          <details class="place-expand" ontoggle="syncToggleAllBtn()">
+            <summary>
+              <span class="expand-left">🍽️ 餐点一览</span>
+              <span class="expand-right"><span class="expand-state-txt"></span><span class="expand-arrow">▾</span></span>
+            </summary>
+            <div class="place-expand-body">
+              <div class="goods-list">${rows}</div>
+            </div>
+          </details>
+        `;
+      }
+
       return `
         <details class="place-expand" ontoggle="syncToggleAllBtn()">
           <summary>
-            <span class="expand-left">✨ 景点特色与推荐理由</span>
+            <span class="expand-left">✨ 观光特色与推荐理由</span>
             <span class="expand-right"><span class="expand-state-txt"></span><span class="expand-arrow">▾</span></span>
           </summary>
           <div class="place-expand-body">
@@ -3815,7 +4940,8 @@
       const catMeta = {
         shop:   { cls: 'cat-shop',   label: '🛍️ 购物',     hlCls: 'hl-shop',   hlPrefix: '👶 母婴友好：' },
         market: { cls: 'cat-market', label: '🍼 母婴/超市', hlCls: 'hl-market', hlPrefix: '🏪 ' },
-        spot:   { cls: 'cat-spot',   label: '🎡 景点',     hlCls: 'hl-spot',   hlPrefix: '👨‍👩‍👧 亲子友好：' }
+        spot:   { cls: 'cat-spot',   label: '🎡 观光',     hlCls: 'hl-spot',   hlPrefix: '👨‍👩‍👧 亲子友好：' },
+        food:   { cls: 'cat-food',   label: '🍽️ 餐厅',     hlCls: 'hl-food',   hlPrefix: '🪑 亲子家庭餐厅：' }
       }[p.cat];
       const isFav = !!(favs && favs[p.id]);
 
@@ -3864,10 +4990,11 @@
         metaEl.textContent = `★ 仅显示收藏 · 当前「${curLabel}」下共 ${curCount} 处（总收藏 ${totalFav} 处）`;
       } else {
         const metaTexts = {
-          all:    `共 ${PLACES_DATA.length} 处 · 按购物 / 母婴超市 / 景点分组（展开栏默认收起）`,
+          all:    `共 ${PLACES_DATA.length} 处 · 按购物 / 母婴超市 / 观光 / 餐厅分组（展开栏默认收起）`,
           shop:   `共 ${getPlaceTabCount('shop', favs)} 家母婴友好女装商场 · 点击「品牌一览」看30–40岁日系/法式欧式品牌`,
           market: `共 ${getPlaceTabCount('market', favs)} 家大型/母婴超市（不含上述购物中心）· 点击「商品一览」看可买品类`,
-          spot:   `共 ${getPlaceTabCount('spot', favs)} 处亲子友好景点（行程内 + 推荐参考）· 展开看一句话推荐`
+          spot:   `共 ${getPlaceTabCount('spot', favs)} 处亲子友好观光点（行程内 + 推荐参考）· 展开看一句话推荐`,
+          food:   `共 ${getPlaceTabCount('food', favs)} 家四城大空间家庭餐厅 · 必配儿童餐椅/多带儿童餐，点击「餐点一览」查看`
         };
         metaEl.textContent = metaTexts[currentPlaceTab] || '';
       }
@@ -3897,9 +5024,10 @@
              </div>`;
       } else if (currentPlaceTab === 'all') {
         const groups = [
-          { cat: 'shop',   title: '🛍️ 购物中心',     sub: '母婴友好 · 30–40岁女装' },
+          { cat: 'shop',   title: '🛍️ 购物中心',       sub: '母婴友好 · 30–40岁女装' },
           { cat: 'market', title: '🍼 母婴 / 大型超市', sub: '不含上述购物中心' },
-          { cat: 'spot',   title: '🎡 亲子友好景点',   sub: '行程内 + 推荐参考' }
+          { cat: 'spot',   title: '🎡 亲子观光',       sub: '行程内 + 推荐参考' },
+          { cat: 'food',   title: '🍽️ 四城家庭餐厅',   sub: '空间大 · 必有儿童餐椅' }
         ];
         html = groups.map(g => {
           const items = pool.filter(p => p.cat === g.cat);
@@ -3919,7 +5047,7 @@
         if (inItems.length) {
           parts.push(`
             <div class="spots-group-head">
-              <span class="spots-group-title">📌 行程内亲子景点（${inItems.length}）</span>
+              <span class="spots-group-title">📌 行程内亲子观光（${inItems.length}）</span>
               <span class="spots-group-sub">已纳入 7 天行程</span>
             </div>
             ${inItems.map(p => renderPlaceCard(p, false, favs)).join('')}
@@ -3935,6 +5063,24 @@
           `);
         }
         html = parts.join('');
+      } else if (currentPlaceTab === 'food') {
+        const cityGroups = [
+          { key: 'osaka', title: '🐙 大阪（难波 / 梅田 / USJ / 关西机场）', sub: '大空间 · 儿童餐椅' },
+          { key: 'nara',  title: '🦌 奈良（近铁站 / 奈良公园）',           sub: '喂鹿顺路 · 推车友好' },
+          { key: 'kyoto', title: '🚂 京都（梅小路 / 京都站）',               sub: '铁道馆周边 · 亲子餐厅' },
+          { key: 'kobe',  title: '⛵ 神户（港湾 umie / 三宫）',              sub: '海景大卡座 · 换乘顺路' }
+        ];
+        html = cityGroups.map(cg => {
+          const items = pool.filter(p => p.cat === 'food' && p.cityGroup === cg.key);
+          if (!items.length) return '';
+          return `
+            <div class="spots-group-head">
+              <span class="spots-group-title">${cg.title}（${items.length}）</span>
+              <span class="spots-group-sub">${cg.sub}</span>
+            </div>
+            ${items.map(p => renderPlaceCard(p, false, favs)).join('')}
+          `;
+        }).join('');
       } else {
         const items = pool.filter(p => p.cat === currentPlaceTab);
         html = items.map(p => renderPlaceCard(p, false, favs)).join('');
@@ -4055,33 +5201,17 @@
     document.getElementById('driver-modal').addEventListener('click', function(e) {
       if (e.target === this) closeTaxiModal();
     });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTaxiModal(); });
-
-    /* ================= 机酒页工具：取消提醒、本机备忘录、汇率换算 ================= */
-    function renderCancelWarn() {
-      let ack = false;
-      try { ack = localStorage.getItem(CANCEL_WARN_KEY) === '1'; } catch (e) {}
-      const card = document.getElementById('cancel-warn-card');
-      const txt = document.getElementById('cancel-warn-text');
-      const btn = document.getElementById('cancel-warn-btn');
-      if (ack) {
-        card.classList.add('done');
-        txt.innerHTML = '✓ 已确认取消「阪急大阪格蘭龍仕柏酒店」旧订单';
-        btn.textContent = '撤销';
-      } else {
-        card.classList.remove('done');
-        txt.innerHTML = '<strong>⚠️ 行前提醒：</strong>请确认已取消此前预订的「阪急大阪格蘭龍仕柏酒店」，避免临期扣费。';
-        btn.textContent = '已取消';
+    document.getElementById('schedule-modal').addEventListener('click', function(e) {
+      if (e.target === this) closeScheduleModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeTaxiModal();
+        closeScheduleModal();
       }
-    }
+    });
 
-    function toggleCancelWarn() {
-      let ack = false;
-      try { ack = localStorage.getItem(CANCEL_WARN_KEY) === '1'; } catch (e) {}
-      try { localStorage.setItem(CANCEL_WARN_KEY, ack ? '0' : '1'); } catch (e) {}
-      renderCancelWarn();
-    }
-
+    /* ================= 机酒页工具：本机备忘录、汇率换算 ================= */
     function loadPrivateNotes() {
       try {
         const val = localStorage.getItem(PRIVATE_NOTE_KEY) || '';
@@ -4157,7 +5287,17 @@
         const raw = localStorage.getItem(CHECKLIST_ITEMS_KEY);
         if (raw !== null) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) return parsed;
+          if (Array.isArray(parsed)) {
+            let changed = false;
+            parsed.forEach(it => {
+              if (it && it.id === 'c16' && it.text === '若 D4 去神户面包超人馆，提前网约 10:30/11:00 时段票（选动物王国免预约）') {
+                it.text = '若神户日选面包超人馆，提前网约上午时段票（选动物王国免预约）';
+                changed = true;
+              }
+            });
+            if (changed) saveChecklistItems(parsed);
+            return parsed;
+          }
         }
       } catch (e) {}
       // 首次加载：兼容迁移旧版自定义项 + 14项预设清单
@@ -4296,7 +5436,6 @@
       renderDayContent(false);
       renderPlaceTabs();
       renderPlacesList();
-      renderCancelWarn();
       loadPrivateNotes();
       fetchFxRates(false);
       renderChecklist();
