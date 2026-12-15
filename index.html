@@ -281,6 +281,10 @@
       color: var(--text-sub);
       background: var(--bg-paper);
     }
+    .day-pill-sub.locked {
+      color: #9A5B00;
+      background: #FFF3D1;
+    }
     .day-pill.active .day-pill-sub {
       background: rgba(255,255,255,0.22);
       color: #FFFFFF;
@@ -479,7 +483,19 @@
       border-color: #FFCCC7;
       color: #B42318;
     }
+    .fp-mini-btn.lock-on {
+      background: #FFF3D1;
+      border-color: #EBC365;
+      color: #9A5B00;
+    }
     .fp-mini-btn:active { transform: scale(0.95); }
+    .flex-picker-card.is-day-locked {
+      border-color: #E8CF96;
+      background: #FFFDF7;
+    }
+    .flex-picker-card.is-day-locked .fp-head {
+      background: #FFF9EB;
+    }
 
     .fp-body {
       padding: 8px 10px 10px;
@@ -679,6 +695,184 @@
       background: #FFFFFF;
       border: 1px solid var(--border);
       color: var(--indigo);
+    }
+    .sched-lock-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+    .sched-lock-btn.locked {
+      background: #FFF3D1;
+      border-color: #EBC365;
+      color: #9A5B00;
+    }
+    .sched-lock-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* ================= 每日手动填写补充行程卡片 ================= */
+    .custom-plan-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .cp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .cp-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .cp-cnt {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .cp-phase-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .cp-phase-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+    }
+    .cp-phase-chip.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+    }
+    .cp-form {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .cp-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .cp-input:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+    .cp-add-btn {
+      flex-shrink: 0;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+    }
+    .cp-add-btn:active { transform: scale(0.96); }
+    .cp-empty {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      padding: 2px 2px 0;
+    }
+    .cp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cp-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: 9px;
+      background: var(--bg-paper);
+      border: 1px solid #EFE8DC;
+      cursor: pointer;
+    }
+    .cp-item.done { opacity: 0.65; }
+    .cp-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      border: 2px solid #C8BFB3;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #FFFFFF;
+      background: #FFFFFF;
+    }
+    .cp-item.done .cp-check {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .cp-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .cp-phase-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .cp-text {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+    .cp-item.done .cp-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .cp-del-btn {
+      flex-shrink: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .cp-del-btn:hover, .cp-del-btn:active {
+      background: #FFF2F0;
+      color: #A8071A;
     }
 
     /* ================= 单日行程卡片 ================= */
@@ -4059,8 +4253,10 @@
       { id: 'c15', text: '纸巾、湿巾与便携小零食' }
     ];
 
-    /* ================= 5. 状态管理与灵活排期引擎（严格互斥 + 天气推荐排序） ================= */
+    /* ================= 5. 状态管理与灵活排期引擎（严格互斥 + 天气推荐排序 + 锁定 + 手动补充行程） ================= */
     const SCHEDULE_STORAGE_KEY = 'kansai_2026_flex_schedule_v1';
+    const LOCKED_DAYS_STORAGE_KEY = 'kansai_2026_locked_days_v1';
+    const CUSTOM_DAY_PLAN_KEY = 'kansai_2026_custom_day_plans_v1';
     const KOBE_STORAGE_KEY = 'kansai_2026_kobe_v2';
     const LAST_DAY_STORAGE_KEY = 'kansai_2026_last_day_v2';
     const CHECK_STORAGE_KEY = 'kansai_2026_checklist_v2';
@@ -4070,11 +4266,15 @@
     const PRIVATE_NOTE_KEY = 'kansai_2026_private_notes_v2';
     const FX_STORAGE_KEY = 'kansai_2026_fx_v2';
 
+    const CUSTOM_PLAN_PHASES = ['补充', '上午', '中午', '下午', '傍晚', '晚间'];
+
     let currentTab = 'itinerary';
     let currentDay = 1;
     let daySchedule = { 2: null, 3: null, 4: null, 5: null, 6: null };
+    let lockedDays = {};
     let scheduleIsUserCustom = false;
     let pickerExpanded = false;
+    let currentCustomPhase = '补充';
     let currentKobePlan = 'kingdom';
     let currentPlaceTab = 'all';
     let onlyFavPlaces = false;
@@ -4101,6 +4301,33 @@
       try { localStorage.setItem(SCHEDULE_STORAGE_KEY, JSON.stringify(daySchedule)); } catch (e) {}
     }
 
+    function saveLockedDays() {
+      try { localStorage.setItem(LOCKED_DAYS_STORAGE_KEY, JSON.stringify(lockedDays)); } catch (e) {}
+    }
+
+    function sanitizeLockedDays(raw) {
+      const clean = {};
+      [2, 3, 4, 5, 6].forEach(d => {
+        if (raw && (raw[d] || raw[String(d)]) && daySchedule[d]) {
+          clean[d] = true;
+        }
+      });
+      return clean;
+    }
+
+    function isPastDay(dayNum) {
+      const m = DAYS_META[dayNum - 1];
+      return Boolean(m && !m.fixed && m.dateStr < todayTokyoStr);
+    }
+
+    function isDayManuallyLocked(dayNum) {
+      return Boolean(lockedDays[dayNum] && daySchedule[dayNum]);
+    }
+
+    function isDayProtected(dayNum) {
+      return Boolean(daySchedule[dayNum] && (isDayManuallyLocked(dayNum) || isPastDay(dayNum)));
+    }
+
     function getAssignedDayOf(modId) {
       for (const d of [2, 3, 4, 5, 6]) {
         if (daySchedule[d] === modId) return d;
@@ -4108,43 +4335,119 @@
       return null;
     }
 
-    function solveOptimalSchedule() {
-      const days = [2, 3, 4, 5, 6];
-      const mods = [...FLEX_MODULE_ORDER];
+    function solveOptimalSchedule(respectLocks = false) {
+      const allDays = [2, 3, 4, 5, 6];
+      const fixedMap = {};
+      const usedMods = new Set();
+
+      if (respectLocks) {
+        allDays.forEach(d => {
+          if (isDayProtected(d) && daySchedule[d]) {
+            fixedMap[d] = daySchedule[d];
+            usedMods.add(daySchedule[d]);
+          }
+        });
+      }
+
+      const freeDays = allDays.filter(d => !fixedMap[d]);
+      const freeMods = FLEX_MODULE_ORDER.filter(m => !usedMods.has(m));
       let bestScore = -1;
       let bestPerm = null;
 
       function permute(idx, used, cur, sum) {
-        if (idx === days.length) {
+        if (idx === freeDays.length) {
           if (sum > bestScore) {
             bestScore = sum;
             bestPerm = [...cur];
           }
           return;
         }
-        const d = days[idx];
-        for (let i = 0; i < mods.length; i++) {
+        const d = freeDays[idx];
+        for (let i = 0; i < freeMods.length; i++) {
           if (used[i]) continue;
           used[i] = true;
-          const ev = evaluateModuleForDay(mods[i], d);
-          cur.push(mods[i]);
+          const ev = evaluateModuleForDay(freeMods[i], d);
+          cur.push(freeMods[i]);
           permute(idx + 1, used, cur, sum + ev.score);
           cur.pop();
           used[i] = false;
         }
       }
-      permute(0, Array(mods.length).fill(false), [], 0);
+      permute(0, Array(freeMods.length).fill(false), [], 0);
 
       const res = { 2: null, 3: null, 4: null, 5: null, 6: null };
-      if (bestPerm) days.forEach((d, i) => { res[d] = bestPerm[i]; });
+      allDays.forEach(d => { if (fixedMap[d]) res[d] = fixedMap[d]; });
+      if (bestPerm) freeDays.forEach((d, i) => { res[d] = bestPerm[i]; });
       return res;
+    }
+
+    function loadCustomDayPlans() {
+      try {
+        const obj = JSON.parse(localStorage.getItem(CUSTOM_DAY_PLAN_KEY) || '{}');
+        return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveCustomDayPlans(obj) {
+      try { localStorage.setItem(CUSTOM_DAY_PLAN_KEY, JSON.stringify(obj)); } catch (e) {}
+    }
+
+    function selectCustomPlanPhase(phase) {
+      currentCustomPhase = phase;
+      document.querySelectorAll('.cp-phase-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-phase') === phase);
+      });
+    }
+
+    function addCustomDayPlan(e, dateStr) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('custom-plan-input');
+      const text = (input && input.value || '').trim();
+      if (!text) return;
+      const all = loadCustomDayPlans();
+      const list = Array.isArray(all[dateStr]) ? all[dateStr] : [];
+      list.push({
+        id: 'dp_' + Date.now(),
+        phase: currentCustomPhase || '补充',
+        text,
+        done: false
+      });
+      all[dateStr] = list;
+      saveCustomDayPlans(all);
+      renderDayContent(false);
+      showToast('✓ 已添加到当日补充行程');
+    }
+
+    function toggleCustomDayPlan(dateStr, id) {
+      const all = loadCustomDayPlans();
+      const list = Array.isArray(all[dateStr]) ? all[dateStr] : [];
+      const target = list.find(it => it.id === id);
+      if (!target) return;
+      target.done = !target.done;
+      all[dateStr] = list;
+      saveCustomDayPlans(all);
+      renderDayContent(false);
+    }
+
+    function deleteCustomDayPlan(e, dateStr, id) {
+      if (e) e.stopPropagation();
+      const all = loadCustomDayPlans();
+      const list = (Array.isArray(all[dateStr]) ? all[dateStr] : []).filter(it => it.id !== id);
+      if (list.length) all[dateStr] = list;
+      else delete all[dateStr];
+      saveCustomDayPlans(all);
+      renderDayContent(false);
+      showToast('已删除该条补充行程');
     }
 
     function initStateFromUrlAndStorage() {
       const params = new URLSearchParams(window.location.search);
       const urlSched = params.get('s');
+      const urlLock = params.get('lock');
       const urlKobe = params.get('kobe');
       const urlDay = parseInt(params.get('day'), 10);
+
+      todayTokyoStr = getTokyoDateStr();
 
       // 先尝试同步载入本地天气缓存，便于首次打开即按最新天气算最优默认排期
       const cachedW = loadWeatherCache();
@@ -4172,9 +4475,25 @@
           }
         } catch (e) {}
         if (!loaded) {
-          daySchedule = solveOptimalSchedule();
+          daySchedule = solveOptimalSchedule(false);
           scheduleIsUserCustom = false;
         }
+      }
+
+      // 1a. 恢复手动锁定日期
+      if (urlLock !== null) {
+        const parsedLocks = {};
+        urlLock.split(',').forEach(v => {
+          const n = parseInt(v, 10);
+          if (n >= 2 && n <= 6) parsedLocks[n] = true;
+        });
+        lockedDays = sanitizeLockedDays(parsedLocks);
+        saveLockedDays();
+      } else {
+        try {
+          const rawLock = localStorage.getItem(LOCKED_DAYS_STORAGE_KEY);
+          lockedDays = rawLock ? sanitizeLockedDays(JSON.parse(rawLock)) : {};
+        } catch (e) { lockedDays = {}; }
       }
 
       // 1b. 恢复神户双方案（动物王国 / 面包超人馆）
@@ -4306,8 +4625,44 @@
         .sort((a, b) => b.score - a.score);
     }
 
+    function toggleDayLock(dayNum) {
+      if (dayNum < 2 || dayNum > 6) return;
+      if (!daySchedule[dayNum]) {
+        showToast('请先为该日选择一个行程再锁定');
+        return;
+      }
+      if (isPastDay(dayNum)) {
+        showToast('已过日期自动锁定保护');
+        return;
+      }
+      const next = !lockedDays[dayNum];
+      if (next) {
+        lockedDays[dayNum] = true;
+        pickerExpanded = false;
+      } else {
+        delete lockedDays[dayNum];
+      }
+      scheduleIsUserCustom = true;
+      saveSchedule();
+      saveLockedDays();
+      renderDayTabs();
+      renderDayContent(false);
+      if (document.getElementById('schedule-modal').classList.contains('open')) {
+        renderScheduleModalBody();
+      }
+      const m = DAYS_META[dayNum - 1];
+      const mod = FLEX_MODULES[daySchedule[dayNum]];
+      showToast(next
+        ? `🔒 已锁定 ${m.shortDate}「${mod.short}」，智能排期与清空时将保留不动`
+        : `🔓 已解锁 ${m.shortDate}「${mod.short}」，现可自由调整`);
+    }
+
     function assignDayModule(dayNum, modId) {
       if (dayNum < 2 || dayNum > 6 || !FLEX_MODULES[modId]) return;
+      if (isDayProtected(dayNum)) {
+        showToast('🔒 该日已锁定，请先解锁再调整');
+        return;
+      }
       const occupiedDay = getAssignedDayOf(modId);
       if (occupiedDay !== null && occupiedDay !== dayNum) {
         const occMeta = DAYS_META[occupiedDay - 1];
@@ -4325,19 +4680,32 @@
 
     function clearDayModule(dayNum) {
       if (dayNum < 2 || dayNum > 6) return;
+      if (isDayProtected(dayNum)) {
+        showToast('🔒 该日已锁定，请先点「解锁」再移除');
+        return;
+      }
       const old = daySchedule[dayNum];
       if (!old) return;
       daySchedule[dayNum] = null;
+      delete lockedDays[dayNum];
       scheduleIsUserCustom = true;
       pickerExpanded = true;
       saveSchedule();
+      saveLockedDays();
       renderDayTabs();
       renderDayContent(false);
       showToast(`已取消 ${DAYS_META[dayNum - 1].shortDate} 的「${FLEX_MODULES[old].short}」，现可供其他日期选择`);
     }
 
     function clearAllFlexibleDays() {
-      daySchedule = { 2: null, 3: null, 4: null, 5: null, 6: null };
+      const keptCount = [2, 3, 4, 5, 6].filter(d => isDayProtected(d)).length;
+      if (keptCount === 5) {
+        showToast('🔒 5天均已锁定，如需清空请先解锁部分日期');
+        return;
+      }
+      [2, 3, 4, 5, 6].forEach(d => {
+        if (!isDayProtected(d)) daySchedule[d] = null;
+      });
       scheduleIsUserCustom = true;
       pickerExpanded = true;
       saveSchedule();
@@ -4346,11 +4714,18 @@
       if (document.getElementById('schedule-modal').classList.contains('open')) {
         renderScheduleModalBody();
       }
-      showToast('🧹 已清空 D2–D6 排期，可按天气逐日自由选择');
+      showToast(keptCount > 0
+        ? `🧹 已保留 ${keptCount} 天锁定行程，其余 ${5 - keptCount} 天已清空`
+        : '🧹 已清空 D2–D6 排期，可按天气逐日自由选择');
     }
 
     function autoArrangeByWeather() {
-      daySchedule = solveOptimalSchedule();
+      const lockedCount = [2, 3, 4, 5, 6].filter(d => isDayProtected(d)).length;
+      if (lockedCount === 5) {
+        showToast('🔒 5天均已锁定，如需按天气重排请先解锁部分日期');
+        return;
+      }
+      daySchedule = solveOptimalSchedule(true);
       scheduleIsUserCustom = true;
       pickerExpanded = false;
       saveSchedule();
@@ -4359,7 +4734,9 @@
       if (document.getElementById('schedule-modal').classList.contains('open')) {
         renderScheduleModalBody();
       }
-      showToast('✨ 已按5日实时天气与休馆日一键优化最优互斥排期');
+      showToast(lockedCount > 0
+        ? `✨ 已锁定保留 ${lockedCount} 天，其余 ${5 - lockedCount} 天已按最新天气优化排期`
+        : '✨ 已按5日实时天气与休馆日一键优化最优互斥排期');
     }
 
     function togglePickerExpanded() {
@@ -4380,7 +4757,8 @@
     function shareScheduleLink(btnEl) {
       const base = window.location.origin + window.location.pathname;
       const s = [2, 3, 4, 5, 6].map(d => daySchedule[d] || '-').join(',');
-      const shareUrl = `${base}?s=${s}&day=${currentDay}&kobe=${currentKobePlan}`;
+      const locks = [2, 3, 4, 5, 6].filter(d => isDayManuallyLocked(d)).join(',');
+      const shareUrl = `${base}?s=${s}${locks ? '&lock=' + locks : ''}&day=${currentDay}&kobe=${currentKobePlan}`;
       copyTextToClipboard(shareUrl, btnEl, '✓ 排期链接已复制，可直接发家庭群');
     }
 
@@ -4401,9 +4779,14 @@
     function renderScheduleModalBody() {
       const box = document.getElementById('schedule-modal-body');
       if (!box) return;
+      const allCustomPlans = loadCustomDayPlans();
       const rows = DAYS_META.map(m => {
         let title = '';
         let sub = '';
+        let lockBtnHtml = '';
+        const customCnt = Array.isArray(allCustomPlans[m.dateStr]) ? allCustomPlans[m.dateStr].length : 0;
+        const customTag = customCnt ? ` · ✍️${customCnt}条补充` : '';
+
         if (m.fixed) {
           const fd = FIXED_DAYS[m.day];
           const w = getDayWeather(fd.city, m.dateStr);
@@ -4411,25 +4794,32 @@
           sub = `${w.wmo.icon} ${w.cityName} ${w.min}~${w.max}°C · 降水 ${w.pop}% · ${formatRainMm(w.rainMm)} / ${formatRainHrs(w.rainHrs)}`;
         } else {
           const modId = daySchedule[m.day];
+          const past = isPastDay(m.day);
+          const locked = isDayManuallyLocked(m.day);
           if (modId && FLEX_MODULES[modId]) {
             const ev = evaluateModuleForDay(modId, m.day);
             title = `${ev.mod.icon} ${ev.mod.short} · ${ev.tierText.split(' ')[1]}`;
             sub = `${ev.w.wmo.icon} ${ev.w.cityName} ${ev.w.min}~${ev.w.max}°C · ${formatRainMm(ev.w.rainMm)} / ${formatRainHrs(ev.w.rainHrs)}${m.airportCheckin ? ' · 晚住机场日航' : ''}`;
+            lockBtnHtml = past
+              ? `<button type="button" class="sched-lock-btn locked" disabled title="已过日期自动锁定">🔒 已过</button>`
+              : `<button type="button" class="sched-lock-btn ${locked ? 'locked' : ''}" onclick="toggleDayLock(${m.day})">${locked ? '🔒 已锁' : '🔓 锁定'}</button>`;
           } else {
             const best = getRankedModulesForDay(m.day)[0];
             title = `⬜ 待配置（当日最推：${best.mod.icon}${best.mod.short}）`;
             sub = `${best.w.wmo.icon} 参考 ${best.w.cityName} ${formatRainMm(best.w.rainMm)} / ${formatRainHrs(best.w.rainHrs)}${m.airportCheckin ? ' · 晚固定住机场日航' : ''}`;
           }
         }
+        const isProtected = m.fixed || isDayProtected(m.day);
         return `
           <div class="sched-row ${m.day === currentDay ? 'is-cur' : ''}">
             <div style="min-width:0;flex:1;">
-              <div class="sched-day">DAY ${m.day} · ${m.shortDate}${m.airportCheckin ? ' · 🏨 机场日航' : ''}</div>
+              <div class="sched-day">DAY ${m.day} · ${m.shortDate}${m.airportCheckin ? ' · 🏨 机场日航' : ''}${customTag}</div>
               <div class="sched-name">${escapeHtml(title)}</div>
               <div class="sched-meta">${escapeHtml(sub)}</div>
             </div>
             <div class="sched-right">
-              <button type="button" class="sched-go-btn" onclick="jumpToDayFromModal(${m.day})">${m.fixed ? '查看 →' : '去配置 →'}</button>
+              ${lockBtnHtml}
+              <button type="button" class="sched-go-btn" onclick="jumpToDayFromModal(${m.day})">${isProtected ? '查看 →' : '去配置 →'}</button>
             </div>
           </div>
         `;
@@ -4451,8 +4841,11 @@
       DAYS_META.forEach(m => {
         const isToday = (m.dateStr === todayTokyoStr);
         const modId = m.fixed ? null : daySchedule[m.day];
-        const subText = m.fixed ? m.fixedLabel : (modId && FLEX_MODULES[modId] ? FLEX_MODULES[modId].short : '待定');
-        const subCls = m.fixed ? 'fixed' : (modId ? '' : 'empty');
+        const locked = !m.fixed && isDayProtected(m.day);
+        const subText = m.fixed
+          ? m.fixedLabel
+          : (modId && FLEX_MODULES[modId] ? `${locked ? '🔒' : ''}${FLEX_MODULES[modId].short}` : '待定');
+        const subCls = m.fixed ? 'fixed' : (locked ? 'locked' : (modId ? '' : 'empty'));
 
         const btn = document.createElement('button');
         btn.className = 'day-pill'
@@ -4515,32 +4908,35 @@
 
     function renderFlexPickerHtml(dayNum, assignedModId) {
       const ranked = getRankedModulesForDay(dayNum);
-      const isOpen = !assignedModId || pickerExpanded;
+      const past = isPastDay(dayNum);
+      const locked = isDayProtected(dayNum);
+      const isOpen = !locked && (!assignedModId || pickerExpanded);
       const curMod = assignedModId ? FLEX_MODULES[assignedModId] : null;
 
       const rowsHtml = ranked.map((ev, idx) => {
         const occDay = getAssignedDayOf(ev.modId);
         const isSelf = (occDay === dayNum);
-        const isLocked = (occDay !== null && occDay !== dayNum);
-        const occMeta = isLocked ? DAYS_META[occDay - 1] : null;
+        const isOccupiedElsewhere = (occDay !== null && occDay !== dayNum);
+        const occMeta = isOccupiedElsewhere ? DAYS_META[occDay - 1] : null;
+        const occProtected = isOccupiedElsewhere && isDayProtected(occDay);
 
         let rightBtnHtml = '';
         if (isSelf) {
           rightBtnHtml = `<button type="button" class="fp-act-btn chosen" onclick="clearDayModule(${dayNum})">✓ 已选 · 取消</button>`;
-        } else if (isLocked) {
+        } else if (isOccupiedElsewhere) {
           rightBtnHtml = `
-            <button type="button" class="fp-act-btn locked" disabled title="行程严格互斥，请先在 ${occMeta.shortDate} 取消">🔒 已排 ${occMeta.pill}</button>
-            <button type="button" class="fp-jump-link" onclick="selectDay(${occDay}, true)">去${occMeta.pill}取消 →</button>
+            <button type="button" class="fp-act-btn locked" disabled title="行程严格互斥，请先在 ${occMeta.shortDate} ${occProtected ? '解锁并' : ''}取消">🔒 ${occProtected ? '已锁' : '已排'} ${occMeta.pill}</button>
+            <button type="button" class="fp-jump-link" onclick="selectDay(${occDay}, true)">${occProtected ? `查看${occMeta.pill} →` : `去${occMeta.pill}取消 →`}</button>
           `;
         } else {
           rightBtnHtml = `<button type="button" class="fp-act-btn pick" onclick="assignDayModule(${dayNum}, '${ev.modId}')">选这一天</button>`;
         }
 
         return `
-          <div class="fp-opt ${isSelf ? 'is-selected' : ''} ${isLocked ? 'is-locked' : ''}" data-mod="${ev.modId}">
+          <div class="fp-opt ${isSelf ? 'is-selected' : ''} ${isOccupiedElsewhere ? 'is-locked' : ''}" data-mod="${ev.modId}">
             <div class="fp-opt-left">
               <div class="fp-opt-row1">
-                <span class="fp-rank ${idx === 0 && !isLocked ? 'top' : ''}">${idx + 1}</span>
+                <span class="fp-rank ${idx === 0 && !isOccupiedElsewhere ? 'top' : ''}">${idx + 1}</span>
                 <span class="fp-name">${ev.mod.icon} ${ev.mod.short}</span>
                 <span class="fp-tier ${ev.tier}">${ev.tierText}</span>
               </div>
@@ -4554,17 +4950,29 @@
         `;
       }).join('');
 
+      let headActionsHtml = '';
+      if (curMod) {
+        if (past) {
+          headActionsHtml = `<span class="fp-mini-btn lock-on">已过自动锁定</span>`;
+        } else if (locked) {
+          headActionsHtml = `<button type="button" class="fp-mini-btn lock-on" onclick="toggleDayLock(${dayNum})">🔓 解锁调整</button>`;
+        } else {
+          headActionsHtml = `
+            <button type="button" class="fp-mini-btn" onclick="toggleDayLock(${dayNum})" title="锁定后智能排期与清空不会改写当天">🔒 锁定</button>
+            <button type="button" class="fp-mini-btn danger" onclick="clearDayModule(${dayNum})">移除</button>
+            <button type="button" class="fp-mini-btn pri" onclick="togglePickerExpanded()">${isOpen ? '收起 ▴' : '更换 ▾'}</button>
+          `;
+        }
+      }
+
       return `
-        <div class="flex-picker-card">
+        <div class="flex-picker-card ${locked ? 'is-day-locked' : ''}">
           <div class="fp-head ${isOpen ? '' : 'collapsed'}">
             <div class="fp-title">
-              <span>🎯</span>
-              <span>${curMod ? `当日已选：${curMod.icon} ${curMod.short}` : '请选择当日行程（按天气推荐排序）'}</span>
+              <span>${locked ? '🔒' : '🎯'}</span>
+              <span>${curMod ? `${locked ? (past ? '已过锁定：' : '已锁定：') : '当日已选：'}${curMod.icon} ${curMod.short}` : '请选择当日行程（按天气推荐排序）'}</span>
             </div>
-            <div class="fp-head-actions">
-              ${curMod ? `<button type="button" class="fp-mini-btn danger" onclick="clearDayModule(${dayNum})">移除</button>` : ''}
-              ${curMod ? `<button type="button" class="fp-mini-btn pri" onclick="togglePickerExpanded()">${isOpen ? '收起 ▴' : '更换 / 天气排序 ▾'}</button>` : ''}
-            </div>
+            <div class="fp-head-actions">${headActionsHtml}</div>
           </div>
           ${isOpen ? `
             <div class="fp-body">
@@ -4575,6 +4983,41 @@
               ${rowsHtml}
             </div>
           ` : ''}
+        </div>
+      `;
+    }
+
+    function renderCustomDayPlanCard(dateStr) {
+      const all = loadCustomDayPlans();
+      const items = Array.isArray(all[dateStr]) ? all[dateStr] : [];
+      const phaseChipsHtml = CUSTOM_PLAN_PHASES.map(ph =>
+        `<button type="button" class="cp-phase-chip ${ph === currentCustomPhase ? 'active' : ''}" data-phase="${ph}" onclick="selectCustomPlanPhase('${ph}')">${ph}</button>`
+      ).join('');
+
+      const listHtml = items.length
+        ? `<div class="cp-list">${items.map(it => `
+             <div class="cp-item ${it.done ? 'done' : ''}" onclick="toggleCustomDayPlan('${dateStr}', '${it.id}')">
+               <div class="cp-check">${it.done ? '✓' : ''}</div>
+               <div class="cp-body">
+                 ${it.phase ? `<span class="cp-phase-tag">${escapeHtml(it.phase)}</span>` : ''}
+                 <div class="cp-text">${escapeHtml(it.text)}</div>
+               </div>
+               <button type="button" class="cp-del-btn" aria-label="删除" title="删除此条" onclick="deleteCustomDayPlan(event, '${dateStr}', '${it.id}')">✕</button>
+             </div>
+           `).join('')}</div>`
+        : `<div class="cp-empty">暂无补充行程；如有约饭、预约、代购或临时加点等特殊需求可直接记录在此（保存在本机）。</div>`;
+
+      return `
+        <div class="custom-plan-card">
+          <div class="cp-head">
+            <div class="cp-title"><span>✍️ 当日手动补充行程</span>${items.length ? `<span class="cp-cnt">${items.length}项</span>` : ''}</div>
+          </div>
+          <div class="cp-phase-row" aria-label="补充行程时段标签">${phaseChipsHtml}</div>
+          <form class="cp-form" onsubmit="addCustomDayPlan(event, '${dateStr}')">
+            <input id="custom-plan-input" class="cp-input" type="text" maxlength="120" placeholder="填写当天临时安排、餐厅预约或代购备忘…" />
+            <button type="submit" class="cp-add-btn">添加</button>
+          </form>
+          ${listHtml}
         </div>
       `;
     }
@@ -4707,6 +5150,7 @@
         ${renderWeatherCardHtml(weatherCity, meta.dateStr, isToday)}
         ${pickerHtml}
         ${bodyHtml}
+        ${renderCustomDayPlanCard(meta.dateStr)}
         <div class="day-pager">
           <button class="pager-btn" type="button" ${currentDay === 1 ? 'disabled' : ''} onclick="selectDay(${currentDay - 1}, true)">← 上一天</button>
           <button class="pager-btn" type="button" ${currentDay === 7 ? 'disabled' : ''} onclick="selectDay(${currentDay + 1}, true)">下一天 →</button>
