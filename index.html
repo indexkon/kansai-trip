@@ -335,21 +335,49 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      min-width: 0;
+      flex: 1;
     }
     .weather-icon {
       font-size: 24px;
       line-height: 1;
+      flex-shrink: 0;
     }
     .weather-city-desc {
       font-size: 13.5px;
       font-weight: 800;
       color: var(--text-main);
     }
+    .weather-temp-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 3px 6px;
+      margin-top: 2px;
+    }
     .weather-temp-range {
-      font-size: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--indigo);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .weather-temp-core-tag {
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--indigo);
-      margin-top: 2px;
+      background: var(--indigo-soft);
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .weather-temp-allday {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .weather-right {
       text-align: right;
@@ -472,6 +500,8 @@
       background: var(--bg-paper);
       border: 1px solid var(--border);
       color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .fp-mini-btn.pri {
       background: var(--primary-soft);
@@ -2525,11 +2555,11 @@
       }
     }
 
-    /* ================= 1. Open-Meteo 实时天气配置与离线兜底（含降水量 + 降水持续时间与时段） ================= */
-    const WEATHER_API = 'https://api.open-meteo.com/v1/forecast?latitude=34.666,34.685,34.987,34.679,34.434&longitude=135.502,135.843,135.742,135.186,135.244&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,precipitation_hours&hourly=precipitation&current=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=16';
+    /* ================= 1. Open-Meteo 实时天气配置与离线兜底（核心出行时段 09:00–20:00 温度/降雨 + 全天温度参考） ================= */
+    const WEATHER_API = 'https://api.open-meteo.com/v1/forecast?latitude=34.666,34.685,34.987,34.679,34.434&longitude=135.502,135.843,135.742,135.186,135.244&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,precipitation_hours&hourly=temperature_2m,precipitation,precipitation_probability,weather_code&current=temperature_2m,weather_code&timezone=Asia%2FTokyo&forecast_days=16';
     const CITY_KEYS = ['osaka', 'nara', 'kyoto', 'kobe', 'kix'];
     const CITY_NAMES = { osaka: '大阪', nara: '奈良', kyoto: '京都', kobe: '神户', kix: '关西机场' };
-    const WEATHER_CACHE_KEY = 'kansai_2026_weather_cache_v3';
+    const WEATHER_CACHE_KEY = 'kansai_2026_weather_cache_v4';
     const CACHE_TTL_MS = 30 * 60 * 1000;
 
     const FALLBACK_WEATHER = {
@@ -2539,61 +2569,61 @@
         osaka: {
           currentTemp: 13, currentCode: 2,
           daily: {
-            '2026-12-18': { code: 61, max: 15, min: 8, pop: 60, rainMm: 3.2, rainHrs: 3, rainSpan: '14点–17点' },
-            '2026-12-19': { code: 61, max: 14, min: 7, pop: 75, rainMm: 6.8, rainHrs: 5, rainSpan: '10点–15点' },
-            '2026-12-20': { code: 3,  max: 13, min: 6, pop: 35, rainMm: 0.6, rainHrs: 1, rainSpan: '15点–16点' },
-            '2026-12-21': { code: 80, max: 13, min: 6, pop: 55, rainMm: 2.8, rainHrs: 2, rainSpan: '12点–14点' },
-            '2026-12-22': { code: 1,  max: 12, min: 5, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-23': { code: 0,  max: 13, min: 5, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-24': { code: 1,  max: 12, min: 5, pop: 20, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+            '2026-12-18': { code: 61, coreCode: 61, max: 15, min: 8, coreMax: 15, coreMin: 11, coreAvg: 13.0, pop: 60, corePop: 60, rainMm: 3.2, coreRainMm: 3.2, rainHrs: 3, coreRainHrs: 3, rainSpan: '14点–17点', coreRainSpan: '14点–17点' },
+            '2026-12-19': { code: 61, coreCode: 61, max: 14, min: 7, coreMax: 14, coreMin: 10, coreAvg: 12.0, pop: 75, corePop: 75, rainMm: 6.8, coreRainMm: 6.8, rainHrs: 5, coreRainHrs: 5, rainSpan: '10点–15点', coreRainSpan: '10点–15点' },
+            '2026-12-20': { code: 3,  coreCode: 3,  max: 13, min: 6, coreMax: 13, coreMin: 9,  coreAvg: 11.2, pop: 35, corePop: 35, rainMm: 0.6, coreRainMm: 0.6, rainHrs: 1, coreRainHrs: 1, rainSpan: '15点–16点', coreRainSpan: '15点–16点' },
+            '2026-12-21': { code: 80, coreCode: 80, max: 13, min: 6, coreMax: 13, coreMin: 9,  coreAvg: 11.0, pop: 55, corePop: 55, rainMm: 2.8, coreRainMm: 2.8, rainHrs: 2, coreRainHrs: 2, rainSpan: '12点–14点', coreRainSpan: '12点–14点' },
+            '2026-12-22': { code: 1,  coreCode: 1,  max: 12, min: 5, coreMax: 12, coreMin: 8,  coreAvg: 10.2, pop: 15, corePop: 15, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-23': { code: 0,  coreCode: 0,  max: 13, min: 5, coreMax: 13, coreMin: 9,  coreAvg: 11.2, pop: 10, corePop: 10, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-24': { code: 1,  coreCode: 1,  max: 12, min: 5, coreMax: 12, coreMin: 8,  coreAvg: 10.0, pop: 20, corePop: 20, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' }
           }
         },
         nara: {
           currentTemp: 12, currentCode: 2,
           daily: {
-            '2026-12-18': { code: 61, max: 14, min: 7, pop: 65, rainMm: 3.6, rainHrs: 3, rainSpan: '14点–17点' },
-            '2026-12-19': { code: 61, max: 13, min: 6, pop: 80, rainMm: 7.4, rainHrs: 6, rainSpan: '10点–16点' },
-            '2026-12-20': { code: 2,  max: 12, min: 5, pop: 30, rainMm: 0.4, rainHrs: 1, rainSpan: '15点–16点' },
-            '2026-12-21': { code: 80, max: 12, min: 5, pop: 55, rainMm: 2.5, rainHrs: 2, rainSpan: '12点–14点' },
-            '2026-12-22': { code: 1,  max: 11, min: 4, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-23': { code: 0,  max: 12, min: 4, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-24': { code: 1,  max: 11, min: 4, pop: 20, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+            '2026-12-18': { code: 61, coreCode: 61, max: 14, min: 7, coreMax: 14, coreMin: 10, coreAvg: 12.0, pop: 65, corePop: 65, rainMm: 3.6, coreRainMm: 3.6, rainHrs: 3, coreRainHrs: 3, rainSpan: '14点–17点', coreRainSpan: '14点–17点' },
+            '2026-12-19': { code: 61, coreCode: 61, max: 13, min: 6, coreMax: 13, coreMin: 9,  coreAvg: 11.0, pop: 80, corePop: 80, rainMm: 7.4, coreRainMm: 7.4, rainHrs: 6, coreRainHrs: 6, rainSpan: '10点–16点', coreRainSpan: '10点–16点' },
+            '2026-12-20': { code: 2,  coreCode: 2,  max: 12, min: 5, coreMax: 12, coreMin: 8,  coreAvg: 10.2, pop: 30, corePop: 30, rainMm: 0.4, coreRainMm: 0.4, rainHrs: 1, coreRainHrs: 1, rainSpan: '15点–16点', coreRainSpan: '15点–16点' },
+            '2026-12-21': { code: 80, coreCode: 80, max: 12, min: 5, coreMax: 12, coreMin: 8,  coreAvg: 10.0, pop: 55, corePop: 55, rainMm: 2.5, coreRainMm: 2.5, rainHrs: 2, coreRainHrs: 2, rainSpan: '12点–14点', coreRainSpan: '12点–14点' },
+            '2026-12-22': { code: 1,  coreCode: 1,  max: 11, min: 4, coreMax: 11, coreMin: 7,  coreAvg: 9.4,  pop: 15, corePop: 15, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-23': { code: 0,  coreCode: 0,  max: 12, min: 4, coreMax: 12, coreMin: 8,  coreAvg: 10.4, pop: 10, corePop: 10, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-24': { code: 1,  coreCode: 1,  max: 11, min: 4, coreMax: 11, coreMin: 7,  coreAvg: 9.2,  pop: 20, corePop: 20, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' }
           }
         },
         kyoto: {
           currentTemp: 11, currentCode: 3,
           daily: {
-            '2026-12-18': { code: 61, max: 14, min: 7, pop: 65, rainMm: 4.0, rainHrs: 4, rainSpan: '13点–17点' },
-            '2026-12-19': { code: 61, max: 13, min: 6, pop: 80, rainMm: 8.2, rainHrs: 6, rainSpan: '9点–15点' },
-            '2026-12-20': { code: 61, max: 12, min: 6, pop: 65, rainMm: 3.5, rainHrs: 3, rainSpan: '13点–16点' },
-            '2026-12-21': { code: 3,  max: 12, min: 5, pop: 45, rainMm: 1.4, rainHrs: 2, rainSpan: '11点–13点' },
-            '2026-12-22': { code: 1,  max: 11, min: 4, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-23': { code: 0,  max: 12, min: 4, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-24': { code: 1,  max: 11, min: 4, pop: 20, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+            '2026-12-18': { code: 61, coreCode: 61, max: 14, min: 7, coreMax: 14, coreMin: 10, coreAvg: 12.0, pop: 65, corePop: 65, rainMm: 4.0, coreRainMm: 4.0, rainHrs: 4, coreRainHrs: 4, rainSpan: '13点–17点', coreRainSpan: '13点–17点' },
+            '2026-12-19': { code: 61, coreCode: 61, max: 13, min: 6, coreMax: 13, coreMin: 9,  coreAvg: 11.0, pop: 80, corePop: 80, rainMm: 8.2, coreRainMm: 8.2, rainHrs: 6, coreRainHrs: 6, rainSpan: '9点–15点', coreRainSpan: '9点–15点' },
+            '2026-12-20': { code: 61, coreCode: 61, max: 12, min: 6, coreMax: 12, coreMin: 9,  coreAvg: 10.5, pop: 65, corePop: 65, rainMm: 3.5, coreRainMm: 3.5, rainHrs: 3, coreRainHrs: 3, rainSpan: '13点–16点', coreRainSpan: '13点–16点' },
+            '2026-12-21': { code: 3,  coreCode: 3,  max: 12, min: 5, coreMax: 12, coreMin: 8,  coreAvg: 10.0, pop: 45, corePop: 45, rainMm: 1.4, coreRainMm: 1.4, rainHrs: 2, coreRainHrs: 2, rainSpan: '11点–13点', coreRainSpan: '11点–13点' },
+            '2026-12-22': { code: 1,  coreCode: 1,  max: 11, min: 4, coreMax: 11, coreMin: 7,  coreAvg: 9.2,  pop: 15, corePop: 15, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-23': { code: 0,  coreCode: 0,  max: 12, min: 4, coreMax: 12, coreMin: 8,  coreAvg: 10.2, pop: 10, corePop: 10, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-24': { code: 1,  coreCode: 1,  max: 11, min: 4, coreMax: 11, coreMin: 7,  coreAvg: 9.0,  pop: 20, corePop: 20, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' }
           }
         },
         kobe: {
           currentTemp: 13, currentCode: 2,
           daily: {
-            '2026-12-18': { code: 61, max: 15, min: 8, pop: 60, rainMm: 3.0, rainHrs: 3, rainSpan: '14点–17点' },
-            '2026-12-19': { code: 61, max: 14, min: 7, pop: 70, rainMm: 6.0, rainHrs: 5, rainSpan: '10点–15点' },
-            '2026-12-20': { code: 3,  max: 13, min: 6, pop: 40, rainMm: 0.8, rainHrs: 1, rainSpan: '14点–15点' },
-            '2026-12-21': { code: 80, max: 13, min: 7, pop: 60, rainMm: 3.2, rainHrs: 3, rainSpan: '11点–14点' },
-            '2026-12-22': { code: 1,  max: 12, min: 6, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-23': { code: 0,  max: 13, min: 6, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-24': { code: 1,  max: 12, min: 6, pop: 20, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+            '2026-12-18': { code: 61, coreCode: 61, max: 15, min: 8, coreMax: 15, coreMin: 11, coreAvg: 13.0, pop: 60, corePop: 60, rainMm: 3.0, coreRainMm: 3.0, rainHrs: 3, coreRainHrs: 3, rainSpan: '14点–17点', coreRainSpan: '14点–17点' },
+            '2026-12-19': { code: 61, coreCode: 61, max: 14, min: 7, coreMax: 14, coreMin: 10, coreAvg: 12.0, pop: 70, corePop: 70, rainMm: 6.0, coreRainMm: 6.0, rainHrs: 5, coreRainHrs: 5, rainSpan: '10点–15点', coreRainSpan: '10点–15点' },
+            '2026-12-20': { code: 3,  coreCode: 3,  max: 13, min: 6, coreMax: 13, coreMin: 9,  coreAvg: 11.2, pop: 40, corePop: 40, rainMm: 0.8, coreRainMm: 0.8, rainHrs: 1, coreRainHrs: 1, rainSpan: '14点–15点', coreRainSpan: '14点–15点' },
+            '2026-12-21': { code: 80, coreCode: 80, max: 13, min: 7, coreMax: 13, coreMin: 10, coreAvg: 11.4, pop: 60, corePop: 60, rainMm: 3.2, coreRainMm: 3.2, rainHrs: 3, coreRainHrs: 3, rainSpan: '11点–14点', coreRainSpan: '11点–14点' },
+            '2026-12-22': { code: 1,  coreCode: 1,  max: 12, min: 6, coreMax: 12, coreMin: 9,  coreAvg: 10.6, pop: 15, corePop: 15, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-23': { code: 0,  coreCode: 0,  max: 13, min: 6, coreMax: 13, coreMin: 9,  coreAvg: 11.2, pop: 10, corePop: 10, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-24': { code: 1,  coreCode: 1,  max: 12, min: 6, coreMax: 12, coreMin: 9,  coreAvg: 10.5, pop: 20, corePop: 20, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' }
           }
         },
         kix: {
           currentTemp: 13, currentCode: 1,
           daily: {
-            '2026-12-18': { code: 61, max: 15, min: 9, pop: 55, rainMm: 2.5, rainHrs: 2, rainSpan: '15点–17点' },
-            '2026-12-19': { code: 61, max: 14, min: 8, pop: 70, rainMm: 5.5, rainHrs: 4, rainSpan: '11点–15点' },
-            '2026-12-20': { code: 2,  max: 13, min: 7, pop: 30, rainMm: 0.4, rainHrs: 1, rainSpan: '14点–15点' },
-            '2026-12-21': { code: 80, max: 13, min: 7, pop: 50, rainMm: 2.0, rainHrs: 2, rainSpan: '12点–14点' },
-            '2026-12-22': { code: 1,  max: 12, min: 6, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-23': { code: 0,  max: 13, min: 6, pop: 10, rainMm: 0.0, rainHrs: 0, rainSpan: '' },
-            '2026-12-24': { code: 1,  max: 12, min: 6, pop: 15, rainMm: 0.0, rainHrs: 0, rainSpan: '' }
+            '2026-12-18': { code: 61, coreCode: 61, max: 15, min: 9, coreMax: 15, coreMin: 11, coreAvg: 13.0, pop: 55, corePop: 55, rainMm: 2.5, coreRainMm: 2.5, rainHrs: 2, coreRainHrs: 2, rainSpan: '15点–17点', coreRainSpan: '15点–17点' },
+            '2026-12-19': { code: 61, coreCode: 61, max: 14, min: 8, coreMax: 14, coreMin: 11, coreAvg: 12.4, pop: 70, corePop: 70, rainMm: 5.5, coreRainMm: 5.5, rainHrs: 4, coreRainHrs: 4, rainSpan: '11点–15点', coreRainSpan: '11点–15点' },
+            '2026-12-20': { code: 2,  coreCode: 2,  max: 13, min: 7, coreMax: 13, coreMin: 10, coreAvg: 11.5, pop: 30, corePop: 30, rainMm: 0.4, coreRainMm: 0.4, rainHrs: 1, coreRainHrs: 1, rainSpan: '14点–15点', coreRainSpan: '14点–15点' },
+            '2026-12-21': { code: 80, coreCode: 80, max: 13, min: 7, coreMax: 13, coreMin: 10, coreAvg: 11.5, pop: 50, corePop: 50, rainMm: 2.0, coreRainMm: 2.0, rainHrs: 2, coreRainHrs: 2, rainSpan: '12点–14点', coreRainSpan: '12点–14点' },
+            '2026-12-22': { code: 1,  coreCode: 1,  max: 12, min: 6, coreMax: 12, coreMin: 9,  coreAvg: 10.6, pop: 15, corePop: 15, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-23': { code: 0,  coreCode: 0,  max: 13, min: 6, coreMax: 13, coreMin: 9,  coreAvg: 11.2, pop: 10, corePop: 10, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' },
+            '2026-12-24': { code: 1,  coreCode: 1,  max: 12, min: 6, coreMax: 12, coreMin: 9,  coreAvg: 10.5, pop: 15, corePop: 15, rainMm: 0.0, coreRainMm: 0.0, rainHrs: 0, coreRainHrs: 0, rainSpan: '', coreRainSpan: '' }
           }
         }
       }
@@ -2703,18 +2733,50 @@
           const item = list[idx];
           if (!item) return;
 
-          // 汇总逐小时降水量，提取每天的降水起止时段
-          const wetHoursByDate = {};
+          // 按日期汇总逐小时数据，提取核心出行时段（09:00–20:00）的温度与降雨指标
+          const hourlyByDate = {};
           const hTimes = (item.hourly && item.hourly.time) || [];
-          const hPrec = (item.hourly && item.hourly.precipitation) || [];
+          const hTemps = (item.hourly && item.hourly.temperature_2m) || [];
+          const hPrec  = (item.hourly && item.hourly.precipitation) || [];
+          const hPop   = (item.hourly && item.hourly.precipitation_probability) || [];
+          const hCodes = (item.hourly && item.hourly.weather_code) || [];
+
           hTimes.forEach((tStr, hi) => {
+            const dPart = tStr.slice(0, 10);
+            const hPart = parseInt(tStr.slice(11, 13), 10);
+            if (isNaN(hPart)) return;
+            if (!hourlyByDate[dPart]) {
+              hourlyByDate[dPart] = {
+                allWetHours: [],
+                coreWetHours: [],
+                coreTemps: [],
+                corePops: [],
+                coreCodes: [],
+                coreRainMm: 0
+              };
+            }
+            const bucket = hourlyByDate[dPart];
             const pVal = Number(hPrec[hi]) || 0;
-            if (pVal >= 0.1) {
-              const dPart = tStr.slice(0, 10);
-              const hPart = parseInt(tStr.slice(11, 13), 10);
-              if (!isNaN(hPart)) {
-                if (!wetHoursByDate[dPart]) wetHoursByDate[dPart] = [];
-                wetHoursByDate[dPart].push(hPart);
+            if (pVal >= 0.1) bucket.allWetHours.push(hPart);
+
+            // 温度覆盖 09:00 至 20:00（含20:00 返程整点温度）
+            if (hPart >= 9 && hPart <= 20) {
+              const tVal = hTemps[hi];
+              if (tVal !== null && tVal !== undefined && !isNaN(Number(tVal))) {
+                bucket.coreTemps.push(Number(tVal));
+              }
+            }
+            // 降雨与天气现象覆盖 09:00–20:00 的 11 个小时段（h=9..19 对应 9点–10点 至 19点–20点）
+            if (hPart >= 9 && hPart <= 19) {
+              bucket.coreRainMm += pVal;
+              if (pVal >= 0.1) bucket.coreWetHours.push(hPart);
+              const popVal = hPop[hi];
+              if (popVal !== null && popVal !== undefined && !isNaN(Number(popVal))) {
+                bucket.corePops.push(Number(popVal));
+              }
+              const cVal = hCodes[hi];
+              if (cVal !== null && cVal !== undefined && !isNaN(Number(cVal))) {
+                bucket.coreCodes.push(Number(cVal));
               }
             }
           });
@@ -2722,16 +2784,47 @@
           const dailyMap = {};
           const times = (item.daily && item.daily.time) || [];
           times.forEach((dateStr, i) => {
+            const bucket = hourlyByDate[dateStr];
             const rawMm = item.daily.precipitation_sum ? item.daily.precipitation_sum[i] : 0;
             const rawHrs = item.daily.precipitation_hours ? item.daily.precipitation_hours[i] : 0;
+            const allMax = Math.round(item.daily.temperature_2m_max[i]);
+            const allMin = Math.round(item.daily.temperature_2m_min[i]);
+            const allPop = item.daily.precipitation_probability_max[i] ?? 0;
+            const allCode = item.daily.weather_code[i];
+
+            const hasCoreTemps = Boolean(bucket && bucket.coreTemps.length);
+            const coreMax = hasCoreTemps ? Math.round(Math.max(...bucket.coreTemps)) : allMax;
+            const coreMin = hasCoreTemps ? Math.round(Math.min(...bucket.coreTemps)) : allMin;
+            const coreAvg = hasCoreTemps
+              ? Math.round((bucket.coreTemps.reduce((a, b) => a + b, 0) / bucket.coreTemps.length) * 10) / 10
+              : Math.round(((allMin + allMax) / 2) * 10) / 10;
+
+            const coreRainMm = bucket ? Math.round(bucket.coreRainMm * 10) / 10 : Math.round((Number(rawMm) || 0) * 10) / 10;
+            const coreRainHrs = bucket ? bucket.coreWetHours.length : Math.round((Number(rawHrs) || 0) * 2) / 2;
+            const coreRainSpan = bucket ? computeRainSpan(bucket.coreWetHours) : '';
+            const corePop = (bucket && bucket.corePops.length)
+              ? Math.round(Math.max(...bucket.corePops))
+              : allPop;
+            const coreCode = (bucket && bucket.coreCodes.length)
+              ? Math.max(...bucket.coreCodes)
+              : allCode;
+
             dailyMap[dateStr] = {
-              code: item.daily.weather_code[i],
-              max: Math.round(item.daily.temperature_2m_max[i]),
-              min: Math.round(item.daily.temperature_2m_min[i]),
-              pop: item.daily.precipitation_probability_max[i] ?? 0,
+              code: allCode,
+              coreCode,
+              max: allMax,
+              min: allMin,
+              coreMax,
+              coreMin,
+              coreAvg,
+              pop: allPop,
+              corePop,
               rainMm: Math.round((Number(rawMm) || 0) * 10) / 10,
+              coreRainMm,
               rainHrs: Math.round((Number(rawHrs) || 0) * 2) / 2,
-              rainSpan: computeRainSpan(wetHoursByDate[dateStr])
+              coreRainHrs,
+              rainSpan: bucket ? computeRainSpan(bucket.allWetHours) : '',
+              coreRainSpan
             };
           });
           nextData.cities[key] = {
@@ -2751,7 +2844,7 @@
         if (document.getElementById('schedule-modal').classList.contains('open')) {
           renderScheduleModalBody();
         }
-        if (force) showToast('✓ 实时天气与降水时段已更新');
+        if (force) showToast('✓ 实时天气与 9–20 点核心指标已更新');
       } catch (err) {
         renderDayContent(false);
         if (force) showToast('⚠️ 当前离线/网络异常，显示缓存或参考天气');
@@ -2769,16 +2862,34 @@
         ? liveCity.currentTemp
         : (fbCity ? fbCity.currentTemp : 13);
       const dayIsLive = Boolean(weatherStore.isLive && liveDay);
+      const coreCode = d.coreCode ?? d.code;
+      const coreMax = d.coreMax ?? d.max;
+      const coreMin = d.coreMin ?? Math.min(d.max, d.min + 2);
+      const coreAvg = d.coreAvg ?? Math.round(((coreMin + coreMax) / 2) * 10) / 10;
+      const corePop = d.corePop ?? d.pop ?? 0;
+      const coreRainMm = d.coreRainMm ?? d.rainMm ?? 0;
+      const coreRainHrs = d.coreRainHrs ?? d.rainHrs ?? 0;
+      const coreRainSpan = d.coreRainSpan ?? d.rainSpan ?? '';
+
       return {
         cityName: CITY_NAMES[cityKey] || '大阪',
         code: d.code,
-        wmo: decodeWMO(d.code),
+        coreCode,
+        wmo: decodeWMO(coreCode),
+        allWmo: decodeWMO(d.code),
         max: d.max,
         min: d.min,
+        coreMax,
+        coreMin,
+        coreAvg,
         pop: d.pop ?? 0,
+        corePop,
         rainMm: d.rainMm ?? 0,
+        coreRainMm,
         rainHrs: d.rainHrs ?? 0,
+        coreRainHrs,
         rainSpan: d.rainSpan || '',
+        coreRainSpan,
         currentTemp: curTemp,
         isLive: dayIsLive,
         updatedText: dayIsLive ? weatherStore.updatedText : '离线参考'
@@ -4535,60 +4646,83 @@
       document.getElementById('main-viewport').scrollTo({ top: 0 });
     }
 
-    /* ---------- 基于实时降水概率 + 降水量 + 降水时长 + 休馆日的每日推荐度评估 ---------- */
+    /* ---------- 基于核心出行时段（09:00–20:00）温度 + 降雨 + 休馆日的每日推荐度评估 ---------- */
     function evaluateModuleForDay(modId, dayNum) {
       const mod = FLEX_MODULES[modId];
       const meta = DAYS_META[dayNum - 1];
       const w = getDayWeather(mod.city, meta.dateStr);
 
-      const isRainCode = (w.code >= 51 && w.code <= 99);
-      const mmScore = Math.min(45, (Number(w.rainMm) || 0) * 4.2);
-      const hrsScore = Math.min(35, (Number(w.rainHrs) || 0) * 4.5);
-      const popScore = Math.max(0, ((Number(w.pop) || 0) - 15) * 0.30);
-      const rainSeverity = Math.min(100, Math.round(mmScore + hrsScore + popScore + (isRainCode && w.rainMm < 0.2 ? 6 : 0)));
+      // 1. 核心时段（9–20点）降雨严重度（0–100）
+      const isRainCode = (w.coreCode >= 51 && w.coreCode <= 99);
+      const mmScore = Math.min(45, (Number(w.coreRainMm) || 0) * 4.5);
+      const hrsScore = Math.min(35, (Number(w.coreRainHrs) || 0) * 5.0);
+      const popScore = Math.max(0, ((Number(w.corePop) || 0) - 15) * 0.30);
+      const rainSeverity = Math.min(100, Math.round(mmScore + hrsScore + popScore + (isRainCode && w.coreRainMm < 0.2 ? 6 : 0)));
+
+      // 2. 核心时段（9–20点）温度体感系数（以关西12月10°C为基准：偏暖利户外，偏冷利室内恒温）
+      const coreAvg = Number.isFinite(w.coreAvg) ? w.coreAvg : (w.coreMin + w.coreMax) / 2;
+      const coldPenalty = Math.max(0, (10 - coreAvg) * 2.2) + (w.coreMin <= 5 ? (5 - w.coreMin) * 1.0 : 0);
+      const warmBonus = Math.max(0, Math.min(6, (coreAvg - 10) * 1.4));
+      const isMild = (coreAvg >= 11.5);
+      const isCold = (coreAvg < 7.5 || w.coreMax <= 9);
 
       let score = 75;
       let reason = '';
       let warning = '';
 
-      const isSunny = (w.code <= 1);
-      const dryLabel = isSunny ? '晴朗无雨' : '无雨干爽';
+      const isSunny = (w.coreCode <= 1);
+      const dryLabel = isMild
+        ? (isSunny ? '9–20点晴暖无雨' : '9–20点温和无雨')
+        : (isCold ? '9–20点无雨偏冷' : (isSunny ? '9–20点晴朗无雨' : '9–20点无雨干爽'));
 
       if (mod.indoorType === 'outdoor') {
-        // 奈良：纯户外草坪喂鹿，晴朗干燥体验满分，有雨大幅降分
-        score = Math.round(95 - rainSeverity * 0.85);
-        if (rainSeverity <= 15) reason = `${dryLabel}，户外草坪喂鹿与拍照体验最佳`;
-        else if (rainSeverity <= 38) reason = '偶有短时阵雨，带推车雨罩可灵活逛';
-        else reason = '降雨较明显，户外草坪推车喂鹿体验受阻';
+        // 奈良：纯户外草坪喂鹿，9–20点温暖干燥体验满分，降雨或严寒大幅降分
+        score = Math.round(92 - rainSeverity * 0.85 + warmBonus - coldPenalty);
+        if (rainSeverity <= 15) {
+          reason = isCold
+            ? `${dryLabel}，户外草坪喂鹿注意给娃防风保暖`
+            : `${dryLabel}，户外草坪喂鹿与拍照体验最佳`;
+        } else if (rainSeverity <= 38) {
+          reason = '9–20点偶有短时阵雨，带推车雨罩可灵活逛';
+        } else {
+          reason = '9–20点降雨较明显，户外草坪推车喂鹿体验受阻';
+        }
       } else if (mod.indoorType === 'outdoor_park') {
-        // USJ：半户外大型乐园，晴天/无雨 + 非周末最佳；D6 晚要赶机场略扣分
-        score = Math.round(93 - rainSeverity * 0.78);
+        // USJ：半户外滨海乐园，9–20点温和无雨 + 非周末最佳；偏冷或下雨减分；D6晚赶机场扣分
+        score = Math.round(90 - rainSeverity * 0.78 + warmBonus * 0.9 - coldPenalty * 1.05);
         if (!meta.weekend && !meta.airportCheckin) score += 4;
         if (meta.weekend) score -= 5;
         if (meta.airportCheckin) {
           score -= 10;
           warning = '今晚须转场机场日航，无法看晚间灯光秀';
         }
-        if (rainSeverity <= 15) reason = meta.weekend ? `${dryLabel}适宜入园（周末人流稍多）` : `${dryLabel} + 平日人流更舒适，强烈推荐`;
-        else if (rainSeverity <= 38) reason = '短时阵雨，主攻室内环球奇境仍可玩';
-        else reason = '降雨时间长，室外项目与花车巡游体验打折';
+        if (rainSeverity <= 15) {
+          if (isCold) reason = `${dryLabel}，园区临海风凉建议多穿或留给更暖和的晴日`;
+          else reason = meta.weekend ? `${dryLabel}适宜入园（周末人流稍多）` : `${dryLabel} + 平日人流更舒适，强烈推荐`;
+        } else if (rainSeverity <= 38) {
+          reason = '9–20点短时阵雨，主攻室内环球奇境仍可玩';
+        } else {
+          reason = '9–20点降雨时间长，室外项目与花车巡游体验打折';
+        }
       } else if (mod.indoorType === 'mostly_indoor') {
-        // 京都铁道馆：90%室内抗雨极强，但 12/23 周三休馆
-        score = Math.round(74 + rainSeverity * 0.22);
+        // 京都铁道馆：90%室内恒温抗雨抗冷极强，但 12/23 周三休馆
+        score = Math.round(73 + rainSeverity * 0.22 + Math.min(8, coldPenalty * 0.6));
         if (meta.dateStr === '2026-12-23') {
           score = Math.max(15, score - 58);
           warning = '⚠️ 12/23(周三)京都铁道博物馆休馆，请避开当天';
           reason = '周三例行休馆，建议排在 12/19–22';
         } else if (rainSeverity >= 40) {
-          reason = '90%全室内恒温抗雨极强，雨天首选之一';
+          reason = '9–20点有明显降雨，90%室内恒温抗雨首选之一';
+        } else if (isCold && rainSeverity <= 15) {
+          reason = '9–20点气温偏冷，全室内暖气展馆带娃更舒适';
         } else if (rainSeverity >= 16) {
-          reason = '基本全室内不受阵雨影响，梅小路一站直达';
+          reason = '基本全室内不受9–20点阵雨影响，梅小路一站直达';
         } else {
-          reason = '晴雨皆宜（无雨好天可优先留给奈良 / USJ）';
+          reason = '晴雨皆宜（晴暖好天可优先留给奈良 / USJ）';
         }
       } else {
-        // 全室内（神户 / 大阪市内）：下雨越强推荐度越高
-        score = Math.round(73 + rainSeverity * 0.25);
+        // 全室内（神户 / 大阪市内）：9–20点下雨或偏冷时推荐度更高
+        score = Math.round(72 + rainSeverity * 0.25 + Math.min(9, coldPenalty * 0.65));
         if (modId === 'osaka') {
           if (meta.dateStr === '2026-12-21') {
             score = Math.max(28, score - 36);
@@ -4596,17 +4730,20 @@
             reason = 'Kids Plaza 休馆日，可改室内海游馆+百货';
           } else if (meta.airportCheckin) {
             score += 8;
-            reason = rainSeverity >= 40 ? '全室内零换乘 + 晚间取行李去机场最从容' : '离酒店最近且零换乘，衔接23号晚机场日航最省心';
+            reason = rainSeverity >= 40 ? '9–20点雨天全室内零换乘 + 晚间取行李去机场最从容' : '离酒店最近且零换乘，衔接23号晚机场日航最省心';
           } else if (rainSeverity >= 40) {
-            reason = '全室内打车直达零淋雨，雨天最省心首选';
+            reason = '9–20点降雨明显，全室内打车直达零淋雨最省心';
+          } else if (isCold) {
+            reason = '9–20点气温偏低，全室内暖气逛买带娃不挨冻';
           } else {
-            reason = '全室内逛买轻松（无雨日可先安排户外行程）';
+            reason = '全室内逛买轻松（晴暖无雨日可先安排户外行程）';
           }
         } else {
           // 神户（动物王国/面包超人馆，D2–D6 均开放）
-          if (rainSeverity >= 40) reason = '全室内恒温温室/连廊商场，雨天完全不受影响';
+          if (rainSeverity >= 40) reason = '9–20点降雨明显，全室内恒温温室/连廊完全不受影响';
+          else if (isCold) reason = '9–20点气温偏低，全室内恒温场馆带娃超暖和';
           else if (rainSeverity >= 16) reason = '室内场馆抗雨稳妥，D2–D6 天天开馆';
-          else reason = '全室内恒温体验好（无雨好天可先排奈良/USJ）';
+          else reason = '全室内恒温体验好（晴暖好天可先排奈良 / USJ）';
         }
       }
 
@@ -4791,7 +4928,7 @@
           const fd = FIXED_DAYS[m.day];
           const w = getDayWeather(fd.city, m.dateStr);
           title = `🔒 ${fd.title}`;
-          sub = `${w.wmo.icon} ${w.cityName} ${w.min}~${w.max}°C · 降水 ${w.pop}% · ${formatRainMm(w.rainMm)} / ${formatRainHrs(w.rainHrs)}`;
+          sub = `${w.wmo.icon} ${w.cityName} 9–20点 ${w.coreMin}~${w.coreMax}°C(全天${w.min}~${w.max}°) · ${formatRainMm(w.coreRainMm)} / ${formatRainHrs(w.coreRainHrs)}`;
         } else {
           const modId = daySchedule[m.day];
           const past = isPastDay(m.day);
@@ -4799,14 +4936,14 @@
           if (modId && FLEX_MODULES[modId]) {
             const ev = evaluateModuleForDay(modId, m.day);
             title = `${ev.mod.icon} ${ev.mod.short} · ${ev.tierText.split(' ')[1]}`;
-            sub = `${ev.w.wmo.icon} ${ev.w.cityName} ${ev.w.min}~${ev.w.max}°C · ${formatRainMm(ev.w.rainMm)} / ${formatRainHrs(ev.w.rainHrs)}${m.airportCheckin ? ' · 晚住机场日航' : ''}`;
+            sub = `${ev.w.wmo.icon} ${ev.w.cityName} 9–20点 ${ev.w.coreMin}~${ev.w.coreMax}°C(全天${ev.w.min}~${ev.w.max}°) · ${formatRainMm(ev.w.coreRainMm)} / ${formatRainHrs(ev.w.coreRainHrs)}${m.airportCheckin ? ' · 晚住机场日航' : ''}`;
             lockBtnHtml = past
               ? `<button type="button" class="sched-lock-btn locked" disabled title="已过日期自动锁定">🔒 已过</button>`
               : `<button type="button" class="sched-lock-btn ${locked ? 'locked' : ''}" onclick="toggleDayLock(${m.day})">${locked ? '🔒 已锁' : '🔓 锁定'}</button>`;
           } else {
             const best = getRankedModulesForDay(m.day)[0];
             title = `⬜ 待配置（当日最推：${best.mod.icon}${best.mod.short}）`;
-            sub = `${best.w.wmo.icon} 参考 ${best.w.cityName} ${formatRainMm(best.w.rainMm)} / ${formatRainHrs(best.w.rainHrs)}${m.airportCheckin ? ' · 晚固定住机场日航' : ''}`;
+            sub = `${best.w.wmo.icon} 参考 ${best.w.cityName} ${best.w.coreMin}~${best.w.coreMax}°C · ${formatRainMm(best.w.coreRainMm)} / ${formatRainHrs(best.w.coreRainHrs)}${m.airportCheckin ? ' · 晚固定住机场日航' : ''}`;
           }
         }
         const isProtected = m.fixed || isDayProtected(m.day);
@@ -4864,19 +5001,25 @@
     function renderWeatherCardHtml(cityKey, dateStr, isToday) {
       const w = getDayWeather(cityKey, dateStr);
       const nowLabel = isToday ? `此刻 ${w.currentTemp}°C` : `${w.cityName}实时 ${w.currentTemp}°C`;
-      const popCls = w.pop >= 70 ? 'heavy' : (w.pop >= 45 ? 'wet' : '');
-      const mmCls = w.rainMm >= 5 ? 'heavy' : (w.rainMm >= 1 ? 'wet' : '');
-      const hrsCls = w.rainHrs >= 4 ? 'heavy' : (w.rainHrs >= 1.5 ? 'wet' : '');
-      const spanText = (w.rainHrs > 0.05 && w.rainSpan) ? w.rainSpan : (w.rainHrs <= 0.05 ? '全天无雨' : '');
+      const popCls = w.corePop >= 70 ? 'heavy' : (w.corePop >= 45 ? 'wet' : '');
+      const mmCls = w.coreRainMm >= 5 ? 'heavy' : (w.coreRainMm >= 1 ? 'wet' : '');
+      const hrsCls = w.coreRainHrs >= 4 ? 'heavy' : (w.coreRainHrs >= 1.5 ? 'wet' : '');
+      const spanText = (w.coreRainHrs > 0.05 && w.coreRainSpan)
+        ? w.coreRainSpan
+        : (w.coreRainHrs <= 0.05 ? (w.rainHrs > 0.05 ? '日间无雨·夜有雨' : '全天无雨') : '');
 
       return `
         <div class="weather-card">
           <div class="weather-row-1">
             <div class="weather-left">
               <div class="weather-icon">${w.wmo.icon}</div>
-              <div>
+              <div style="min-width:0;">
                 <div class="weather-city-desc">${w.cityName} · ${w.wmo.text}</div>
-                <div class="weather-temp-range">${w.min}°C ~ ${w.max}°C</div>
+                <div class="weather-temp-row">
+                  <span class="weather-temp-range">${w.coreMin}°C ~ ${w.coreMax}°C</span>
+                  <span class="weather-temp-core-tag">9–20点</span>
+                  <span class="weather-temp-allday">全天 ${w.min}~${w.max}°C</span>
+                </div>
               </div>
             </div>
             <div class="weather-right">
@@ -4889,16 +5032,16 @@
           </div>
           <div class="weather-metrics">
             <div class="wm-box ${popCls}">
-              <div class="wm-lbl">☔ 降水概率</div>
-              <div class="wm-val">${w.pop}%</div>
+              <div class="wm-lbl">☔ 9–20点降水率</div>
+              <div class="wm-val">${w.corePop}%</div>
             </div>
             <div class="wm-box ${mmCls}">
-              <div class="wm-lbl">💧 预计降水量</div>
-              <div class="wm-val">${formatRainMm(w.rainMm)}</div>
+              <div class="wm-lbl">💧 9–20点降水量</div>
+              <div class="wm-val">${formatRainMm(w.coreRainMm)}</div>
             </div>
             <div class="wm-box ${hrsCls}">
-              <div class="wm-lbl">⏱️ 降水持续</div>
-              <div class="wm-val">${formatRainHrs(w.rainHrs)}</div>
+              <div class="wm-lbl">⏱️ 9–20点降水</div>
+              <div class="wm-val">${formatRainHrs(w.coreRainHrs)}</div>
               ${spanText ? `<div class="wm-sub">${escapeHtml(spanText)}</div>` : ''}
             </div>
           </div>
@@ -4941,7 +5084,7 @@
                 <span class="fp-tier ${ev.tier}">${ev.tierText}</span>
               </div>
               <div class="fp-opt-row2">
-                ${ev.w.wmo.icon} ${ev.w.cityName} ${ev.w.pop}% · ${formatRainMm(ev.w.rainMm)} · ${formatRainHrs(ev.w.rainHrs)}${(ev.w.rainHrs > 0.05 && ev.w.rainSpan) ? `（${escapeHtml(ev.w.rainSpan)}）` : ''}｜${escapeHtml(ev.reason)}
+                ${ev.w.wmo.icon} ${ev.w.cityName} ${ev.w.coreMin}~${ev.w.coreMax}°C · ${ev.w.corePop}% · ${formatRainMm(ev.w.coreRainMm)} · ${formatRainHrs(ev.w.coreRainHrs)}${(ev.w.coreRainHrs > 0.05 && ev.w.coreRainSpan) ? `（${escapeHtml(ev.w.coreRainSpan)}）` : ''}｜${escapeHtml(ev.reason)}
                 ${ev.warning ? `<div class="fp-warn-txt">${escapeHtml(ev.warning)}</div>` : ''}
               </div>
             </div>
@@ -4977,7 +5120,7 @@
           ${isOpen ? `
             <div class="fp-body">
               <div class="fp-subhint">
-                <span>按当日各城市天气推荐度由高到低排列 · 5天严格互斥</span>
+                <span>按 9–20 点温度与降雨推荐排序 · 5天互斥</span>
                 <button type="button" class="fp-mini-btn" onclick="autoArrangeByWeather()">✨ 智能排期</button>
               </div>
               ${rowsHtml}
