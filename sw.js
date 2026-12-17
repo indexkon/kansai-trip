@@ -1,9 +1,10 @@
 /* 关西亲子行 v3.2 离线缓存 Service Worker */
-const CACHE_NAME = 'kansai-trip-v3.3.0';
+const CACHE_NAME = 'kansai-trip-v3.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './icon.svg',
   './icon.png',
   './icon-192.png',
   './apple-touch-icon.png'
@@ -58,14 +59,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 图标与清单采用 Stale-While-Revalidate：秒开并在后台静默更新
+  // 图标与清单采用 Stale-While-Revalidate：秒开并在后台静默更新（忽略 ?v= 版本参数以便离线命中）
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       const networkFetch = fetch(req)
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(url.pathname, copy));
           }
           return res;
         })

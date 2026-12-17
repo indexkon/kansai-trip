@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
 
-  <!-- 桌面图标与独立 App 模式配置 -->
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link rel="icon" type="image/png" sizes="512x512" href="icon.png" />
-  <link rel="manifest" href="manifest.json" />
+  <!-- 桌面图标、浏览器图标与独立 App 启动配置 -->
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3.4" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3.4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3.4" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icon.png?v=3.4" />
+  <link rel="manifest" href="manifest.json?v=3.4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="关西行程" />
@@ -6005,6 +6006,94 @@
       }
     }
 
+    /* ================= iOS 启动画面（apple-touch-startup-image）动态生成 ================= */
+    function buildIosSplashDataUrl(img, width, height) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return '';
+
+      ctx.fillStyle = '#FAF7F2';
+      ctx.fillRect(0, 0, width, height);
+
+      const minDim = Math.min(width, height);
+      const iconSize = Math.round(minDim * 0.25);
+      const iconX = Math.round((width - iconSize) / 2);
+      const iconY = Math.round(height * 0.45 - iconSize / 2);
+      const radius = Math.round(iconSize * 0.225);
+
+      const traceRoundedRect = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(42, 40, 38, 0.14)';
+      ctx.shadowBlur = Math.round(iconSize * 0.18);
+      ctx.shadowOffsetY = Math.round(iconSize * 0.06);
+      ctx.fillStyle = '#C8553D';
+      traceRoundedRect(iconX, iconY, iconSize, iconSize, radius);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      traceRoundedRect(iconX, iconY, iconSize, iconSize, radius);
+      ctx.clip();
+      ctx.drawImage(img, iconX, iconY, iconSize, iconSize);
+      ctx.restore();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const titleSize = Math.round(iconSize * 0.185);
+      const titleY = iconY + iconSize + Math.round(iconSize * 0.34);
+      ctx.fillStyle = '#2A2826';
+      ctx.font = `600 ${titleSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.fillText('关西亲子行', Math.round(width / 2), titleY);
+
+      const subSize = Math.round(iconSize * 0.102);
+      const subY = titleY + Math.round(iconSize * 0.22);
+      ctx.fillStyle = '#968E85';
+      ctx.font = `500 ${subSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.fillText('12.18 — 12.24 · KANSAI', Math.round(width / 2), subY);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function initIosSplashScreens() {
+      const isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!isAppleTouch || window.navigator.standalone) return;
+
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const sw = Math.min(window.screen.width, window.screen.height);
+      const sh = Math.max(window.screen.width, window.screen.height);
+      if (!sw || !sh) return;
+
+      const img = new Image();
+      img.onload = () => {
+        const specs = [
+          { w: Math.round(sw * dpr), h: Math.round(sh * dpr), orient: 'portrait' },
+          { w: Math.round(sh * dpr), h: Math.round(sw * dpr), orient: 'landscape' }
+        ];
+        specs.forEach(({ w, h, orient }) => {
+          const href = buildIosSplashDataUrl(img, w, h);
+          if (!href) return;
+          const link = document.createElement('link');
+          link.rel = 'apple-touch-startup-image';
+          link.media = `(device-width: ${sw}px) and (device-height: ${sh}px) and (-webkit-device-pixel-ratio: ${dpr}) and (orientation: ${orient})`;
+          link.href = href;
+          document.head.appendChild(link);
+        });
+      };
+      img.src = './icon.png?v=3.4';
+    }
+
     /* ================= Service Worker 离线注册 ================= */
     function registerSW() {
       if (!('serviceWorker' in navigator)) return;
@@ -6027,6 +6116,7 @@
       fetchFxRates(false);
       renderChecklist();
       fetchWeather(false);
+      initIosSplashScreens();
       registerSW();
     });
   </script>
