@@ -4420,8 +4420,11 @@
     function sanitizeLockedDays(raw) {
       const clean = {};
       [2, 3, 4, 5, 6].forEach(d => {
-        if (raw && (raw[d] || raw[String(d)]) && daySchedule[d]) {
+        const val = raw && (d in raw ? raw[d] : raw[String(d)]);
+        if (val === true && daySchedule[d]) {
           clean[d] = true;
+        } else if (val === false && isPastDay(d)) {
+          clean[d] = false;
         }
       });
       return clean;
@@ -4433,11 +4436,14 @@
     }
 
     function isDayManuallyLocked(dayNum) {
-      return Boolean(lockedDays[dayNum] && daySchedule[dayNum]);
+      return Boolean(lockedDays[dayNum] === true && daySchedule[dayNum]);
     }
 
     function isDayProtected(dayNum) {
-      return Boolean(daySchedule[dayNum] && (isDayManuallyLocked(dayNum) || isPastDay(dayNum)));
+      if (!daySchedule[dayNum]) return false;
+      if (lockedDays[dayNum] === true) return true;
+      if (lockedDays[dayNum] === false) return false;
+      return isPastDay(dayNum);
     }
 
     function getAssignedDayOf(modId) {
@@ -4556,6 +4562,7 @@
       const params = new URLSearchParams(window.location.search);
       const urlSched = params.get('s');
       const urlLock = params.get('lock');
+      const urlUnlock = params.get('unlock');
       const urlKobe = params.get('kobe');
       const urlDay = parseInt(params.get('day'), 10);
 
@@ -4592,13 +4599,21 @@
         }
       }
 
-      // 1a. 恢复手动锁定日期
-      if (urlLock !== null) {
+      // 1a. 恢复手动锁定 / 已过日期手动解锁状态
+      if (urlLock !== null || urlUnlock !== null) {
         const parsedLocks = {};
-        urlLock.split(',').forEach(v => {
-          const n = parseInt(v, 10);
-          if (n >= 2 && n <= 6) parsedLocks[n] = true;
-        });
+        if (urlLock) {
+          urlLock.split(',').forEach(v => {
+            const n = parseInt(v, 10);
+            if (n >= 2 && n <= 6) parsedLocks[n] = true;
+          });
+        }
+        if (urlUnlock) {
+          urlUnlock.split(',').forEach(v => {
+            const n = parseInt(v, 10);
+            if (n >= 2 && n <= 6 && parsedLocks[n] !== true) parsedLocks[n] = false;
+          });
+        }
         lockedDays = sanitizeLockedDays(parsedLocks);
         saveLockedDays();
       } else {
@@ -4769,14 +4784,12 @@
         showToast('请先为该日选择一个行程再锁定');
         return;
       }
-      if (isPastDay(dayNum)) {
-        showToast('已过日期自动锁定保护');
-        return;
-      }
-      const next = !lockedDays[dayNum];
+      const next = !isDayProtected(dayNum);
       if (next) {
         lockedDays[dayNum] = true;
         pickerExpanded = false;
+      } else if (isPastDay(dayNum)) {
+        lockedDays[dayNum] = false;
       } else {
         delete lockedDays[dayNum];
       }
@@ -4825,7 +4838,11 @@
       const old = daySchedule[dayNum];
       if (!old) return;
       daySchedule[dayNum] = null;
-      delete lockedDays[dayNum];
+      if (isPastDay(dayNum)) {
+        lockedDays[dayNum] = false;
+      } else {
+        delete lockedDays[dayNum];
+      }
       scheduleIsUserCustom = true;
       pickerExpanded = true;
       saveSchedule();
@@ -4896,7 +4913,8 @@
       const base = window.location.origin + window.location.pathname;
       const s = [2, 3, 4, 5, 6].map(d => daySchedule[d] || '-').join(',');
       const locks = [2, 3, 4, 5, 6].filter(d => isDayManuallyLocked(d)).join(',');
-      const shareUrl = `${base}?s=${s}${locks ? '&lock=' + locks : ''}&day=${currentDay}&kobe=${currentKobePlan}`;
+      const unlocks = [2, 3, 4, 5, 6].filter(d => isPastDay(d) && lockedDays[d] === false).join(',');
+      const shareUrl = `${base}?s=${s}${locks ? '&lock=' + locks : ''}${unlocks ? '&unlock=' + unlocks : ''}&day=${currentDay}&kobe=${currentKobePlan}`;
       copyTextToClipboard(shareUrl, btnEl, '✓ 排期链接已复制，可直接发家庭群');
     }
 
@@ -4933,14 +4951,14 @@
         } else {
           const modId = daySchedule[m.day];
           const past = isPastDay(m.day);
-          const locked = isDayManuallyLocked(m.day);
+          const locked = isDayProtected(m.day);
           if (modId && FLEX_MODULES[modId]) {
             const ev = evaluateModuleForDay(modId, m.day);
             title = `${ev.mod.icon} ${ev.mod.short} · ${ev.tierText.split(' ')[1]}`;
             sub = `${ev.w.wmo.icon} ${ev.w.cityName} 9–20点 ${ev.w.coreMin}~${ev.w.coreMax}°C(全天${ev.w.min}~${ev.w.max}°) · ${formatRainMm(ev.w.coreRainMm)} / ${formatRainHrs(ev.w.coreRainHrs)}${m.airportCheckin ? ' · 晚住机场日航' : ''}`;
-            lockBtnHtml = past
-              ? `<button type="button" class="sched-lock-btn locked" disabled title="已过日期自动锁定">🔒 已过</button>`
-              : `<button type="button" class="sched-lock-btn ${locked ? 'locked' : ''}" onclick="toggleDayLock(${m.day})">${locked ? '🔒 已锁' : '🔓 锁定'}</button>`;
+            const lockLabel = locked ? (past && lockedDays[m.day] !== true ? '🔒 已过' : '🔒 已锁') : '🔓 锁定';
+            const lockTitle = locked ? '点击解锁，解锁后可自由调整当天行程' : '点击锁定，智能排期与清空时将保留不动';
+            lockBtnHtml = `<button type="button" class="sched-lock-btn ${locked ? 'locked' : ''}" onclick="toggleDayLock(${m.day})" title="${lockTitle}">${lockLabel}</button>`;
           } else {
             const best = getRankedModulesForDay(m.day)[0];
             title = `⬜ 待配置（当日最推：${best.mod.icon}${best.mod.short}）`;
@@ -5070,7 +5088,7 @@
         } else if (isOccupiedElsewhere) {
           rightBtnHtml = `
             <button type="button" class="fp-act-btn locked" disabled title="行程严格互斥，请先在 ${occMeta.shortDate} ${occProtected ? '解锁并' : ''}取消">🔒 ${occProtected ? '已锁' : '已排'} ${occMeta.pill}</button>
-            <button type="button" class="fp-jump-link" onclick="selectDay(${occDay}, true)">${occProtected ? `查看${occMeta.pill} →` : `去${occMeta.pill}取消 →`}</button>
+            <button type="button" class="fp-jump-link" onclick="selectDay(${occDay}, true)">${occProtected ? `去${occMeta.pill}解锁 →` : `去${occMeta.pill}取消 →`}</button>
           `;
         } else {
           rightBtnHtml = `<button type="button" class="fp-act-btn pick" onclick="assignDayModule(${dayNum}, '${ev.modId}')">选这一天</button>`;
@@ -5096,9 +5114,7 @@
 
       let headActionsHtml = '';
       if (curMod) {
-        if (past) {
-          headActionsHtml = `<span class="fp-mini-btn lock-on">已过自动锁定</span>`;
-        } else if (locked) {
+        if (locked) {
           headActionsHtml = `<button type="button" class="fp-mini-btn lock-on" onclick="toggleDayLock(${dayNum})">🔓 解锁调整</button>`;
         } else {
           headActionsHtml = `
@@ -5114,7 +5130,7 @@
           <div class="fp-head ${isOpen ? '' : 'collapsed'}">
             <div class="fp-title">
               <span>${locked ? '🔒' : '🎯'}</span>
-              <span>${curMod ? `${locked ? (past ? '已过锁定：' : '已锁定：') : '当日已选：'}${curMod.icon} ${curMod.short}` : '请选择当日行程（按天气推荐排序）'}</span>
+              <span>${curMod ? `${locked ? (past && lockedDays[dayNum] !== true ? '已过锁定：' : '已锁定：') : '当日已选：'}${curMod.icon} ${curMod.short}` : '请选择当日行程（按天气推荐排序）'}</span>
             </div>
             <div class="fp-head-actions">${headActionsHtml}</div>
           </div>
