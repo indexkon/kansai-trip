@@ -1713,6 +1713,102 @@
     .h-meta a { color: var(--indigo); font-weight: 700; text-decoration: underline; }
     .h-desc { font-size: 13px; line-height: 1.55; color: #3B3733; }
 
+    /* 机酒页分区块与可拖动小工具 */
+    .flight-sec-block {
+      position: relative;
+      transition: opacity 0.15s ease;
+    }
+    .flight-sec-block + .flight-sec-block {
+      margin-top: 10px;
+    }
+    .flight-sec-block:first-child .sec-title {
+      margin-top: 2px;
+    }
+    .flight-sec-block.is-dragging {
+      pointer-events: none;
+      will-change: transform;
+      opacity: 0.96;
+      filter: drop-shadow(0 14px 28px rgba(42, 40, 38, 0.22));
+    }
+    .flight-sec-block.is-dragging .tool-card {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(200, 85, 61, 0.18);
+    }
+    .flight-drag-placeholder {
+      border: 2px dashed var(--primary);
+      background: var(--primary-soft);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      opacity: 0.85;
+    }
+    .fx-sec-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0 8px 2px;
+    }
+    .flight-sec-block:first-child .fx-sec-bar {
+      margin-top: 2px;
+    }
+    .fx-sec-bar .sec-title {
+      margin: 0;
+    }
+    .fx-sec-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .fx-pin-btn {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      border: 1px solid rgba(200, 85, 61, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .fx-pin-btn.pinned {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: rgba(61, 122, 82, 0.28);
+    }
+    .fx-drag-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      line-height: 1.2;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      white-space: nowrap;
+    }
+    .fx-drag-handle:active,
+    .flight-sec-block.is-dragging .fx-drag-handle {
+      cursor: grabbing;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
     /* 汇率换算小工具 */
     .tool-card {
       background: var(--bg-card);
@@ -1729,7 +1825,25 @@
       margin-bottom: 8px;
       gap: 6px;
     }
-    .fx-title { font-size: 13.5px; font-weight: 800; }
+    .fx-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      padding: 2px 4px 2px 0;
+    }
+    .fx-title:active { cursor: grabbing; }
+    .fx-grip-dots {
+      color: var(--text-muted);
+      font-size: 13px;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
     .fx-rate-info {
       font-size: 11px;
       color: var(--text-muted);
@@ -2284,150 +2398,166 @@
 
       <!-- 页签3：机酒与实用 -->
       <section id="pane-flight" class="tab-pane">
-        <div class="sec-title">🛫 往返航班（香港航空 · 2大1小）</div>
-        <div class="boarding-card">
-          <div class="boarding-head"><span>去程 · 12月18日（周五）</span><span>HX618</span></div>
-          <div class="boarding-body">
-            <div class="flight-row">
-              <div><div class="f-time">11:25</div><div class="f-code">HKG 香港 T2</div></div>
-              <div class="f-mid"><div class="f-dur">3小时35分</div><div class="f-line"></div></div>
-              <div style="text-align:right;"><div class="f-time">16:00</div><div class="f-code">KIX 关西 T1</div></div>
+        <div class="flight-sec-block" data-flight-sec="flights">
+          <div class="sec-title">🛫 往返航班（香港航空 · 2大1小）</div>
+          <div class="boarding-card">
+            <div class="boarding-head"><span>去程 · 12月18日（周五）</span><span>HX618</span></div>
+            <div class="boarding-body">
+              <div class="flight-row">
+                <div><div class="f-time">11:25</div><div class="f-code">HKG 香港 T2</div></div>
+                <div class="f-mid"><div class="f-dur">3小时35分</div><div class="f-line"></div></div>
+                <div style="text-align:right;"><div class="f-time">16:00</div><div class="f-code">KIX 关西 T1</div></div>
+              </div>
+              <div class="flight-foot"><span>🧳 每人手提1件 + 托运23kg</span><span>抵达乘 Rapi:t 进难波</span></div>
             </div>
-            <div class="flight-foot"><span>🧳 每人手提1件 + 托运23kg</span><span>抵达乘 Rapi:t 进难波</span></div>
+          </div>
+
+          <div class="boarding-card">
+            <div class="boarding-head ret"><span>回程 · 12月24日（周四）</span><span>HX617</span></div>
+            <div class="boarding-body">
+              <div class="flight-row">
+                <div><div class="f-time">09:50</div><div class="f-code">KIX 关西 T1</div></div>
+                <div class="f-mid"><div class="f-dur">4小时50分</div><div class="f-line"></div></div>
+                <div style="text-align:right;"><div class="f-time">13:40</div><div class="f-code">HKG 香港 T1</div></div>
+              </div>
+              <div class="flight-foot"><span>🧳 每人手提1件 + 托运23kg</span><span style="color:var(--green);font-weight:700;">日航连廊3分钟直达</span></div>
+            </div>
           </div>
         </div>
 
-        <div class="boarding-card">
-          <div class="boarding-head ret"><span>回程 · 12月24日（周四）</span><span>HX617</span></div>
-          <div class="boarding-body">
-            <div class="flight-row">
-              <div><div class="f-time">09:50</div><div class="f-code">KIX 关西 T1</div></div>
-              <div class="f-mid"><div class="f-dur">4小时50分</div><div class="f-line"></div></div>
-              <div style="text-align:right;"><div class="f-time">13:40</div><div class="f-code">HKG 香港 T1</div></div>
+        <div class="flight-sec-block" data-flight-sec="hotels">
+          <div class="sec-title">🏨 住宿安排（共 6 晚）</div>
+          <div class="hotel-card">
+            <div class="hotel-tag-row">
+              <span class="h-badge">前 5 晚｜12/18–12/23</span>
+              <span class="h-time-badge">入住 15:00 · 退房 11:00</span>
             </div>
-            <div class="flight-foot"><span>🧳 每人手提1件 + 托运23kg</span><span style="color:var(--green);font-weight:700;">日航连廊3分钟直达</span></div>
+            <div class="h-name">大阪难波馨乐庭酒店</div>
+            <div class="h-sub">Citadines Namba Osaka（髙島屋東別館）</div>
+            <div class="h-meta">
+              〒556-0005 大阪市浪速区日本橋3-5-25<br/>
+              TEL：<a href="tel:0666957150">06-6695-7150</a>（填表/寄存行李用）
+            </div>
+            <div class="h-desc">
+              <strong>房型：</strong>尊贵双人房（30–31㎡）<br/>
+              <strong>亮点：</strong>带电磁炉、微波炉、双门大冰箱与餐桌，楼内设<strong>免费儿童游戏室（Kids Playroom）</strong>。门口紧邻堺筋大道，招手即打车。
+            </div>
+            <div class="inline-actions">
+              <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('hotel')">🚕 出示地址/电话给司机</button>
+              <a class="inline-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B7%E3%82%BF%E3%83%87%E3%82%A3%E3%83%BC%E3%83%B3%E3%81%AA%E3%82%93%E3%81%B0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E6%B5%AA%E9%80%9F%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B3-5-25" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
+            </div>
+          </div>
+
+          <div class="hotel-card">
+            <div class="hotel-tag-row">
+              <span class="h-badge">第 6 晚｜12/23–12/24</span>
+              <span class="h-time-badge">入住 14:00 · 退房 12:00</span>
+            </div>
+            <div class="h-name">关西机场日航酒店</div>
+            <div class="h-sub">Hotel Nikko Kansai Airport</div>
+            <div class="h-meta">
+              〒549-0001 大阪府泉佐野市泉州空港北1番地<br/>
+              TEL：<a href="tel:0724551111">072-455-1111</a>（机场直结 Aeroplaza 侧）
+            </div>
+            <div class="h-desc">
+              <strong>房型：</strong>商务舱大床房<br/>
+              <strong>亮点：</strong>宽敞客房方便最后一晚彻底打包封箱；次日退房推婴儿车走全封闭恒温连廊，<strong>步行 3–5 分钟直达 T1 国际出发</strong>，告别早班机焦虑。
+            </div>
+            <div class="inline-actions">
+              <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('nikko')">🚕 日文地址/电话卡</button>
+              <a class="inline-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%86%E3%83%AB%E6%97%A5%E8%88%AA%E9%96%A2%E8%A5%BF%E7%A9%BA%E6%B8%AF" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
+            </div>
           </div>
         </div>
 
-        <div class="sec-title" style="margin-top:12px;">🏨 住宿安排（共 6 晚）</div>
-        <div class="hotel-card">
-          <div class="hotel-tag-row">
-            <span class="h-badge">前 5 晚｜12/18–12/23</span>
-            <span class="h-time-badge">入住 15:00 · 退房 11:00</span>
-          </div>
-          <div class="h-name">大阪难波馨乐庭酒店</div>
-          <div class="h-sub">Citadines Namba Osaka（髙島屋東別館）</div>
-          <div class="h-meta">
-            〒556-0005 大阪市浪速区日本橋3-5-25<br/>
-            TEL：<a href="tel:0666957150">06-6695-7150</a>（填表/寄存行李用）
-          </div>
-          <div class="h-desc">
-            <strong>房型：</strong>尊贵双人房（30–31㎡）<br/>
-            <strong>亮点：</strong>带电磁炉、微波炉、双门大冰箱与餐桌，楼内设<strong>免费儿童游戏室（Kids Playroom）</strong>。门口紧邻堺筋大道，招手即打车。
-          </div>
-          <div class="inline-actions">
-            <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('hotel')">🚕 出示地址/电话给司机</button>
-            <a class="inline-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%82%B7%E3%82%BF%E3%83%87%E3%82%A3%E3%83%BC%E3%83%B3%E3%81%AA%E3%82%93%E3%81%B0%E5%A4%A7%E9%98%AA%20%E5%A4%A7%E9%98%AA%E5%B8%82%E6%B5%AA%E9%80%9F%E5%8C%BA%E6%97%A5%E6%9C%AC%E6%A9%8B3-5-25" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
-          </div>
-        </div>
-
-        <div class="hotel-card">
-          <div class="hotel-tag-row">
-            <span class="h-badge">第 6 晚｜12/23–12/24</span>
-            <span class="h-time-badge">入住 14:00 · 退房 12:00</span>
-          </div>
-          <div class="h-name">关西机场日航酒店</div>
-          <div class="h-sub">Hotel Nikko Kansai Airport</div>
-          <div class="h-meta">
-            〒549-0001 大阪府泉佐野市泉州空港北1番地<br/>
-            TEL：<a href="tel:0724551111">072-455-1111</a>（机场直结 Aeroplaza 侧）
-          </div>
-          <div class="h-desc">
-            <strong>房型：</strong>商务舱大床房<br/>
-            <strong>亮点：</strong>宽敞客房方便最后一晚彻底打包封箱；次日退房推婴儿车走全封闭恒温连廊，<strong>步行 3–5 分钟直达 T1 国际出发</strong>，告别早班机焦虑。
-          </div>
-          <div class="inline-actions">
-            <button class="inline-taxi-btn" type="button" onclick="openTaxiModal('nikko')">🚕 日文地址/电话卡</button>
-            <a class="inline-map-btn" href="https://www.google.com/maps/search/?api=1&query=%E3%83%9B%E3%83%86%E3%83%AB%E6%97%A5%E8%88%AA%E9%96%A2%E8%A5%BF%E7%A9%BA%E6%B8%AF" target="_blank" rel="noopener noreferrer">📍 Google地图</a>
-          </div>
-        </div>
-
-        <!-- 快捷汇率换算 -->
-        <div class="sec-title" style="margin-top:12px;">🧰 现场小工具</div>
-        <div class="tool-card">
-          <div class="fx-head">
-            <div class="fx-title">💴 快捷汇率换算</div>
-            <div class="fx-rate-info">
-              <span id="fx-rate-label">100円≈4.14元</span>
-              <button type="button" class="fx-refresh-link" onclick="fetchFxRates(true)">刷新</button>
+        <!-- 快捷汇率换算（可按住拖动排序 / 一键置顶） -->
+        <div class="flight-sec-block" id="flight-fx-block" data-flight-sec="fx">
+          <div class="fx-sec-bar">
+            <div class="sec-title">🧰 现场小工具</div>
+            <div class="fx-sec-actions">
+              <button id="fx-pin-btn" type="button" class="fx-pin-btn" onclick="toggleFxPinTop()">⬆ 置顶</button>
+              <button id="fx-drag-handle" type="button" class="fx-drag-handle" data-fx-drag-handle="1" aria-label="按住拖动调整位置" title="按住拖动到任意位置">⠿ 拖动</button>
             </div>
           </div>
-          <div class="fx-input-row">
-            <span class="fx-yen-sym">¥</span>
-            <input id="fx-jpy-input" class="fx-input" type="number" inputmode="decimal" placeholder="输入日元金额，如 3500" oninput="updateFxDisplay()" />
-            <button type="button" class="fx-clear-btn" onclick="setFxAmount('')">清空</button>
-          </div>
-          <div class="fx-chips">
-            <button type="button" class="fx-chip" onclick="setFxAmount(500)">¥500</button>
-            <button type="button" class="fx-chip" onclick="setFxAmount(1000)">¥1,000</button>
-            <button type="button" class="fx-chip" onclick="setFxAmount(3000)">¥3,000</button>
-            <button type="button" class="fx-chip" onclick="setFxAmount(5000)">¥5,000</button>
-            <button type="button" class="fx-chip" onclick="setFxAmount(10000)">¥10,000</button>
-          </div>
-          <div class="fx-result-grid">
-            <div class="fx-res-box">
-              <div class="fx-res-lbl">人民币 (CNY)</div>
-              <div id="fx-cny-val" class="fx-res-val">¥ 0.0</div>
+          <div class="tool-card">
+            <div class="fx-head">
+              <div class="fx-title" data-fx-drag-handle="1" title="按住可拖动调整位置"><span class="fx-grip-dots" aria-hidden="true">⋮⋮</span>💴 快捷汇率换算</div>
+              <div class="fx-rate-info">
+                <span id="fx-rate-label">100円≈4.14元</span>
+                <button type="button" class="fx-refresh-link" onclick="fetchFxRates(true)">刷新</button>
+              </div>
             </div>
-            <div class="fx-res-box">
-              <div class="fx-res-lbl">港币 (HKD)</div>
-              <div id="fx-hkd-val" class="fx-res-val">HK$ 0.0</div>
+            <div class="fx-input-row">
+              <span class="fx-yen-sym">¥</span>
+              <input id="fx-jpy-input" class="fx-input" type="number" inputmode="decimal" placeholder="输入日元金额，如 3500" oninput="updateFxDisplay()" />
+              <button type="button" class="fx-clear-btn" onclick="setFxAmount('')">清空</button>
+            </div>
+            <div class="fx-chips">
+              <button type="button" class="fx-chip" onclick="setFxAmount(500)">¥500</button>
+              <button type="button" class="fx-chip" onclick="setFxAmount(1000)">¥1,000</button>
+              <button type="button" class="fx-chip" onclick="setFxAmount(3000)">¥3,000</button>
+              <button type="button" class="fx-chip" onclick="setFxAmount(5000)">¥5,000</button>
+              <button type="button" class="fx-chip" onclick="setFxAmount(10000)">¥10,000</button>
+            </div>
+            <div class="fx-result-grid">
+              <div class="fx-res-box">
+                <div class="fx-res-lbl">人民币 (CNY)</div>
+                <div id="fx-cny-val" class="fx-res-val">¥ 0.0</div>
+              </div>
+              <div class="fx-res-box">
+                <div class="fx-res-lbl">港币 (HKD)</div>
+                <div id="fx-hkd-val" class="fx-res-val">HK$ 0.0</div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- 紧急联系与带娃求助日文 -->
-        <details class="acc-card">
-          <summary>🆘 紧急电话 &amp; 带娃常用日文（点开可放大）</summary>
-          <div class="acc-body">
-            <div class="sos-grid">
-              <a class="sos-btn" href="tel:119"><span class="sos-num">119</span><span class="sos-lbl">急救 / 火警</span></a>
-              <a class="sos-btn" href="tel:110"><span class="sos-num">110</span><span class="sos-lbl">报警</span></a>
-              <a class="sos-btn info" href="tel:05038162787"><span class="sos-num">观光热线</span><span class="sos-lbl">24h中文支持</span></a>
+        <div class="flight-sec-block" data-flight-sec="sos">
+          <details class="acc-card">
+            <summary>🆘 紧急电话 &amp; 带娃常用日文（点开可放大）</summary>
+            <div class="acc-body">
+              <div class="sos-grid">
+                <a class="sos-btn" href="tel:119"><span class="sos-num">119</span><span class="sos-lbl">急救 / 火警</span></a>
+                <a class="sos-btn" href="tel:110"><span class="sos-num">110</span><span class="sos-lbl">报警</span></a>
+                <a class="sos-btn info" href="tel:05038162787"><span class="sos-num">观光热线</span><span class="sos-lbl">24h中文支持</span></a>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:8px;">
+                📞 日本政府观光局（JNTO）24小时中文/多语言热线：<strong>050-3816-2787</strong>（生病/灾害/遗失均可咨询）
+              </div>
+              <div class="jp-help-list">
+                <button type="button" class="jp-help-item" onclick="openPhraseModal('找母婴室 / 尿布台', '授乳室・おむつ交換台はどこですか？', 'Junyūshitsu / Omutsu kōkandai wa doko desu ka?')">
+                  <div><div class="jp-help-cn">👶 找母婴室 / 换尿布台</div><div class="jp-help-txt">授乳室・おむつ交換台はどこですか？</div></div>
+                  <span class="jp-help-zoom">放大 →</span>
+                </button>
+                <button type="button" class="jp-help-item" onclick="openPhraseModal('餐厅要儿童椅', '子ども用の椅子はありますか？', 'Kodomo-yō no isu wa arimasu ka?')">
+                  <div><div class="jp-help-cn">🪑 请问有儿童餐椅吗</div><div class="jp-help-txt">子ども用の椅子はありますか？</div></div>
+                  <span class="jp-help-zoom">放大 →</span>
+                </button>
+                <button type="button" class="jp-help-item" onclick="openPhraseModal('酒店寄存行李', 'チェックイン前／チェックアウト後に荷物を預けられますか？', '入住前/退房后可以寄存行李吗？')">
+                  <div><div class="jp-help-cn">🧳 酒店寄存行李</div><div class="jp-help-txt">荷物を預けられますか？</div></div>
+                  <span class="jp-help-zoom">放大 →</span>
+                </button>
+                <button type="button" class="jp-help-item" onclick="openPhraseModal('3岁宝宝发烧买药', '3歳の子どもが発熱しています。子ども用の解熱剤はありますか？', '3岁孩子发烧了，请问有儿童退烧药吗？')">
+                  <div><div class="jp-help-cn">🌡️ 药妆店问儿童退烧药</div><div class="jp-help-txt">3歳の子どもが発熱しています…</div></div>
+                  <span class="jp-help-zoom">放大 →</span>
+                </button>
+              </div>
             </div>
-            <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:8px;">
-              📞 日本政府观光局（JNTO）24小时中文/多语言热线：<strong>050-3816-2787</strong>（生病/灾害/遗失均可咨询）
-            </div>
-            <div class="jp-help-list">
-              <button type="button" class="jp-help-item" onclick="openPhraseModal('找母婴室 / 尿布台', '授乳室・おむつ交換台はどこですか？', 'Junyūshitsu / Omutsu kōkandai wa doko desu ka?')">
-                <div><div class="jp-help-cn">👶 找母婴室 / 换尿布台</div><div class="jp-help-txt">授乳室・おむつ交換台はどこですか？</div></div>
-                <span class="jp-help-zoom">放大 →</span>
-              </button>
-              <button type="button" class="jp-help-item" onclick="openPhraseModal('餐厅要儿童椅', '子ども用の椅子はありますか？', 'Kodomo-yō no isu wa arimasu ka?')">
-                <div><div class="jp-help-cn">🪑 请问有儿童餐椅吗</div><div class="jp-help-txt">子ども用の椅子はありますか？</div></div>
-                <span class="jp-help-zoom">放大 →</span>
-              </button>
-              <button type="button" class="jp-help-item" onclick="openPhraseModal('酒店寄存行李', 'チェックイン前／チェックアウト後に荷物を預けられますか？', '入住前/退房后可以寄存行李吗？')">
-                <div><div class="jp-help-cn">🧳 酒店寄存行李</div><div class="jp-help-txt">荷物を預けられますか？</div></div>
-                <span class="jp-help-zoom">放大 →</span>
-              </button>
-              <button type="button" class="jp-help-item" onclick="openPhraseModal('3岁宝宝发烧买药', '3歳の子どもが発熱しています。子ども用の解熱剤はありますか？', '3岁孩子发烧了，请问有儿童退烧药吗？')">
-                <div><div class="jp-help-cn">🌡️ 药妆店问儿童退烧药</div><div class="jp-help-txt">3歳の子どもが発熱しています…</div></div>
-                <span class="jp-help-zoom">放大 →</span>
-              </button>
-            </div>
-          </div>
-        </details>
+          </details>
+        </div>
 
         <!-- 本机私密备忘录 -->
-        <details class="acc-card">
-          <summary>📝 本机私密备忘（订单号 / 确认码）</summary>
-          <div class="acc-body">
-            <div class="private-note-hint">🔒 仅保存在当前手机浏览器本地，绝不上传或公开，适合随手存机票 PNR、酒店确认号与保险单号。</div>
-            <textarea id="private-notes" class="private-textarea" placeholder="例：&#10;HX618/617 预订号：&#10;馨乐庭确认号：&#10;日航酒店确认号：&#10;旅游险报案电话：" oninput="savePrivateNotes()"></textarea>
-            <div id="note-saved-tip" class="note-saved-tip">自动保存在本机</div>
-          </div>
-        </details>
+        <div class="flight-sec-block" data-flight-sec="notes">
+          <details class="acc-card">
+            <summary>📝 本机私密备忘（订单号 / 确认码）</summary>
+            <div class="acc-body">
+              <div class="private-note-hint">🔒 仅保存在当前手机浏览器本地，绝不上传或公开，适合随手存机票 PNR、酒店确认号与保险单号。</div>
+              <textarea id="private-notes" class="private-textarea" placeholder="例：&#10;HX618/617 预订号：&#10;馨乐庭确认号：&#10;日航酒店确认号：&#10;旅游险报案电话：" oninput="savePrivateNotes()"></textarea>
+              <div id="note-saved-tip" class="note-saved-tip">自动保存在本机</div>
+            </div>
+          </details>
+        </div>
       </section>
 
       <!-- 页签4：清单 -->
@@ -4377,6 +4507,8 @@
     const PLACE_FAV_KEY = 'kansai_2026_place_favs_v1';
     const PRIVATE_NOTE_KEY = 'kansai_2026_private_notes_v2';
     const FX_STORAGE_KEY = 'kansai_2026_fx_v2';
+    const FLIGHT_ORDER_STORAGE_KEY = 'kansai_2026_flight_order_v1';
+    const DEFAULT_FLIGHT_SEC_ORDER = ['flights', 'hotels', 'fx', 'sos', 'notes'];
 
     const CUSTOM_PLAN_PHASES = ['补充', '上午', '中午', '下午', '傍晚', '晚间'];
 
@@ -5879,6 +6011,250 @@
       }
     }
 
+    /* ================= 机酒页：现场小工具（汇率换算）拖动排序 & 一键置顶 ================= */
+    function getFlightSectionOrderFromDom() {
+      const pane = document.getElementById('pane-flight');
+      if (!pane) return [...DEFAULT_FLIGHT_SEC_ORDER];
+      return Array.from(pane.querySelectorAll(':scope > .flight-sec-block'))
+        .map(el => el.getAttribute('data-flight-sec'))
+        .filter(Boolean);
+    }
+
+    function sanitizeFlightSectionOrder(arr) {
+      if (!Array.isArray(arr)) return [...DEFAULT_FLIGHT_SEC_ORDER];
+      const validSet = new Set(DEFAULT_FLIGHT_SEC_ORDER);
+      const seen = new Set();
+      const out = [];
+      arr.forEach(id => {
+        if (validSet.has(id) && !seen.has(id)) {
+          seen.add(id);
+          out.push(id);
+        }
+      });
+      DEFAULT_FLIGHT_SEC_ORDER.forEach(id => {
+        if (!seen.has(id)) out.push(id);
+      });
+      return out;
+    }
+
+    function applyFlightSectionOrder(order) {
+      const pane = document.getElementById('pane-flight');
+      if (!pane) return;
+      const clean = sanitizeFlightSectionOrder(order);
+      const map = {};
+      pane.querySelectorAll(':scope > .flight-sec-block').forEach(el => {
+        const id = el.getAttribute('data-flight-sec');
+        if (id) map[id] = el;
+      });
+      clean.forEach(id => {
+        if (map[id]) pane.appendChild(map[id]);
+      });
+      updateFxPinBtnState();
+    }
+
+    function saveFlightSectionOrder(order) {
+      try { localStorage.setItem(FLIGHT_ORDER_STORAGE_KEY, JSON.stringify(sanitizeFlightSectionOrder(order))); } catch (e) {}
+    }
+
+    function updateFxPinBtnState() {
+      const btn = document.getElementById('fx-pin-btn');
+      if (!btn) return;
+      const order = getFlightSectionOrderFromDom();
+      const isTop = order[0] === 'fx';
+      btn.classList.toggle('pinned', isTop);
+      btn.textContent = isTop ? '✓ 已置顶 · 还原' : '⬆ 置顶';
+    }
+
+    function toggleFxPinTop() {
+      const order = getFlightSectionOrderFromDom();
+      const isTop = order[0] === 'fx';
+      const viewport = document.getElementById('main-viewport');
+      if (isTop) {
+        const rest = order.filter(id => id !== 'fx');
+        const hotelIdx = rest.indexOf('hotels');
+        const insertAt = hotelIdx >= 0 ? hotelIdx + 1 : rest.length;
+        rest.splice(insertAt, 0, 'fx');
+        applyFlightSectionOrder(rest);
+        saveFlightSectionOrder(rest);
+        const fxBlock = document.getElementById('flight-fx-block');
+        if (fxBlock) fxBlock.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('↩ 汇率小工具已恢复默认位置');
+      } else {
+        const next = ['fx', ...order.filter(id => id !== 'fx')];
+        applyFlightSectionOrder(next);
+        saveFlightSectionOrder(next);
+        if (viewport) viewport.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('📌 汇率小工具已置顶');
+      }
+    }
+
+    function initFlightFxDrag() {
+      // 1. 恢复本机保存的机酒页分区顺序
+      try {
+        const raw = localStorage.getItem(FLIGHT_ORDER_STORAGE_KEY);
+        if (raw) applyFlightSectionOrder(JSON.parse(raw));
+        else updateFxPinBtnState();
+      } catch (e) {
+        updateFxPinBtnState();
+      }
+
+      const pane = document.getElementById('pane-flight');
+      const block = document.getElementById('flight-fx-block');
+      const viewport = document.getElementById('main-viewport');
+      if (!pane || !block || !viewport) return;
+
+      const handles = block.querySelectorAll('[data-fx-drag-handle]');
+      let dragging = null;
+
+      function updatePlaceholder(pointerY) {
+        if (!dragging) return;
+        const siblings = Array.from(pane.querySelectorAll(':scope > .flight-sec-block'))
+          .filter(el => el !== block);
+        let inserted = false;
+        for (const sib of siblings) {
+          const r = sib.getBoundingClientRect();
+          if (pointerY < r.top + r.height / 2) {
+            if (dragging.placeholder.nextSibling !== sib) {
+              pane.insertBefore(dragging.placeholder, sib);
+            }
+            inserted = true;
+            break;
+          }
+        }
+        if (!inserted && dragging.placeholder.nextSibling !== null) {
+          pane.appendChild(dragging.placeholder);
+        }
+      }
+
+      function autoScrollLoop() {
+        if (!dragging) return;
+        const vpRect = viewport.getBoundingClientRect();
+        const edge = 76;
+        let delta = 0;
+        if (dragging.lastY < vpRect.top + edge) {
+          const ratio = Math.min(1, (vpRect.top + edge - dragging.lastY) / edge);
+          delta = -Math.ceil(4 + ratio * 12);
+        } else if (dragging.lastY > vpRect.bottom - edge) {
+          const ratio = Math.min(1, (dragging.lastY - (vpRect.bottom - edge)) / edge);
+          delta = Math.ceil(4 + ratio * 12);
+        }
+        if (delta !== 0) {
+          const prevTop = viewport.scrollTop;
+          viewport.scrollTop += delta;
+          if (viewport.scrollTop !== prevTop) {
+            updatePlaceholder(dragging.lastY);
+          }
+        }
+        dragging.rafId = requestAnimationFrame(autoScrollLoop);
+      }
+
+      function preventTouchScroll(e) {
+        if (dragging) e.preventDefault();
+      }
+
+      function onPointerMove(e) {
+        if (!dragging || e.pointerId !== dragging.pointerId) return;
+        e.preventDefault();
+        dragging.lastY = e.clientY;
+        const dy = e.clientY - dragging.startY;
+        if (Math.abs(dy) > 3) dragging.moved = true;
+        block.style.transform = `translate3d(0, ${dy}px, 0) scale(1.015)`;
+        updatePlaceholder(e.clientY);
+      }
+
+      function finishDrag(e) {
+        if (!dragging || (e && e.pointerId !== dragging.pointerId)) return;
+        const state = dragging;
+        dragging = null;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        if (state.handle && state.handle.releasePointerCapture) {
+          try { state.handle.releasePointerCapture(state.pointerId); } catch (err) {}
+        }
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', finishDrag);
+        window.removeEventListener('pointercancel', finishDrag);
+        window.removeEventListener('touchmove', preventTouchScroll);
+
+        pane.insertBefore(block, state.placeholder);
+        state.placeholder.remove();
+
+        block.classList.remove('is-dragging');
+        block.style.position = '';
+        block.style.left = '';
+        block.style.top = '';
+        block.style.width = '';
+        block.style.zIndex = '';
+        block.style.margin = '';
+        block.style.transform = '';
+
+        const newOrder = getFlightSectionOrderFromDom();
+        saveFlightSectionOrder(newOrder);
+        updateFxPinBtnState();
+
+        const changed = newOrder.join(',') !== state.startOrder.join(',');
+        if (changed) {
+          if (newOrder[0] === 'fx') {
+            viewport.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('✓ 汇率小工具已移至最顶端');
+          } else {
+            showToast('✓ 已保存现场小工具位置');
+          }
+        } else if (!state.moved) {
+          showToast('按住「⠿ 拖动」上下拖放，或点「⬆ 置顶」');
+        }
+      }
+
+      handles.forEach(handle => {
+        handle.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (dragging) return;
+          e.preventDefault();
+          if (handle.setPointerCapture) {
+            try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+
+          const rect = block.getBoundingClientRect();
+          const placeholder = document.createElement('div');
+          placeholder.className = 'flight-drag-placeholder';
+          placeholder.style.height = Math.max(64, Math.round(rect.height)) + 'px';
+          placeholder.textContent = '松手放置现场小工具到此处';
+
+          const startOrder = getFlightSectionOrderFromDom();
+          pane.insertBefore(placeholder, block);
+
+          block.classList.add('is-dragging');
+          block.style.position = 'fixed';
+          block.style.left = rect.left + 'px';
+          block.style.top = rect.top + 'px';
+          block.style.width = rect.width + 'px';
+          block.style.zIndex = '120';
+          block.style.margin = '0';
+          block.style.transform = 'translate3d(0, 0, 0) scale(1.015)';
+
+          if (navigator.vibrate) {
+            try { navigator.vibrate(10); } catch (err) {}
+          }
+
+          dragging = {
+            pointerId: e.pointerId,
+            handle,
+            startY: e.clientY,
+            lastY: e.clientY,
+            moved: false,
+            placeholder,
+            startOrder,
+            rafId: 0
+          };
+          dragging.rafId = requestAnimationFrame(autoScrollLoop);
+
+          window.addEventListener('pointermove', onPointerMove, { passive: false });
+          window.addEventListener('pointerup', finishDrag);
+          window.addEventListener('pointercancel', finishDrag);
+          window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+        });
+      });
+    }
+
     /* ================= 清单 localStorage 持久化（无分类平铺 + 全部支持增删） ================= */
     function loadChecks() {
       try { return JSON.parse(localStorage.getItem(CHECK_STORAGE_KEY) || '{}'); } catch (e) { return {}; }
@@ -6129,6 +6505,7 @@
       renderPlaceTabs();
       renderPlacesList();
       loadPrivateNotes();
+      initFlightFxDrag();
       fetchFxRates(false);
       renderChecklist();
       fetchWeather(false);
