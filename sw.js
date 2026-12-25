@@ -1,5 +1,5 @@
-/* 关西亲子行 v3.6 离线缓存 Service Worker */
-const CACHE_NAME = 'kansai-trip-v3.6.0';
+/* 关西亲子行 v4.0 离线缓存 Service Worker */
+const CACHE_NAME = 'kansai-trip-v4.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
